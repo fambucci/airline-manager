@@ -10,7 +10,7 @@ namespace AirlineManager.UI;
 /// <summary>New game: airline name, home city, colours and starting money. The globe turns slowly behind it.</summary>
 public partial class StartScreen : Control
 {
-    public Action OnStart;
+    public Action OnStart, OnLoad;
     static Game G => Game.Instance;
 
     string _home = "LHR", _preset = "normal";
@@ -72,7 +72,9 @@ public partial class StartScreen : Control
         _msg = Ui.L("", 13, Ui.Muted);
         var go = Ui.Btn("Start  ▸", Start, "Primary", 16);
         go.CustomMinimumSize = new Vector2(180, 48);
-        b.AddChild(Ui.Row(14, go, _msg));
+        var load = Ui.Btn("Load game", () => OnLoad?.Invoke(), "Soft", 15);
+        load.CustomMinimumSize = new Vector2(140, 48);
+        b.AddChild(Ui.Row(14, go, load, _msg));
         _panel.CustomMinimumSize = new Vector2(0, 0);
         _panel.AnchorLeft = 0; _panel.AnchorRight = 0; _panel.AnchorTop = 0; _panel.AnchorBottom = 1;
         _panel.OffsetLeft = 40; _panel.OffsetTop = 40; _panel.OffsetBottom = -40;

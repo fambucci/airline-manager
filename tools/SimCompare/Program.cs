@@ -22,6 +22,38 @@ if (args.Length > 0 && args[0] == "sorttest")
     Console.WriteLine(string.Join("\n", lines));
     return;
 }
+if (args.Length > 0 && args[0] == "savetest")
+{
+    string root0 = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".."));
+    var data0 = GameData.Load(Path.Combine(root0, "data"), null);
+    var e1 = new Engine(data0, 99);
+    var s1 = e1.NewGame(new Engine.NewGameOptions { Name = "Save Air", Home = "LHR", Preset = "normal" });
+    var m1 = e1.Me(s1);
+    var L0 = s1.Used.First(x => e1.ACI[x.Type].Range >= 400 && x.Price < m1.Cash * 0.4); e1.BuyUsed(s1, m1, L0.Id);
+    var r0 = new Route { A = "LHR", B = "LBG", Stops = new(), Fares = e1.DefaultFares(e1.Dist("LHR", "LBG"), 1945), Flights = new() };
+    e1.AutoSchedule(s1, m1, r0, 2, new List<Plane> { m1.Fleet[^1] }, null, null); e1.SaveRoute(s1, m1, r0, openOffices: true);
+    for (int i = 0; i < 26 * 10; i++) e1.EndTurn(s1);
+    string file = Path.Combine(Path.GetTempPath(), "airline-savetest.sav");
+    var sw0 = Stopwatch.StartNew();
+    SaveGame.Write(file, e1, s1, "test");
+    Console.WriteLine($"saved {new FileInfo(file).Length / 1024} KB in {sw0.ElapsedMilliseconds} ms");
+    var e2 = new Engine(data0, 1); sw0.Restart();
+    var s2 = SaveGame.Read(file, e2);
+    Console.WriteLine($"loaded in {sw0.ElapsedMilliseconds} ms; header {SaveGame.ReadHeader(file).Airline}");
+    bool same = true;
+    for (int i = 0; i < 26 * 5; i++)
+    {
+        e1.EndTurn(s1); e2.EndTurn(s2);
+        foreach (var a in s1.Airlines)
+        {
+            var b = s2.Airlines.FirstOrDefault(x => x.Id == a.Id);
+            if (b == null || Math.Abs(a.Cash - b.Cash) > 1e-6 * Math.Max(1, Math.Abs(a.Cash))) { Console.WriteLine($"DIFF turn {s1.Turn} {a.Name}: {a.Cash} vs {b?.Cash}"); same = false; break; }
+        }
+        if (!same) break;
+    }
+    Console.WriteLine(same ? $"SAVE TEST PASS: identical for 5 more years ({s1.Airlines.Count} airlines)" : "SAVE TEST FAIL");
+    return;
+}
 int seed = args.Length > 0 ? int.Parse(args[0]) : 12345;
 int years = args.Length > 1 ? int.Parse(args[1]) : 20;
 string outFile = args.Length > 2 ? args[2] : "cs.jsonl";

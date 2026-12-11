@@ -89,7 +89,17 @@ public partial class GlobeScene : Node3D
         _routesKey = null; _globe.SetRoutes(new List<GlobeView.RouteLine>());
         _start = new StartScreen();
         _start.OnStart = () => { _start.QueueFree(); _start = null; StartGameUi(); LookAtHome(); };
+        _start.OnLoad = () => _ui.AddChild(new GameMenu(true) { OnLoaded = GameLoaded });
         _ui.AddChild(_start);
+    }
+
+    /// <summary>A saved game was loaded (from the Esc menu or the start screen).</summary>
+    public void GameLoaded()
+    {
+        if (_hud != null) { _hud.QueueFree(); _hud = null; }
+        if (_start != null) { _start.QueueFree(); _start = null; }
+        _routesKey = null; _citiesYear = double.NaN;
+        StartGameUi(); LookAtHome();
     }
 
     void StartGameUi()

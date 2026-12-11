@@ -265,6 +265,7 @@ public partial class Hud : Control
         TurnReport rep = null;
         try { rep = E.EndTurn(St); }
         catch (Exception e) { GD.PrintErr(e); }
+        if (rep != null) G.AutoSave();
         _busy = false; _next.Disabled = false; _next.Text = "Next turn  ▸";
         Refresh();
         if (St.Over != null) ShowGameOver();
@@ -294,13 +295,21 @@ public partial class Hud : Control
         _modal.Visible = true;
     }
     public void CloseModal() { _modal.Visible = false; Ui.Clear(_modal); Refresh(); }
-    public bool ModalOpen => _modal.Visible;
+    public bool ModalOpen => _modal.Visible || IsInstanceValid(_menu);
+
+    GameMenu _menu;
+    public void OpenMenu()
+    {
+        if (IsInstanceValid(_menu)) return;
+        _menu = new GameMenu { OnLoaded = () => Scene?.GameLoaded() };
+        AddChild(_menu);
+    }
 
     public override void _UnhandledKeyInput(InputEvent e)
     {
         if (e is InputEventKey k && k.Pressed && k.Keycode == Key.Escape)
         {
-            if (_modal.Visible) CloseModal(); else if (Current != null) CloseScreen();
+            if (_modal.Visible) CloseModal(); else if (Current != null) CloseScreen(); else OpenMenu();
             GetViewport().SetInputAsHandled();
         }
     }

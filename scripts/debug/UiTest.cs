@@ -94,15 +94,51 @@ public partial class UiTest : Node
         Check(me.Routes.Count == routes + 1, $"route opened ({routes} -> {me.Routes.Count})");
         if (hud.Current?.Msg is { } m) GD.Print("  message: " + m.text);
 
-        // escape menu
-        if (OS.GetCmdlineUserArgs().Contains("--esc"))
+        // Esc menu, save and load (into a temporary folder)
+        Game.SaveDirOverride = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "airline-uitest-saves");
+        if (System.IO.Directory.Exists(Game.SaveDirOverride)) System.IO.Directory.Delete(Game.SaveDirOverride, true);
+        hud.CloseScreen();
+        await Frames(2);
+        await Key(Godot.Key.Escape);
+        var menu = hud.GetChildren().OfType<GameMenu>().FirstOrDefault();
+        Check(menu != null, "Esc opens the game menu");
+        if (menu == null) return;
+        await ClickText(menu, "Save game");
+        await ClickText(menu, "Save");
+        Check(System.IO.File.Exists(Game.SlotPath(1)), "saved to slot 1");
+        int turnSaved = G.State.Turn; string cash = G.Engine.Me(G.State).Cash.ToString("0");
+        await ClickText(menu, "Back");
+        await ClickText(menu, "Resume");
+        Check(!IsInstanceValid(menu), "Resume closes the menu");
+        hud.NextTurn();
+        await Frames(30);
+        hud.CloseModal();
+        Check(G.State.Turn == turnSaved + 1, "next turn played");
+        Check(System.IO.File.Exists(Game.SlotPath(0)), "autosaved");
+        hud.OpenMenu(); await Frames(2);
+        menu = hud.GetChildren().OfType<GameMenu>().FirstOrDefault();
+        await ClickText(menu, "Load game");
+        var loads = menu.FindChildren("*", "Button", true, false).OfType<Button>().Where(b => b.Text == "Load" && !b.Disabled).ToList();
+        Check(loads.Count == 2, $"autosave and slot 1 listed ({loads.Count})");
+        if (loads.Count < 2) return;
+        await Click(loads[1]);
+        await ClickText(menu, "Load");
+        await Frames(10);
+        Check(G.State.Turn == turnSaved && G.Engine.Me(G.State).Cash.ToString("0") == cash, $"loaded slot 1 (turn {G.State.Turn}, wanted {turnSaved})");
+        Check(Hud.I != null && Hud.I != hud && IsInstanceValid(Hud.I), "interface rebuilt after loading");
+        if (OS.GetCmdlineUserArgs().Contains("--menushot"))
         {
-            hud.CloseScreen();
-            await Frames(2);
-            GetViewport().PushInput(new InputEventKey { Keycode = Key.Escape, Pressed = true });
-            await Frames(3);
-            Check(hud.ModalOpen, "Esc opens the game menu");
+            Hud.I.OpenMenu(); await Frames(5);
+            GetViewport().GetTexture().GetImage().SavePng(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "menu.png"));
         }
+    }
+
+    async Task Key(Key k)
+    {
+        GetViewport().PushInput(new InputEventKey { Keycode = k, PhysicalKeycode = k, Pressed = true }, true);
+        await Frames(1);
+        GetViewport().PushInput(new InputEventKey { Keycode = k, PhysicalKeycode = k, Pressed = false }, true);
+        await Frames(3);
     }
 
     static int CountText(Node root, string t) => root.FindChildren("*", "Button", true, false).OfType<Button>().Count(b => b.IsVisibleInTree() && b.Text.Trim() == t);

@@ -70,7 +70,7 @@ public partial class MapOverlay : Control
         {
             if (score <= 0) continue;
             // the biggest cities show from far out, small ones only close in
-            float showBelow = (float)(1.1 + 2.0 * Math.Pow(Math.Clamp(score / 70.0, 0, 1), 0.9));
+            float showBelow = (float)(1.1 + 2.1 * Math.Pow(Math.Clamp(score / 55.0, 0, 1), 0.8));
             var p = new Place
             {
                 Text = ShortName(name), Dir = dir, IsCity = true, ShowBelow = showBelow, Priority = (float)(20 + 0.8 * score + (capital ? 4 : 0)),
@@ -116,6 +116,14 @@ public partial class MapOverlay : Control
         }
         // most important first; skip anything that would overlap what is already placed
         var taken = new List<Rect2>(Reserved);
+        // the globe's outline on screen: names must fit inside it
+        Vector2 centre = cam.UnprojectPosition(Vector3.Zero);
+        // a point on the globe's silhouette, as seen from the camera
+        var side = camDir.Cross(Vector3.Up).LengthSquared() > 1e-4f ? camDir.Cross(Vector3.Up).Normalized() : Vector3.Right;
+        var limb = camDir / dist + side * Mathf.Sqrt(Mathf.Max(0, 1 - 1 / (dist * dist)));
+        float discR = (cam.UnprojectPosition(limb) - centre).Length() + 4f;
+        bool Inside(Rect2 r) => (r.Position - centre).Length() < discR && (r.End - centre).Length() < discR
+            && (new Vector2(r.End.X, r.Position.Y) - centre).Length() < discR && (new Vector2(r.Position.X, r.End.Y) - centre).Length() < discR;
         foreach (var p in cands.OrderByDescending(c => c.Priority))
         {
             var size = p.Label.Size;
@@ -126,15 +134,22 @@ public partial class MapOverlay : Control
                 if (Overlaps(taken, dot)) continue;
                 // name to the right of the dot, or to the left if that is blocked; no room for a name: no dot either
                 r = new Rect2(p.Screen + new Vector2(p.Size + 3, -size.Y / 2), size);
-                if (Overlaps(taken, r)) r = new Rect2(p.Screen - new Vector2(p.Size + 3 + size.X, size.Y / 2), size);
-                if (Overlaps(taken, r)) continue;
+                if (Overlaps(taken, r) || !Inside(r)) r = new Rect2(p.Screen - new Vector2(p.Size + 3 + size.X, size.Y / 2), size);
+                if (Overlaps(taken, r) || !Inside(r)) continue;
                 taken.Add(dot.Grow(3)); taken.Add(r.Grow(3));
                 p.Visible = true; p.Label.Position = r.Position; p.Label.Visible = true;
             }
             else
             {
-                r = new Rect2(p.Screen - size / 2, size);
-                if (Overlaps(taken, r)) continue;
+                // centred on the country; near the rim, nudge it inward so it stays on the globe
+                var inward = (centre - p.Screen).Normalized();
+                bool ok = false; r = default;
+                for (int step = 0; step <= 4 && !ok; step++)
+                {
+                    r = new Rect2(p.Screen + inward * step * 15f - size / 2, size);
+                    ok = Inside(r) && !Overlaps(taken, r);
+                }
+                if (!ok) continue;
                 taken.Add(r.Grow(3));
                 p.Visible = true; p.Label.Position = r.Position; p.Label.Visible = true;
             }

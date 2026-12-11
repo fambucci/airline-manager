@@ -719,3 +719,6 @@ Luke's choices: about 700 cities; menus in a side drawer; pop-ups movable and re
 
 ## Cities to add (requested by Luke)
 - **Nuuk** (Greenland). Needs population and GDP figures like the other cities when the city list is next extended.
+- **Names and cities** are drawn flat over the globe. Names never overlap: more important ones win (big countries and big cities first). Cities appear as you zoom in, by their importance at that date; capitals in bold.
+- **Routes** are arcs that rise above the globe, higher for longer flights. The player's routes are bold in the livery's tail colour; rivals' routes are thin and faint in their own colours, and can be switched off.
+- **When a game is running**, the globe shows its date, map and routes, with a "Next turn" button. Without a game, a year slider browses the map from 1945 to 2030.

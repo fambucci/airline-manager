@@ -61,6 +61,8 @@ public partial class GlobeView : Node3D
         _riverMat = new ShaderMaterial { Shader = lineShader };
         _borders = new MeshInstance3D { MaterialOverride = _borderMat };
         _rivers = new MeshInstance3D { MaterialOverride = _riverMat };
+        _routes = new MeshInstance3D { MaterialOverride = new ShaderMaterial { Shader = lineShader } };
+        AddChild(_routes);
         _landMat = new StandardMaterial3D
         {
             ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true,
@@ -110,8 +112,42 @@ public partial class GlobeView : Node3D
         }
     }
 
-    /// <summary>Redraw countries, borders and names for a date (fractional year).</summary>
-    public void SetYear(double yf)
+    MeshInstance3D _routes;
+
+    /// <summary>A route to draw: its stops in order, colour (sRGB) and width in pixels.</summary>
+    public record struct RouteLine(List<Vector3> Stops, Color Colour, float Width);
+
+    /// <summary>Draw routes as arcs that rise above the globe, higher for longer flights.</summary>
+    public void SetRoutes(IEnumerable<RouteLine> routes)
+    {
+        var lb = new LineBuilder();
+        foreach (var r in routes)
+        {
+            var col = r.Colour.SrgbToLinear();
+            for (int i = 0; i + 1 < r.Stops.Count; i++) lb.Add(Arc(r.Stops[i], r.Stops[i + 1]), col, r.Width);
+        }
+        _routes.Mesh = lb.Build();
+    }
+
+    static List<Vector3> Arc(Vector3 a, Vector3 b)
+    {
+        a = a.Normalized(); b = b.Normalized();
+        float ang = a.AngleTo(b);
+        int n = Math.Max(2, (int)(ang / 0.008f));
+        float h = 0.004f + 0.05f * ang; // arc height above the surface
+        var pts = new List<Vector3>(n + 1);
+        for (int i = 0; i <= n; i++)
+        {
+            float t = i / (float)n;
+            pts.Add(a.Slerp(b, t) * (1.0012f + h * Mathf.Sin(Mathf.Pi * t)));
+        }
+        return pts;
+    }
+
+    string _mapKey;
+
+    /// <summary>Redraw countries, borders and names for a date (fractional year). Returns false when nothing changed.</summary>
+    public bool SetYear(double yf)
     {
         var sw = System.Diagnostics.Stopwatch.StartNew();
         Year = yf;
@@ -120,6 +156,9 @@ public partial class GlobeView : Node3D
 
         // names, empires, and neighbours (shapes sharing an arc)
         var info = active.Select(i => Map.NameAt(Map.Shapes[i], yf)).ToList();
+        string key = string.Join("|", active.Select((i, k) => $"{i}:{info[k].name}:{info[k].empire}:{Map.SovAt(Map.Shapes[i], yf)}"));
+        if (key == _mapKey) return false;
+        _mapKey = key;
         var owners = new Dictionary<int, List<int>>();
         for (int k = 0; k < active.Count; k++)
             foreach (var a in Map.Shapes[active[k]].Arcs) { if (!owners.TryGetValue(a, out var l)) owners[a] = l = new List<int>(); l.Add(k); }
@@ -191,6 +230,7 @@ public partial class GlobeView : Node3D
         }
         Countries = byName.Select(kv => (kv.Key, kv.Value.dir, kv.Value.area)).ToList();
         GD.Print($"Map for {yf:0.00}: {active.Count} countries in {sw.ElapsedMilliseconds} ms");
+        return true;
     }
 
     Vector3[] ShapeTriangles(int shapeIndex)

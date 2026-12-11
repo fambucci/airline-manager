@@ -21,6 +21,8 @@ public sealed class GameState
     public HashSet<string> Spawned = new();
     public List<UsedListing> Liquidated;
     public List<int> LeaseDue;
+    /// <summary>Aircraft news already given ("test:TYPE", "orders:TYPE", "first:TYPE").</summary>
+    public HashSet<string> TypeNews;
     public bool Debug;
 
     // caches (not saved)

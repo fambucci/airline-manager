@@ -14,14 +14,15 @@ public static class NewsSort
     static Game G => Game.Instance;
     static Engine E => G.Engine;
 
-    public enum Group { Crisis, YourAirport, YourAirline, World, Rivals }
+    public enum Group { Crisis, Aircraft, YourAirport, YourAirline, World, Rivals }
     public static readonly Dictionary<Group, string> Tag = new()
     {
-        [Group.Crisis] = "CRISIS", [Group.YourAirport] = "YOUR AIRPORT", [Group.YourAirline] = "YOUR AIRLINE", [Group.World] = "WORLD", [Group.Rivals] = "RIVALS",
+        [Group.Crisis] = "CRISIS", [Group.Aircraft] = "NEW AIRCRAFT", [Group.YourAirport] = "YOUR AIRPORT", [Group.YourAirline] = "YOUR AIRLINE", [Group.World] = "WORLD", [Group.Rivals] = "RIVALS",
     };
 
     public static Group Of(NewsItem n, Airline me, HashSet<string> myCities)
     {
+        if (n.Kind == "aircraft") return Group.Aircraft;
         if (n.Al == me.Id) return Group.YourAirline;
         if (n.Al != null) return Group.Rivals;
         if (n.Text.Contains(" airport "))
@@ -34,7 +35,7 @@ public static class NewsSort
         if (n.Text.Contains(" is now a ")) return Group.YourAirline;
         return Group.World;
     }
-    public static bool Important(Group g, NewsItem n) => g is Group.Crisis or Group.YourAirport || (g == Group.YourAirline && n.Kind == "bad");
+    public static bool Important(Group g, NewsItem n) => g is Group.Crisis or Group.YourAirport or Group.Aircraft || (g == Group.YourAirline && n.Kind == "bad");
 
     public static HashSet<string> MyCities(Airline me)
     {
@@ -51,7 +52,7 @@ public static class NewsSort
         if (showDate) head.AddChild(Ui.L(Ui.Date(n.Turn), 11, Ui.Muted));
         if (important || g is Group.YourAirline)
         {
-            var tagBg = g == Group.Crisis ? Ui.AlertTag : g == Group.YourAirport ? new Color("#2f6f8f") : n.Kind == "bad" ? Ui.AlertTag : new Color("#3d5a46");
+            var tagBg = g == Group.Crisis ? Ui.AlertTag : g == Group.YourAirport ? new Color("#2f6f8f") : g == Group.Aircraft ? new Color("#6a5a9a") : n.Kind == "bad" ? Ui.AlertTag : new Color("#3d5a46");
             var tag = Ui.Boxed(Ui.L(Tag[g], 10, Colors.White, Ui.Bold), tagBg, tagBg, 5, 2);
             ((StyleBoxFlat)tag.GetThemeStylebox("panel")).ContentMarginLeft = 7; ((StyleBoxFlat)tag.GetThemeStylebox("panel")).ContentMarginRight = 7;
             head.AddChild(tag);
@@ -162,7 +163,7 @@ public partial class NewsScreen : Screen
 {
     public override string Key => "news";
     int _filter;
-    static readonly string[] Filters = { "All", "Important", "Your airline", "Rivals", "World" };
+    static readonly string[] Filters = { "All", "Important", "Your airline", "Rivals", "Aircraft", "World" };
 
     protected override void Build(VBoxContainer root)
     {
@@ -177,7 +178,7 @@ public partial class NewsScreen : Screen
         foreach (var x in St.News)
         {
             var g = NewsSort.Of(x, me, mine); bool imp = NewsSort.Important(g, x);
-            bool show = _filter switch { 1 => imp, 2 => g == NewsSort.Group.YourAirline, 3 => g == NewsSort.Group.Rivals, 4 => g is NewsSort.Group.World or NewsSort.Group.Crisis or NewsSort.Group.YourAirport, _ => true };
+            bool show = _filter switch { 1 => imp, 2 => g == NewsSort.Group.YourAirline, 3 => g == NewsSort.Group.Rivals, 4 => g == NewsSort.Group.Aircraft, 5 => g is NewsSort.Group.World or NewsSort.Group.Crisis or NewsSort.Group.YourAirport, _ => true };
             if (!show) continue;
             inner.AddChild(NewsSort.Item(x, g, imp, true));
             if (++n >= 200) break;

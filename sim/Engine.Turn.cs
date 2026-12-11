@@ -635,6 +635,7 @@ public sealed partial class Engine
                 AddNews(st, $"Coming up: {s.Title} in {string.Join(", ", s.Cities.Select(i => CI[i].Name))} ({s.Start[..7]}).", "good");
             }
         if (IsHajj(turn) && !IsHajj(turn - 1)) AddNews(st, "Hajj season begins.", "good");
+        AircraftNews(st);
         // rivals decide first
         if (RivalsEnabled) Rivals.Tick(st);
         // suspend routes into places an airline can't serve
@@ -726,6 +727,7 @@ public sealed partial class Engine
                 {
                     it.Done = true; al.Cash -= it.Left; if (it.Left != 0) Ledger(al, "delivered", -it.Left); it.Left = 0;
                     AddPlane(st, al, new Plane { Type = o.Type, Cfg = o.Cfg, Cab = o.Cab?.Clone(), Built = YearFrac(tt), Owned = true, Value = o.Unit });
+                    FirstDelivery(st, al, o.Type);
                 }
                 o.Delivered += due.Count;
                 if (al.Player) AddNews(st, $"Delivered: {due.Count} × {ACI[o.Type].Name}{(o.Delivered < o.Qty ? $" ({o.Delivered} of {o.Qty})" : "")}.", "good", al.Id);

@@ -47,6 +47,16 @@ if (args.Length > 0 && args[0] == "adtest")
     }
     return;
 }
+if (args.Length > 0 && args[0] == "newstest")
+{
+    string rootN = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".."));
+    var en = new Engine(GameData.Load(Path.Combine(rootN, "data"), null), 5);
+    var sn = en.NewGame(new Engine.NewGameOptions { Name = "News Air", Home = "LHR", Preset = "normal", Turn = 26 });
+    int nYears = args.Length > 1 ? int.Parse(args[1]) : 15;
+    for (int i = 0; i < 26 * nYears; i++) en.EndTurn(sn);
+    foreach (var n in Enumerable.Reverse(sn.News).Where(n => n.Kind == "aircraft")) Console.WriteLine($"{en.YearFrac(n.Turn):0.00}  {n.Text}");
+    return;
+}
 if (args.Length > 0 && args[0] == "savetest")
 {
     string root0 = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".."));

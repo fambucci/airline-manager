@@ -22,6 +22,8 @@ public sealed class AircraftType
 {
     public string Id, Name, Maker, Market, Cat, Gen, Note;
     public double Entry, End, Built, Seats, SeatsMax, Range, Speed, Burn, Price, Rwy, Cockpit, Util, Turn, HoldKg;
+    /// <summary>Year of the first flight, if given; otherwise news of flight testing comes 18 months before service.</summary>
+    public double FirstFlight;
 }
 
 public sealed class WorldEvent
@@ -201,7 +203,7 @@ public sealed class GameData
                 Id = Str(n["id"]), Name = Str(n["name"]), Maker = Str(n["maker"]), Market = Str(n["market"]), Cat = Str(n["cat"]), Gen = Str(n["gen"]),
                 Note = Str(n["note"]) ?? "", Entry = Num(n["entry"]), End = end, Built = Num(n["built"]), Seats = Num(n["seats"]),
                 SeatsMax = Num(n["seatsMax"]), Range = Num(n["range"]), Speed = Num(n["speed"]), Burn = Num(n["burn"]), Price = Num(n["price"]),
-                Rwy = Num(n["rwy"]), Cockpit = Num(n["cockpit"]), Util = Num(n["util"]), Turn = Num(n["turn"]), HoldKg = Num(n["holdKg"]),
+                Rwy = Num(n["rwy"]), Cockpit = Num(n["cockpit"]), Util = Num(n["util"]), Turn = Num(n["turn"]), HoldKg = Num(n["holdKg"]), FirstFlight = n["firstFlight"] != null ? Num(n["firstFlight"]) : 0,
             };
             Aircraft.Add(a);
             AircraftById[a.Id] = a;

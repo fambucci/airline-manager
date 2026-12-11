@@ -22,6 +22,31 @@ if (args.Length > 0 && args[0] == "sorttest")
     Console.WriteLine(string.Join("\n", lines));
     return;
 }
+if (args.Length > 0 && args[0] == "adtest")
+{
+    string rootA = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".."));
+    var dataA = GameData.Load(Path.Combine(rootA, "data"), null);
+    foreach (var (label, ads, staffing, pay) in new[] { ("no ads", 0.0, 1.0, 1.0), ("London posters $15k", 15000.0, 1.0, 1.0), ("London posters $40k", 40000.0, 1.0, 1.0), ("pay +10%", 0.0, 1.0, 1.1), ("staffing +15%", 0.0, 1.15, 1.0), ("staffing -15%", 0.0, 0.85, 1.0), ("pay -10%", 0.0, 1.0, 0.9) })
+    {
+        int seedA = int.TryParse(Environment.GetEnvironmentVariable("AD_SEED"), out var sa) ? sa : 7;
+        var e = new Engine(dataA, seedA) { RivalsEnabled = true, Classic = Environment.GetEnvironmentVariable("CLASSIC") == "1" };
+        var s = e.NewGame(new Engine.NewGameOptions { Name = "Ad Air", Home = "LHR", Preset = "normal" });
+        var m = e.Me(s);
+        foreach (var dest in new[] { "LBG", "AMS", "DUB" })
+        {
+            var L = s.Used.First(x => e.ACI[x.Type].Range >= 700 && x.Price < m.Cash * 0.3); e.BuyUsed(s, m, L.Id);
+            var r = new Route { A = "LHR", B = dest, Stops = new(), Fares = e.DefaultFares(e.Dist("LHR", dest), 1945), Flights = new() };
+            e.AutoSchedule(s, m, r, 2, new List<Plane> { m.Fleet[^1] }, null, null); e.SaveRoute(s, m, r, openOffices: true);
+        }
+        if (ads > 0) m.Ads.Add(new AdBudget { Market = "LHR", Ch = "posters", Amt = ads });
+        m.Staffing = staffing; for (int k = 0; k < 5; k++) m.Staff.Pay[k] = pay;
+        double pax = 0, profit = 0;
+        int yrs = int.TryParse(Environment.GetEnvironmentVariable("AD_YEARS"), out var yy) ? yy : 3; for (int i = 0; i < 26 * yrs; i++) { var rep = e.EndTurn(s); if (i >= 26 * (yrs - 1)) { pax += rep.Pax; profit += rep.Profit; } }
+        var o = e.Ops(s, m, true);
+        Console.WriteLine($"{label,-22} London known {e.CityAware(s, m, "LHR"):P0} network {e.NetAware(s, m):P0} brand {m.Brand:0.0} | on time {o.Punctuality:P0} flown {o.Completion:P1} service {o.Service:0.00} leaving {o.Turnover:P0} morale {m.Staff.Morale.Average():0} | 3rd year pax {pax:0} profit {profit / 1e3:0}k");
+    }
+    return;
+}
 if (args.Length > 0 && args[0] == "savetest")
 {
     string root0 = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".."));
@@ -61,7 +86,7 @@ string root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", ".."
 if (!File.Exists(Path.Combine(root, "data", "cities.json"))) root = Directory.GetCurrentDirectory();
 
 var data = GameData.Load(Path.Combine(root, "data"), null);
-var E = new Engine(data, seed);
+var E = new Engine(data, seed) { Classic = Environment.GetEnvironmentVariable("NEW_RULES") != "1" };
 var log = new List<string>();
 var st = E.NewGame(new Engine.NewGameOptions { Name = "Test Air", Home = "LHR", Preset = "normal" });
 var me = E.Me(st);

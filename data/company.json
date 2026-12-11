@@ -1,0 +1,49 @@
+{
+  "_about": "Staff and advertising rules. Money is in 2025 US dollars; wages scale with the era and the country's income like every other wage in the game.",
+
+  "salaries": { "pilots": 180000, "cabin": 55000, "mechanics": 75000, "ground": 45000, "office": 65000 },
+
+  "staffing": {
+    "_about": "Staffing level: people per flight against the normal crew and station staffing. Lean saves money and overworks people; generous costs more and runs better.",
+    "min": 0.85, "max": 1.15,
+    "morale": 35
+  },
+
+  "ops": {
+    "_about": "How morale, aircraft condition and staffing turn into punctuality, completed flights, service and staff leaving. Each is 'normal' at morale 60 and condition 75.",
+    "punctuality": { "base": 0.8, "ground": 0.002, "mechanics": 0.001, "condition": 0.0015, "staffing": 0.12, "min": 0.45, "max": 0.97 },
+    "completion": { "base": 0.985, "condition": 0.0004, "mechanics": 0.0003, "staffing": 0.03, "min": 0.93, "max": 0.998 },
+    "service": { "cabin": 0.003, "training": 0.04, "staffing": 0.12, "min": 0.75, "max": 1.25 },
+    "turnover": { "base": 0.08, "morale": 0.004, "lean": 0.3, "min": 0.02, "max": 0.45, "hireCost": 0.3 },
+    "businessPunctuality": 0.6,
+    "serviceWeight": [0, 0.2, 0.45, 0.45]
+  },
+
+  "advertising": {
+    "_about": "Awareness in a market rises toward 1 - exp(-spend / (audienceCost x population in millions x local wage level)) and fades when spending drops.",
+    "audienceCost": 8000,
+    "grow": 0.12,
+    "fade": 0.05,
+    "brandPoints": 20,
+    "presence": { "max": 0.25, "flights": 40 },
+    "noAdsBefore": { "Soviet Union": 1990, "China": 1979, "Poland": 1990, "Czechoslovakia": 1990, "Hungary": 1990, "Romania": 1990, "Bulgaria": 1990, "East Germany": 1990, "Vietnam": 1990, "Cuba": 2030, "North Korea": 2030 },
+    "noAdsEfficiency": 0.2,
+    "channels": [
+      { "id": "press",   "name": "Newspapers and magazines", "from": 1945, "city": 1.0, "country": 1.0, "efficiency": { "1945": 1.0, "1990": 0.8, "2010": 0.45, "2030": 0.3 } },
+      { "id": "radio",   "name": "Radio",                    "from": 1945, "city": 1.0, "country": 1.0, "efficiency": { "1945": 0.9, "1960": 0.7, "2000": 0.5, "2030": 0.35 } },
+      { "id": "posters", "name": "Posters and billboards",   "from": 1945, "city": 1.2, "country": 0.5, "efficiency": { "1945": 0.7, "2030": 0.7 } },
+      { "id": "tv",      "name": "Television",               "from": 1948, "city": 0.7, "country": 1.0, "tv": true, "efficiency": { "1948": 1.3, "1965": 1.6, "2000": 1.5, "2030": 1.0 } },
+      { "id": "online",  "name": "Online",                   "from": 1997, "city": 1.0, "country": 1.0, "efficiency": { "1997": 0.3, "2005": 1.0, "2015": 1.6, "2030": 1.8 } }
+    ],
+    "_tv": "Year commercial television advertising began in each country. Other countries: tvDefault.",
+    "tvDefault": 1965,
+    "tvStart": {
+      "United States": 1948, "Canada": 1952, "Mexico": 1950, "Brazil": 1950, "Argentina": 1951, "Cuba": 1950, "Venezuela": 1953,
+      "United Kingdom": 1955, "Ireland": 1962, "France": 1968, "West Germany": 1956, "Germany": 1956, "Italy": 1957, "Spain": 1956, "Portugal": 1957,
+      "Netherlands": 1967, "Belgium": 1989, "Switzerland": 1965, "Austria": 1959, "Sweden": 1991, "Norway": 1992, "Denmark": 1988, "Finland": 1957, "Greece": 1966,
+      "Japan": 1953, "Australia": 1956, "New Zealand": 1961, "Philippines": 1953, "Thailand": 1955, "South Korea": 1964, "Taiwan": 1962, "Hong Kong": 1957,
+      "India": 1976, "Pakistan": 1964, "China": 1979, "Turkey": 1984, "Israel": 1993, "Egypt": 1960, "South Africa": 1976, "Nigeria": 1959, "Kenya": 1962,
+      "Soviet Union": 1988, "Russia": 1991
+    }
+  }
+}

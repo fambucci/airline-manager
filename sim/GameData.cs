@@ -118,6 +118,7 @@ public sealed class GameData
         d.LoadCabin(J("cabin.json"));
         d.LoadAirlines(J("airlines.json"));
         if (File.Exists(Path.Combine(dataDir, "registrations.json"))) d.LoadRegistrations(J("registrations.json"));
+        d.LoadCompany(J("company.json"));
         return d;
     }
 
@@ -140,6 +141,32 @@ public sealed class GameData
     static YearTable Table(JsonNode n) =>
         new(n.AsObject().Select(kv => new KeyValuePair<double, double>(double.Parse(kv.Key, System.Globalization.CultureInfo.InvariantCulture), kv.Value.GetValue<double>())));
     static Dictionary<string, double> NumMap(JsonNode n) => n.AsObject().ToDictionary(kv => kv.Key, kv => kv.Value.GetValue<double>());
+
+    public CompanyRules Company;
+    void LoadCompany(JsonNode n)
+    {
+        var c = new CompanyRules();
+        var sal = n["salaries"];
+        c.Salaries = Staff.Keys.Select(k => Num(sal[k])).ToArray();
+        c.StaffMin = Num(n["staffing"]["min"]); c.StaffMax = Num(n["staffing"]["max"]); c.StaffMorale = Num(n["staffing"]["morale"]);
+        var o = n["ops"]; var p = o["punctuality"]; var cm = o["completion"]; var sv = o["service"]; var tu = o["turnover"];
+        c.Ops = new OpsRules
+        {
+            PunBase = Num(p["base"]), PunGround = Num(p["ground"]), PunMech = Num(p["mechanics"]), PunCond = Num(p["condition"]), PunStaff = Num(p["staffing"]), PunMin = Num(p["min"]), PunMax = Num(p["max"]),
+            ComBase = Num(cm["base"]), ComCond = Num(cm["condition"]), ComMech = Num(cm["mechanics"]), ComStaff = Num(cm["staffing"]), ComMin = Num(cm["min"]), ComMax = Num(cm["max"]),
+            SvcCabin = Num(sv["cabin"]), SvcTraining = Num(sv["training"]), SvcStaff = Num(sv["staffing"]), SvcMin = Num(sv["min"]), SvcMax = Num(sv["max"]),
+            TurnBase = Num(tu["base"]), TurnMorale = Num(tu["morale"]), TurnLean = Num(tu["lean"]), TurnMin = Num(tu["min"]), TurnMax = Num(tu["max"]), HireCost = Num(tu["hireCost"]),
+            BusinessPunctuality = Num(o["businessPunctuality"]), ServiceWeight = Nums(o["serviceWeight"]),
+        };
+        var a = n["advertising"];
+        c.AudienceCost = Num(a["audienceCost"]); c.Grow = Num(a["grow"]); c.Fade = Num(a["fade"]); c.BrandPoints = Num(a["brandPoints"]);
+        c.PresenceMax = Num(a["presence"]["max"]); c.PresenceFlights = Num(a["presence"]["flights"]);
+        c.NoAdsBefore = NumMap(a["noAdsBefore"]); c.NoAdsEfficiency = Num(a["noAdsEfficiency"]);
+        c.TvDefault = Num(a["tvDefault"]); c.TvStart = NumMap(a["tvStart"]);
+        foreach (var ch in a["channels"].AsArray())
+            c.Channels.Add(new AdChannel { Id = Str(ch["id"]), Name = Str(ch["name"]), From = Num(ch["from"]), City = Num(ch["city"]), Country = Num(ch["country"]), Tv = ch["tv"] != null && ch["tv"].GetValue<bool>(), Efficiency = Table(ch["efficiency"]) });
+        Company = c;
+    }
 
     void LoadCities(JsonArray arr)
     {

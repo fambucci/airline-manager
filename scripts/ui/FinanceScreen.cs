@@ -28,6 +28,7 @@ public partial class FinanceScreen : Screen
         ("Stations and hubs", new[] { "stations", "amenities" }),
         ("Advertising and programs", new[] { "advertising", "programs" }),
         ("General and administrative", new[] { "hq" }),
+        ("Recruiting and training", new[] { "recruiting" }),
         ("Aircraft leases and insurance", new[] { "leases", "hullInsurance" }),
         ("Depreciation", new[] { "depreciation" }),
     };

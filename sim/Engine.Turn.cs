@@ -41,7 +41,7 @@ public sealed partial class Engine
         var nat = Nationality(al, yf); if (D.SovietBloc.ContainsKey(nat) && yf < 1991) return 0.1;
         return UnionBase.TryGetValue(nat, out var b) ? b : 0.5;
     }
-    public static double MoraleTarget(Airline al, int k, bool profitable) => Clamp(55 + 70 * (al.Staff.Pay[k] - 1) + 8 * (al.Staff.Training - 1) + (profitable ? 5 : -8), 0, 100);
+    public double MoraleTarget(Airline al, int k, bool profitable) => Clamp(55 + 70 * (al.Staff.Pay[k] - 1) + 8 * (al.Staff.Training - 1) + (profitable ? 5 : -8) + (Classic ? 0 : D.Company.StaffMorale * (al.Staffing - 1)), 0, 100);
     static double PayOf(Airline al, int k) => al.Staff.Pay[k];
     static double MoraleOf(Airline al, int k) => al.Staff.Morale[k];
 
@@ -133,7 +133,7 @@ public sealed partial class Engine
         double years = al.History.Count / 26.0, cab = MoraleOf(al, Staff.CabinCrew), grd = MoraleOf(al, Staff.Ground);
         var parts = new OrderedMap<string, double>();
         parts["age"] = 10 * (1 - Exp(-years / 8));
-        parts["ads"] = AdPoints(al, ad) + 3 * al.Prog.Sponsor;
+        parts["ads"] = (MarketAds(al) ? Co.BrandPoints * NetAware(st, al) : AdPoints(al, ad)) + 3 * al.Prog.Sponsor;
         parts["size"] = 30 * Math.Min(1, JsMath.Log10(1 + flightsW) / 3.6);
         parts["service"] = 22 * Clamp((fleetComfort - 0.55) / 0.5, 0, 1) * Clamp(0.8 + 0.2 * mt, 0.85, 1.1) * (0.85 + 0.15 * (al.Prog.Catering != 0 ? al.Prog.Catering : 1) / 2) * (0.85 + 0.3 * cab / 100);
         parts["reliability"] = 12 * Clamp((cond - 40) / 55, 0, 1) * (0.85 + 0.3 * grd / 100) - al.StrikePenalty;
@@ -163,8 +163,8 @@ public sealed partial class Engine
         {
             double bh = d / a.Speed + 0.42;
             fuel += bh * a.Burn / 3.03 * FuelBase(yf);
-            pilots += bh * a.Cockpit * 200 * wf * PayOf(al, Staff.Pilots);
-            cabin += bh * Math.Ceiling(a.SeatsMax / 45) * 60 * wf * PayOf(al, Staff.CabinCrew);
+            pilots += bh * a.Cockpit * 200 * wf * PayOf(al, Staff.Pilots) * Staffing(al);
+            cabin += bh * Math.Ceiling(a.SeatsMax / 45) * 60 * wf * PayOf(al, Staff.CabinCrew) * Staffing(al);
             maintenance += (bh + 0.6) * rate;
             airport += (4.5 * a.SeatsMax * D.LevelFee[(int)Airport(st, y).Level] + 1.8 * a.SeatsMax) * (Amen(al, y).Get("ground") ? 0.9 : 1) * (0.8 + 0.2 * PayOf(al, Staff.Ground));
             navigation += 0.65 * d * Math.Sqrt(a.SeatsMax / 150);
@@ -275,11 +275,13 @@ public sealed partial class Engine
             double sf; if (dirs[0].Count > 0) { double s = 0; foreach (var f in dirs[0]) s += f.Seat; sf = s / dirs[0].Count; } else sf = 1;
             double blk0 = trips.Count > 0 ? trips[0].Blk : 120, sv = SvcValue(r.Svc, blk0, yf);
             var A = new double[4];
+            double brand = RouteBrand(st, al, x, y);
             for (int t = 0; t < 4; t++)
             {
                 string cls = t == 3 && prem != null ? prem : "Y";
                 double ratio = def[cls] > 0 && r.Fares[cls] > 0 ? def[cls] / r.Fares[cls] : 1;
-                double a = Pow(ratio, D.Elasticity[t]) * Pow(BrandF(al.Brand), D.BrandWeight[t]) * Pow(tF, D.TimeWeight[t]) * Pow(cf, D.ComfortWeight[t]) * Maturity(r, turn);
+                double a = Pow(ratio, D.Elasticity[t]) * Pow(BrandF(brand), D.BrandWeight[t]) * Pow(tF, D.TimeWeight[t]) * Pow(cf, D.ComfortWeight[t]) * Maturity(r, turn);
+                if (!Classic) a *= OpsChoice(st, al, t);
                 if (al.Prog.Ffp && (t == 1 || t == 3)) a *= 1.12;
                 if (r.Svc != null) a *= 1 + sv * SvcW[t]; else if (t == 2) a *= CatW[(int)(al.Prog.Catering != 0 ? al.Prog.Catering : 1)];
                 if (t == 3 && prem != null) a *= sf;
@@ -483,7 +485,7 @@ public sealed partial class Engine
         ["insurance"] = "Passenger service and sales", ["cargoHandling"] = "Passenger service and sales", ["hullInsurance"] = "Aircraft ownership",
         ["leases"] = "Aircraft ownership", ["depreciation"] = "Aircraft ownership", ["stations"] = "Stations, hubs and amenities",
         ["amenities"] = "Stations, hubs and amenities", ["hq"] = "Head office and staff", ["programs"] = "Marketing and programs",
-        ["advertising"] = "Marketing and programs", ["interest"] = "Interest",
+        ["advertising"] = "Marketing and programs", ["recruiting"] = "Head office and staff", ["interest"] = "Interest",
     };
     public static readonly Dictionary<string, string> FLOW_NAMES = new()
     {
@@ -541,7 +543,7 @@ public sealed partial class Engine
         double stations = 0;
         foreach (var id in al.Offices) stations += (16000 + 450 * dep.Get(id)) * wf * (Foreign(st, al, id) ? 1.5 : 1) * (0.8 + 0.2 * PayOf(al, Staff.Ground));
         foreach (var kv in al.Hubs) stations += (kv.Value == "hub" ? 25000 + 260 * dep.Get(kv.Key) : 8000 + 130 * dep.Get(kv.Key)) * wf;
-        AddCost("stations", stations);
+        AddCost("stations", stations * (0.5 + 0.5 * Staffing(al)));
         double amen = 0;
         foreach (var ckv in al.Amenities)
             foreach (var k in ckv.Value.KeyList())
@@ -551,8 +553,10 @@ public sealed partial class Engine
             }
         AddCost("amenities", amen);
         double revenue = rep.RevPax + rep.RevMail + rep.RevCargo;
-        AddCost("hq", ((45000 + 3500 * Pow(al.Fleet.Count, 1.2) + 6000 * Pow(al.Offices.Count, 1.15)) * wf + D.OverheadEra.At(yf) * revenue) * PayOf(al, Staff.Office) * (0.95 + 0.05 * (al.Staff.Training != 0 ? al.Staff.Training : 1)));
-        AddCost("advertising", AdSpend(al, al.AdLevel, yf));
+        AddCost("hq", ((45000 + 3500 * Pow(al.Fleet.Count, 1.2) + 6000 * Pow(al.Offices.Count, 1.15)) * wf + D.OverheadEra.At(yf) * revenue) * PayOf(al, Staff.Office) * (0.95 + 0.05 * (al.Staff.Training != 0 ? al.Staff.Training : 1)) * (Classic ? 1 : 0.6 + 0.4 * al.Staffing));
+        if (MarketAds(al)) { AddCost("advertising", AdBudgetTotal(al)); UpdateAwareness(st, al, yf); }
+        else AddCost("advertising", AdSpend(al, al.AdLevel, yf));
+        if (!Classic) AddCost("recruiting", TurnoverCost(st, al, yf));
         AddCost("programs", (al.Prog.Ffp ? 0.015 * revenue : 0) + SponsorCost(st, al, al.Prog.Sponsor) + Math.Max(0, al.Staff.Training - 1) * 0.01 * revenue);
         double principal = 0;
         foreach (var l in al.Loans)
@@ -580,6 +584,12 @@ public sealed partial class Engine
                 AddNews(st, $"{al.Name}: {(k == Staff.CabinCrew ? "cabin crew" : Staff.Keys[k])} strike cancels {Round(cut * 100)}% of flights.", "bad", al.Id);
                 break;
             }
+        }
+        if (!Classic)
+        {
+            // flights cancelled or completed against the normal rate
+            double cf = Ops(st, al).Completion / Co.Ops.ComBase;
+            rep.RevPax *= cf; rep.RevMail *= cf; rep.RevCargo *= cf; rep.RevF *= cf; rep.RevJ *= cf; rep.RevY *= cf; rep.RevConn *= cf; rep.Pax *= cf;
         }
         double rev2 = rep.RevPax + rep.RevMail + rep.RevCargo;
         double costs = 0; foreach (var v in rep.Cost.Values) costs += v;

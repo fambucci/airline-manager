@@ -219,6 +219,12 @@ public sealed class Airline
     public bool Real, Player, OwnerControlled;
     public int Founded, ShipNo = 1, Bailouts, NegRun, Recaps;
     public double Cash, Brand = 3, AdLevel, Maint = 1, Distress, StrikePenalty, Size, Year, Capital;
+    /// <summary>Staff per flight against normal (player setting, 0.85-1.15).</summary>
+    public double Staffing = 1;
+    /// <summary>Advertising budgets by market and channel (player).</summary>
+    public List<AdBudget> Ads = new();
+    /// <summary>Awareness from advertising by market ("C:Country" or city id), 0-1.</summary>
+    public Dictionary<string, double> Aware = new();
     public int? Owner, BankruptUntil, MergedInto, Ended;
     public List<Loan> Loans = new();
     public OrderedMap<string, string> Hubs = new();
@@ -242,6 +248,8 @@ public sealed class Airline
     internal int PlaneMapCount;
     internal int NatTurn = int.MinValue;
     internal string NatCache;
+    internal Engine.OpsInfo OpsCache; internal int OpsTurn = int.MinValue;
+    internal Dictionary<string, double> AwareCity; internal int AwareTurn = int.MinValue; internal double NetAware;
 }
 
 /// <summary>A dictionary that remembers insertion order, like a JS object with string keys.</summary>

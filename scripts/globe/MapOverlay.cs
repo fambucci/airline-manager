@@ -55,7 +55,7 @@ public partial class MapOverlay : Control
                 ShowBelow = (float)Math.Clamp(1.9 + 0.7 * lg, 1.25, 4.6),
             };
             var style = (LabelSettings)_countryStyle.Duplicate();
-            style.FontSize = (int)Math.Clamp(10 + 2.2 * lg, 10, 17);
+            style.FontSize = (int)Math.Clamp(9 + 1.2 * lg, 9, 12);
             p.Label = NewLabel(p.Text, style);
             _countries.Add(p);
         }
@@ -111,7 +111,7 @@ public partial class MapOverlay : Control
             p.Screen = cam.UnprojectPosition(p.Dir * 1.001f);
             float e = p.IsCity ? edge : edge + 0.08f; // country names stay further from the rim
             if (facing <= e) continue;
-            p.Alpha = Mathf.Clamp((facing - e) / (1f - e) * 6f, 0, 1) * Mathf.Clamp((p.ShowBelow - dist) / 0.12f, 0, 1);
+            p.Alpha = 1f; // names appear and disappear, no fading
             cands.Add(p);
         }
         // most important first; skip anything that would overlap what is already placed

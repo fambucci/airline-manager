@@ -84,7 +84,7 @@ public sealed class WorldMap
         foreach (var g in root.GetProperty("objects").GetProperty("c").GetProperty("geometries").EnumerateArray())
         {
             var pr = g.GetProperty("properties");
-            var s = new Shape { RawName = pr.GetProperty("n").GetString(), Start = pr.GetProperty("s").GetDouble(), End = pr.GetProperty("e").GetDouble() };
+            var s = new Shape { RawName = pr.GetProperty("n").GetString(), Start = pr.GetProperty("s").GetDouble(), End = pr.GetProperty("e").GetDouble() + EndPad };
             int cut = s.RawName.IndexOf(" (", StringComparison.Ordinal);
             s.BaseName = cut > 0 ? s.RawName[..cut] : s.RawName;
             string type = g.GetProperty("type").GetString();
@@ -125,6 +125,9 @@ public sealed class WorldMap
         return outl;
     }
 
+    // CShapes end dates are the last day a shape existed; it lasts until the next day (plus half a day for rounding)
+    const double EndPad = 1 / 365.25 + 0.0015;
+
     void LoadExtra(string file)
     {
         if (!File.Exists(file)) return;
@@ -132,7 +135,8 @@ public sealed class WorldMap
         foreach (var e in doc.RootElement.GetProperty("shapes").EnumerateArray())
         {
             string name = e.GetProperty("name").GetString();
-            var s = new Shape { RawName = name, BaseName = name, Start = e.GetProperty("start").GetDouble(), End = e.GetProperty("end").GetDouble(), Rings = new() };
+            int cut = name.IndexOf(" (", StringComparison.Ordinal);
+            var s = new Shape { RawName = name, BaseName = cut > 0 ? name[..cut] : name, Start = e.GetProperty("start").GetDouble(), End = e.GetProperty("end").GetDouble(), Rings = new() };
             foreach (var r in e.GetProperty("rings").EnumerateArray())
                 s.Rings.Add(r.EnumerateArray().Select(p => (p[0].GetDouble(), p[1].GetDouble())).ToList());
             if (e.TryGetProperty("sov", out var sov))

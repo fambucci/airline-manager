@@ -79,14 +79,15 @@ public sealed partial class Engine
     public double MarketPop(string key, double yf)
     {
         if (key.StartsWith("C:")) { string n = key[2..]; double s = 0; foreach (var c in C) if (yf >= c.Opens && yf < c.Closes && CountryAt(c.Id, yf) == n) s += CityPop(c, yf); return Math.Max(0.2, s / 1e6); }
+        if (key.StartsWith("R:")) { string n = key[2..]; double s = 0; foreach (var c in C) if (yf >= c.Opens && yf < c.Closes && c.Region == n) s += CityPop(c, yf); return Math.Max(0.5, s / 1e6); }
         return CI.TryGetValue(key, out var ci) ? Math.Max(0.05, CityPop(ci, yf) / 1e6) : 1;
     }
 
     string MarketCity(string key, double yf)
     {
-        if (!key.StartsWith("C:")) return key;
-        string n = key[2..]; City best = null; double bp = -1;
-        foreach (var c in C) if (yf >= c.Opens && yf < c.Closes && CountryAt(c.Id, yf) == n) { double p = CityPop(c, yf); if (p > bp) { bp = p; best = c; } }
+        if (!key.StartsWith("C:") && !key.StartsWith("R:")) return key;
+        string n = key[2..]; bool region = key[0] == 'R'; City best = null; double bp = -1;
+        foreach (var c in C) if (yf >= c.Opens && yf < c.Closes && (region ? c.Region == n : CountryAt(c.Id, yf) == n)) { double p = CityPop(c, yf); if (p > bp) { bp = p; best = c; } }
         return best?.Id;
     }
 
@@ -97,7 +98,7 @@ public sealed partial class Engine
         return WageEra(yf) * Clamp(Pow(g / UsGdp(yf), 0.6), 0.25, 1.1);
     }
 
-    public string MarketName(string key, double yf) => key.StartsWith("C:") ? key[2..] : CI.TryGetValue(key, out var c) ? c.Name : key;
+    public string MarketName(string key, double yf) => key.StartsWith("C:") || key.StartsWith("R:") ? key[2..] : CI.TryGetValue(key, out var c) ? c.Name : key;
 
     /// <summary>Channels that can be used in a market now.</summary>
     public IEnumerable<AdChannel> Channels(string key, double yf) => Co.Channels.Where(ch => ChannelEff(ch, key, yf) > 0);
@@ -106,9 +107,9 @@ public sealed partial class Engine
     public double ChannelEff(AdChannel ch, string key, double yf)
     {
         if (yf < ch.From) return 0;
-        string country = key.StartsWith("C:") ? key[2..] : CI.TryGetValue(key, out var c) ? CountryAt(c.Id, yf) : null;
+        string country = key.StartsWith("C:") ? key[2..] : key.StartsWith("R:") ? (MarketCity(key, yf) is string mc ? CountryAt(mc, yf) : null) : CI.TryGetValue(key, out var c) ? CountryAt(c.Id, yf) : null;
         if (ch.Tv && yf < (country != null && Co.TvStart.TryGetValue(country, out var t) ? t : Co.TvDefault)) return 0;
-        double e = ch.Efficiency.At(yf) * (key.StartsWith("C:") ? ch.Country : ch.City);
+        double e = ch.Efficiency.At(yf) * (key.StartsWith("C:") ? ch.Country : key.StartsWith("R:") ? ch.Country * Co.RegionEfficiency : ch.City);
         if (country != null && Co.NoAdsBefore.TryGetValue(country, out var until) && yf < until) e *= Co.NoAdsEfficiency;
         return e;
     }
@@ -126,6 +127,24 @@ public sealed partial class Engine
 
     public double AdBudgetTotal(Airline al) { double s = 0; foreach (var b in al.Ads) s += b.Amt; return s; }
 
+    /// <summary>Base dollars a turn for a campaign on this channel to hold a market at this awareness on its own.</summary>
+    public double LevelCost(string key, AdChannel ch, double aware, double yf)
+    {
+        double eff = ch != null ? ChannelEff(ch, key, yf) : 0;
+        if (eff <= 0 || aware <= 0) return 0;
+        return -Math.Log(1 - Math.Min(aware, 0.98)) * AudienceCost(key, yf) / eff;
+    }
+
+    /// <summary>Campaigns set by level follow the market's size and wages: work out this turn's amounts.</summary>
+    public void SetAdAmounts(Airline al, double yf)
+    {
+        foreach (var b in al.Ads)
+        {
+            if (b.Level < 0 || b.Level >= Co.Levels.Count) continue;
+            b.Amt = LevelCost(b.Market, Co.Channels.FirstOrDefault(x => x.Id == b.Ch), Co.Levels[b.Level].aware, yf);
+        }
+    }
+
     /// <summary>Spend this turn's budgets and move awareness in every market (player).</summary>
     void UpdateAwareness(GameState st, Airline al, double yf)
     {
@@ -135,7 +154,7 @@ public sealed partial class Engine
         {
             double target = AwareTarget(k, yf, al.Ads.Where(b => b.Market == k));
             double cur = al.Aware.GetValueOrDefault(k);
-            cur += (target - cur) * (target > cur ? Co.Grow : Co.Fade);
+            cur += target > cur ? Math.Min((target - cur) * Co.Grow, Co.MaxStep) : (target - cur) * Co.Fade;
             if (cur < 0.002 && target == 0) al.Aware.Remove(k); else al.Aware[k] = cur;
         }
         al.AwareTurn = -1;
@@ -163,8 +182,9 @@ public sealed partial class Engine
     double CityAware0(Airline al, string id, double yf, double flights)
     {
         double city = al.Aware.GetValueOrDefault(id), country = al.Aware.GetValueOrDefault("C:" + CountryAt(id, yf));
+        double region = CI.TryGetValue(id, out var c) ? al.Aware.GetValueOrDefault("R:" + c.Region) : 0;
         double seen = Co.PresenceMax * (1 - Exp(-flights / Co.PresenceFlights));
-        return 1 - (1 - city) * (1 - country) * (1 - seen);
+        return 1 - (1 - city) * (1 - country) * (1 - region) * (1 - seen);
     }
 
     /// <summary>Awareness across the network, weighted by flights (0-1).</summary>
@@ -187,6 +207,8 @@ public sealed class AdBudget
     public string Ch;
     /// <summary>Base dollars a turn.</summary>
     public double Amt;
+    /// <summary>Campaign level (index into the levels in data/company.json); the amount follows it each turn. -1: a fixed amount.</summary>
+    public int Level = -1;
 }
 
 public sealed class AdChannel
@@ -202,7 +224,8 @@ public sealed class CompanyRules
     public double[] Salaries;
     public double StaffMin = 0.85, StaffMax = 1.15, StaffMorale = 50;
     public OpsRules Ops = new();
-    public double AudienceCost, Grow, Fade, BrandPoints, PresenceMax, PresenceFlights, NoAdsEfficiency, TvDefault;
+    public double AudienceCost, Grow, Fade, BrandPoints, PresenceMax, PresenceFlights, NoAdsEfficiency, TvDefault, MaxStep = 1, RegionEfficiency = 0.85;
+    public List<(string name, double aware)> Levels = new();
     public Dictionary<string, double> NoAdsBefore = new(), TvStart = new();
     public List<AdChannel> Channels = new();
 }

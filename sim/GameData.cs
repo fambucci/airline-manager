@@ -160,6 +160,8 @@ public sealed class GameData
         };
         var a = n["advertising"];
         c.AudienceCost = Num(a["audienceCost"]); c.Grow = Num(a["grow"]); c.Fade = Num(a["fade"]); c.BrandPoints = Num(a["brandPoints"]);
+        c.MaxStep = a["maxStep"] != null ? Num(a["maxStep"]) : 1; c.RegionEfficiency = a["regionEfficiency"] != null ? Num(a["regionEfficiency"]) : 0.85;
+        if (a["levels"] != null) foreach (var lv in a["levels"].AsArray()) c.Levels.Add((Str(lv["name"]), Num(lv["aware"])));
         c.PresenceMax = Num(a["presence"]["max"]); c.PresenceFlights = Num(a["presence"]["flights"]);
         c.NoAdsBefore = NumMap(a["noAdsBefore"]); c.NoAdsEfficiency = Num(a["noAdsEfficiency"]);
         c.TvDefault = Num(a["tvDefault"]); c.TvStart = NumMap(a["tvStart"]);

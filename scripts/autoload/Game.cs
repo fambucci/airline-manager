@@ -78,5 +78,7 @@ public partial class Game : Node
         Data = GameData.Load(ProjectSettings.GlobalizePath("res://data"), ProjectSettings.GlobalizePath("res://mods"));
         Engine = new Engine(Data, seed);
         State = Engine.NewGame(new Engine.NewGameOptions { Name = name, Home = home, Preset = preset, Livery = livery ?? new Livery(), Turn = StartTurn });
+        // on-board service is set route by route now; the old airline-wide catering level stays at standard
+        Engine.Me(State).Prog.Catering = 2;
     }
 }

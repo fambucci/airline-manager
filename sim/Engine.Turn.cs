@@ -557,7 +557,7 @@ public sealed partial class Engine
         AddCost("amenities", amen);
         double revenue = rep.RevPax + rep.RevMail + rep.RevCargo;
         AddCost("hq", ((45000 + 3500 * Pow(al.Fleet.Count, 1.2) + 6000 * Pow(al.Offices.Count, 1.15)) * wf + D.OverheadEra.At(yf) * revenue) * PayOf(al, Staff.Office) * (0.95 + 0.05 * (al.Staff.Training != 0 ? al.Staff.Training : 1)) * (Classic ? 1 : 0.6 + 0.4 * al.Staffing));
-        if (MarketAds(al)) { AddCost("advertising", AdBudgetTotal(al)); UpdateAwareness(st, al, yf); }
+        if (MarketAds(al)) { SetAdAmounts(al, yf); AddCost("advertising", AdBudgetTotal(al)); UpdateAwareness(st, al, yf); }
         else AddCost("advertising", AdSpend(al, al.AdLevel, yf));
         if (!Classic) AddCost("recruiting", TurnoverCost(st, al, yf));
         AddCost("programs", (al.Prog.Ffp ? 0.015 * revenue : 0) + SponsorCost(st, al, al.Prog.Sponsor) + Math.Max(0, al.Staff.Training - 1) * 0.01 * revenue);

@@ -113,7 +113,7 @@ public partial class CompanyScreen : Screen
     }
 
     // ---------- advertising ----------
-    string _newMarket, _newCh = "press"; double _newAmt = -1;
+    string _newMarket, _newCh = "press";
 
     void Ads(VBoxContainer col)
     {
@@ -123,55 +123,70 @@ public partial class CompanyScreen : Screen
         col.AddChild(Ui.Cards(Ui.Card("Brand", Math.Round(me.Brand).ToString(), Engine.BrandLabel(me.Brand)), Ui.Card("Heading towards", Math.Round(bp.Target).ToString()),
             Ui.Card("Advertising", Ui.Money(spend), "a turn"), Ui.Card("Known across your network", Ui.Pct(E.NetAware(St, me)))));
 
-        // markets: your countries, then your cities by flights
+        // markets: your countries and regions, then your cities by flights
         var dep = E.Departures(me);
         var cities = dep.OrderByDescending(kv => kv.Value).Select(kv => kv.Key).ToList();
         if (!cities.Contains(me.Home)) cities.Insert(0, me.Home);
         var countries = cities.Select(c => "C:" + E.CountryAt(c, yf)).Distinct().ToList();
-        var markets = countries.Concat(cities).Concat(me.Ads.Select(b => b.Market)).Distinct().ToList();
+        var regions = cities.Select(c => "R:" + Ui.City(c).Region).Distinct().ToList();
+        var markets = countries.Concat(regions).Concat(cities).Concat(me.Ads.Select(b => b.Market)).Distinct().ToList();
+        var co = G.Data.Company;
 
         col.AddChild(Ui.Gap(4));
         col.AddChild(Ui.Caps("Campaigns"));
-        var t = new Table(new[] { new Table.Column("Market", 1.4f, false, false), new Table.Column("Channel", 1.3f, false, false), new Table.Column("A turn", 1f, false, false),
-            new Table.Column("Known", 1.1f, false, false), new Table.Column("", 0.3f, true, false) }, padX: 0).NoScroll();
         foreach (var b in me.Ads.OrderBy(b => markets.IndexOf(b.Market)).ToList())
         {
-            var ch = G.Data.Company.Channels.FirstOrDefault(c => c.Id == b.Ch);
+            var ch = co.Channels.FirstOrDefault(c => c.Id == b.Ch);
             var bb = b;
-            var spin = Budget(b.Amt, v => { bb.Amt = v; Refresh(); });
             double now = me.Aware.GetValueOrDefault(b.Market), target = E.AwareTarget(b.Market, yf, me.Ads.Where(x => x.Market == b.Market));
             bool off = ch != null && E.ChannelEff(ch, b.Market, yf) <= 0;
-            t.AddRow(null, false, Ui.L(E.MarketName(b.Market, yf), 14, Ui.Text, Ui.SemiBold), Ui.L((ch?.Name ?? b.Ch) + (off ? " (not available)" : ""), 13, off ? Ui.Bad : Ui.Text2), spin,
-                Ui.L($"{Ui.Pct(now)} → {Ui.Pct(target)}", 13, Ui.Text2), Ui.Btn("×", () => { me.Ads.Remove(bb); Refresh(); }, "Flat", 15));
+            var name = Ui.Col(0, Ui.L(E.MarketName(b.Market, yf), 13, Ui.Text, Ui.SemiBold), Ui.L((ch?.Name ?? b.Ch) + (off ? " · not available" : ""), 11, off ? Ui.Bad : Ui.Muted));
+            name.CustomMinimumSize = new Vector2(210, 0);
+            var seg = Ui.Row(2);
+            for (int lv = 0; lv < co.Levels.Count; lv++)
+            {
+                int l = lv; bool on = b.Level == lv;
+                double cost = E.LevelCost(b.Market, ch, co.Levels[lv].aware, yf);
+                var btn = new Button { CustomMinimumSize = new Vector2(84, 40), FocusMode = FocusModeEnum.None, MouseDefaultCursorShape = CursorShape.PointingHand };
+                btn.AddThemeStyleboxOverride("normal", Ui.Box(on ? Ui.AccentDark : Ui.Inset, on ? Ui.Accent : Ui.Border, 6, 1, 0));
+                btn.AddThemeStyleboxOverride("hover", Ui.Box(Ui.Hover, Ui.Accent, 6, 1, 0));
+                btn.AddThemeStyleboxOverride("pressed", Ui.Box(Ui.AccentDark, Ui.Accent, 6, 1, 0));
+                var inner = Ui.Col(0, Ui.L($"{co.Levels[lv].name} · {Ui.Pct(co.Levels[lv].aware)}", 11, on ? Ui.Accent : Ui.Text, on ? Ui.SemiBold : null, HorizontalAlignment.Center),
+                    Ui.L(cost > 0 ? Ui.Money(cost) : "–", 11, Ui.Muted, null, HorizontalAlignment.Center));
+                inner.MouseFilter = MouseFilterEnum.Ignore; foreach (var c in inner.GetChildren()) ((Control)c).MouseFilter = MouseFilterEnum.Ignore;
+                inner.SetAnchorsPreset(LayoutPreset.FullRect); inner.Alignment = BoxContainer.AlignmentMode.Center;
+                btn.AddChild(inner);
+                btn.Pressed += () => { bb.Level = l; E.SetAdAmounts(me, Ui.Yf); Refresh(); };
+                seg.AddChild(btn);
+            }
+            var known = Ui.Col(0, Ui.L($"{Ui.Pct(now)} → {Ui.Pct(target)}", 13, Ui.Text, null, HorizontalAlignment.Right), Ui.L(Ui.Money(b.Amt) + " a turn", 11, Ui.Muted, null, HorizontalAlignment.Right));
+            known.CustomMinimumSize = new Vector2(110, 0);
+            var row = Ui.Row(10, name, seg, Ui.Spacer(), known, Ui.Btn("×", () => { me.Ads.Remove(bb); Refresh(); }, "Flat", 15));
+            col.AddChild(Ui.Boxed(row, Ui.Inset, Ui.Border, 8, 6));
         }
-        if (me.Ads.Count == 0) t.AddNote("None.");
-        col.AddChild(t);
+        if (me.Ads.Count == 0) col.AddChild(Ui.L("None.", 12, Ui.Muted));
 
         // add a campaign
         _newMarket ??= countries.FirstOrDefault();
         if (!markets.Contains(_newMarket)) _newMarket = markets.FirstOrDefault();
-        var mk = new OptionButton { CustomMinimumSize = new Vector2(200, 0) };
-        foreach (var m in markets) mk.AddItem((m.StartsWith("C:") ? "" : "   ") + E.MarketName(m, yf));
+        var mk = new OptionButton { CustomMinimumSize = new Vector2(220, 0) };
+        foreach (var m in markets) mk.AddItem(m.StartsWith("C:") ? E.MarketName(m, yf) : m.StartsWith("R:") ? E.MarketName(m, yf) + " (region)" : "   " + E.MarketName(m, yf));
         mk.Selected = Math.Max(0, markets.IndexOf(_newMarket));
         mk.ItemSelected += v => { _newMarket = markets[(int)v]; Refresh(); };
         var chans = E.Channels(_newMarket, yf).ToList();
         if (!chans.Any(c => c.Id == _newCh)) _newCh = chans.FirstOrDefault()?.Id;
-        var cb = new OptionButton { CustomMinimumSize = new Vector2(190, 0) };
+        var cb = new OptionButton { CustomMinimumSize = new Vector2(200, 0) };
         foreach (var c in chans) cb.AddItem(c.Name);
         cb.Selected = Math.Max(0, chans.FindIndex(c => c.Id == _newCh));
         cb.ItemSelected += v => { _newCh = chans[(int)v].Id; Refresh(); };
-        var chNow = chans.FirstOrDefault(c => c.Id == _newCh);
-        double half = chNow == null ? 0 : E.AudienceCost(_newMarket, yf) * Math.Log(2) / E.ChannelEff(chNow, _newMarket, yf);
-        if (_newAmt < 0) _newAmt = Math.Round(half / 2);
-        var amt = Budget(_newAmt, v => _newAmt = v);
         var add = Ui.Btn("Add", () =>
         {
-            if (_newMarket == null || _newCh == null || _newAmt <= 0) return;
-            var ex = me.Ads.FirstOrDefault(b => b.Market == _newMarket && b.Ch == _newCh);
-            if (ex != null) ex.Amt += _newAmt; else me.Ads.Add(new AdBudget { Market = _newMarket, Ch = _newCh, Amt = _newAmt });
+            if (_newMarket == null || _newCh == null) return;
+            if (!me.Ads.Any(b => b.Market == _newMarket && b.Ch == _newCh)) me.Ads.Add(new AdBudget { Market = _newMarket, Ch = _newCh, Level = 0 });
+            E.SetAdAmounts(me, Ui.Yf);
             Refresh();
         }, "Primary");
-        col.AddChild(Ui.Row(8, mk, cb, amt, add, Ui.L(chNow != null ? $"50% known: {Ui.Money(half)} a turn" : "", 12, Ui.Muted)));
+        col.AddChild(Ui.Row(8, mk, cb, add));
 
         // awareness by city
         col.AddChild(Ui.Gap(6));
@@ -196,29 +211,56 @@ public partial class CompanyScreen : Screen
         col.AddChild(Ui.Row(12, Ui.L("Sponsorship", 14, Ui.Text, Ui.SemiBold), sp));
     }
 
-    /// <summary>Budget box in this year's dollars (stored in base dollars).</summary>
-    static SpinBox Budget(double baseAmt, Action<double> set)
-    {
-        var yf = Ui.Yf;
-        var sb = new SpinBox { MinValue = 0, MaxValue = 1e9, Step = 100, Value = Math.Round(E.Nominal(baseAmt, yf)), Prefix = "$", CustomMinimumSize = new Vector2(130, 0), SelectAllOnFocus = true };
-        sb.ValueChanged += v => set(E.ToBase(v, Ui.Yf));
-        return sb;
-    }
-
     // ---------- service and loyalty ----------
     void Service(VBoxContainer col)
     {
-        var me = Me; var yf = Ui.Yf;
-        var cat = new OptionButton();
-        foreach (var n in new[] { "Basic", "Standard", "Premium" }) cat.AddItem(n);
-        cat.Selected = Math.Clamp((int)me.Prog.Catering - 1, 0, 2); cat.ItemSelected += v => { me.Prog.Catering = v + 1; Refresh(); };
-        var cBox = Ui.Col(6, Ui.L("Catering quality", 14, Ui.Text, Ui.SemiBold), cat);
-        Control ffp = yf >= 1981
-            ? Ui.Btn(me.Prog.Ffp ? "Running · close it" : "Start one", () => { me.Prog.Ffp = !me.Prog.Ffp; Act(null, me.Prog.Ffp ? "Frequent flyer program started." : "Program closed."); }, me.Prog.Ffp ? null : "Primary")
-            : Ui.L("Frequent flyer programs start in 1981.", 13, Ui.Muted);
-        var fBox = Ui.Col(6, Ui.L("Frequent flyer program", 14, Ui.Text, Ui.SemiBold), ffp, Ui.L("About 1.5% of revenue", 12, Ui.Muted));
-        var a = Ui.Boxed(cBox); var b = Ui.Boxed(fBox); a.SizeFlagsHorizontal = b.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        col.AddChild(Ui.Row(12, a, b));
+        var me = Me; var yf = Ui.Yf; var L = me.Last;
+        var ops = E.Ops(St, me, true); var w = G.Data.Company.Ops.ServiceWeight;
+        // the traveller mix across your routes
+        var mix = new double[4]; double tot = 0;
+        foreach (var r in me.Routes)
+        {
+            var mk = E.MarketOf(r.A, r.B, St.Turn); var m = E.Mix(yf, mk.TourShare, mk.BizShare);
+            double pax = L?.Routes.GetValueOrDefault(r.Id)?.Pax is double x && !double.IsNaN(x) ? x : mk.Q;
+            for (int t = 0; t < 4; t++) mix[t] += pax * m[t]; tot += pax;
+        }
+        for (int t = 0; t < 4; t++) mix[t] = tot > 0 ? mix[t] / tot : 0.25;
+        string Sg(double v) => (v >= 0 ? "+" : "−") + (Math.Abs(v) * 100).ToString("0.0") + "%";
+        Color Cl(double v) => v > 0.0005 ? Ui.Good : v < -0.0005 ? Ui.Bad : Ui.Text2;
+
+        // service on board and on the ground (from cabin crew morale, training and staffing)
+        var sg = new GridContainer { Columns = 4, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        sg.AddThemeConstantOverride("h_separation", 16); sg.AddThemeConstantOverride("v_separation", 4);
+        foreach (var h in new[] { "", "Your passengers", "Service", "On time" }) sg.AddChild(Ui.L(h, 11, Ui.Muted));
+        double avg = 0;
+        for (int t = 0; t < 4; t++)
+        {
+            double sv = Math.Pow(ops.Service, w[t]) - 1, pun = t == 3 ? Math.Pow(ops.Punctuality / G.Data.Company.Ops.PunBase, G.Data.Company.Ops.BusinessPunctuality) - 1 : 0;
+            avg += mix[t] * ((1 + sv) * (1 + pun) - 1);
+            sg.AddChild(Ui.L(Engine.TYPES[t], 13, Ui.Text));
+            sg.AddChild(Ui.L(Ui.Pct(mix[t]), 13, Ui.Text2, null, HorizontalAlignment.Right));
+            sg.AddChild(Ui.L(Sg(sv), 13, Cl(sv), null, HorizontalAlignment.Right));
+            sg.AddChild(Ui.L(t == 3 ? Sg(pun) : "–", 13, Cl(pun), null, HorizontalAlignment.Right));
+        }
+        var sBox = Ui.Col(8, Ui.Row(8, Ui.L("Service and punctuality", 14, Ui.Text, Ui.SemiBold), Ui.Spacer(), Ui.L(Sg(avg), 16, Cl(avg), Ui.SemiBold)),
+            Ui.L($"Service {ServiceWord(ops.Service).ToLowerInvariant()} · cabin crew morale {Math.Round(me.Staff.Morale[Sim.Staff.CabinCrew])} · training {TrText(me.Staff.Training)} · {StaffText(me.Staffing).ToLowerInvariant()} staffing · on time {Ui.Pct(ops.Punctuality)}", 11, Ui.Muted),
+            sg, Ui.Btn("Staff and operations", () => { Tab = 0; Refresh(); }, "Flat", 12).With(b => b.SizeFlagsHorizontal = SizeFlags.ShrinkBegin));
+        col.AddChild(Ui.Boxed(sBox, Ui.Inset, Ui.Border, 10, 14));
+
+        // frequent flyer program
+        double rev = L?.Revenue ?? 0, cost = 0.015 * rev, pull = 0.12;
+        double gain = tot * (mix[1] + mix[3]) * pull * 2;
+        var fg = new GridContainer { Columns = 2 }; fg.AddThemeConstantOverride("h_separation", 16); fg.AddThemeConstantOverride("v_separation", 4);
+        void KV(string a, string b, Color? c = null) { fg.AddChild(Ui.L(a, 13, Ui.Text2)); fg.AddChild(Ui.L(b, 13, c ?? Ui.Text)); }
+        KV("Cost", $"1.5% of revenue · {(rev > 0 ? Ui.Money(cost) : "–")} a turn", Ui.Bad);
+        KV("Brand loyal", $"+{Math.Round(pull * 100)}% · {Ui.Pct(mix[1])} of your passengers", Ui.Good);
+        KV("Business", $"+{Math.Round(pull * 100)}% · {Ui.Pct(mix[3])} of your passengers", Ui.Good);
+        KV("Up to", $"+{Ui.Num(gain)} passengers a turn", Ui.Good);
+        Control act = yf >= 1981
+            ? Ui.Btn(me.Prog.Ffp ? "Close it" : "Start", () => { me.Prog.Ffp = !me.Prog.Ffp; Act(null, me.Prog.Ffp ? "Frequent flyer program started." : "Program closed."); }, me.Prog.Ffp ? null : "Primary")
+            : Ui.L("From 1981", 12, Ui.Muted);
+        var fBox = Ui.Col(8, Ui.Row(8, Ui.L("Frequent flyer program", 14, Ui.Text, Ui.SemiBold), Ui.L(me.Prog.Ffp ? "RUNNING" : "", 10, Ui.Good, Ui.Bold), Ui.Spacer(), act), fg);
+        col.AddChild(Ui.Boxed(fBox, Ui.Inset, Ui.Border, 10, 14));
     }
 
     // ---------- name and colours ----------

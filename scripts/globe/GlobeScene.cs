@@ -73,6 +73,7 @@ public partial class GlobeScene : Node3D
                 _lon = _cLon = v[0]; _lat = _cLat = v[1]; _dist = _cDist = v[2];
             }
             if (args[i] == "--shot") { _shotFile = args[i + 1]; _shotFrames = 12; }
+            if (args[i] == "--clean") { bar.Visible = false; help.Visible = false; _overlay.Reserved.Clear(); } // screenshots without controls
             // testing: start a game from a home city and play some turns, e.g. --play LHR,520
             if (args[i] == "--play")
             {

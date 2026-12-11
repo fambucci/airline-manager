@@ -62,6 +62,7 @@ public partial class GlobeScene : Node3D
             if (args[i] == "--shot") { _shotFile = next; _shotFrames = 20; }
             if (args[i] == "--clean") _clean = true;
             if (args[i] == "--open") open = next;
+            if (args[i] == "--uitest") CallDeferred(Node.MethodName.AddChild, new AirlineManager.Debug.UiTest());
             if (args[i] == "--play")
             {
                 var v = next.Split(',');

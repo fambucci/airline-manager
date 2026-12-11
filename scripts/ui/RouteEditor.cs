@@ -365,7 +365,7 @@ public partial class RouteEditor : Screen
     {
         var me = Me; var r = _r;
         var used = r.Sched.Select(x => x.T).ToList();
-        double t = PrefTimes.Cast<double>().FirstOrDefault(x => !used.Contains(x), 600);
+        double t = PrefTimes.Select(x => (double)x).FirstOrDefault(x => !used.Contains(x), 600);
         var elig = E.IdlePlanes(me).Where(p => E.RangeOk(p.Type, r) && (p.Base == null || p.Base == r.A)).ToList();
         r.Sched.Add(new SchedSlot { T = t, Rt = null, Days = new[] { 1, 1, 1, 1, 1, 1, 1 }, Planes = elig.Count > 0 ? new List<int> { elig[0].Id } : new List<int>() });
         Msg = null; Refresh();

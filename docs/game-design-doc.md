@@ -743,3 +743,10 @@ Luke's choices: about 700 cities; menus in a side drawer; pop-ups movable and re
 - **Company: advertising (new mechanics, to build after the port).** Budget by channel (newspapers and magazines, radio, posters at airports and in cities, television once it exists in that country, sponsorships and events) and by country and city, with brand awareness per market that grows while spending and fades after.
 - **Routes:** the selected route shows its own income statement for the last turn (tickets, mail and freight, each cost) with a cost pie chart. Finance no longer shows revenue by route.
 - **City demand tab:** filter "Unserviced" only; no range filter.
+
+### Interface: first build (Dec 2026)
+- Every menu is built in the glass-cockpit style: Routes (with money breakdown), route editor (fares, on-board service, timetable), Timetable (all flights), Fleet (aircraft, orders, buy used, order new, lease), Finance (income statement, balance sheet, cash flow, loans), Company (staff and operations, advertising, service and loyalty, name and colours), Other airlines (list, rankings, public details, buy/merge/sell), News, turn report, city/hub menu.
+- Company screens use the existing ported mechanics (pay per staff group, maintenance, training, ad level, sponsorship, catering, FFP). The richer staff and advertising mechanics are still to come.
+- Aircraft get real-style registrations by country (G-ABCD, N123AA, PH-ABC, CCCP-12345…), from `data/registrations.json`.
+- The player sets a two-letter flight code (default: the airline's initials) used in flight numbers.
+- `Play.bat` builds and starts the game.

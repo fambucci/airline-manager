@@ -25,7 +25,7 @@ public partial class GlobeScene : Node3D
     {
         var env = new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color("#1b2733") };
         AddChild(new WorldEnvironment { Environment = env });
-        _cam = new Camera3D { Fov = 40, Near = 0.005f, Far = 50 };
+        _cam = new Camera3D { Fov = 40, Near = 0.02f, Far = 50 };
         AddChild(_cam);
         _globe = new GlobeView();
         AddChild(_globe);

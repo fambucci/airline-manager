@@ -16,9 +16,11 @@ public partial class GlobeView : Node3D
 
     ShaderMaterial _surfaceMat, _borderMat, _riverMat;
     MeshInstance3D _borders, _rivers;
-    ImageTexture _idTex, _palTex;
-    byte[] _ids;
-    List<double>[] _rowBuf;
+    MeshInstance3D _land, _lakes;
+    StandardMaterial3D _landMat;
+    // each country shape triangulated once, on the sphere, and reused for every year it exists
+    readonly Dictionary<int, Vector3[]> _shapeTris = new();
+    public int TriangulationFailures { get; private set; }
     Node3D _labelRoot;
     readonly List<(Label3D label, Vector3 dir, float showBelow)> _labels = new();
 
@@ -46,16 +48,9 @@ public partial class GlobeView : Node3D
         elevImg.GenerateMipmaps();
         var elevTex = ImageTexture.CreateFromImage(elevImg);
 
-        _ids = new byte[W * H];
-        _rowBuf = new List<double>[H];
-        _idTex = ImageTexture.CreateFromImage(Image.CreateFromData(W, H, false, Image.Format.R8, _ids));
-        _palTex = ImageTexture.CreateFromImage(Image.CreateEmpty(256, 1, false, Image.Format.Rgba8));
-
         _surfaceMat = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/globe.gdshader") };
         _surfaceMat.SetShaderParameter("elev_tex", elevTex);
-        _surfaceMat.SetShaderParameter("id_tex", _idTex);
-        _surfaceMat.SetShaderParameter("pal_tex", _palTex);
-        _surfaceMat.SetShaderParameter("tex_size", new Vector2(W, H));
+        _surfaceMat.SetShaderParameter("neutral_land", new Color(Map.Neutral));
         AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 1, Height = 2, RadialSegments = 384, Rings = 192 }, MaterialOverride = _surfaceMat });
 
         var atmo = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/atmosphere.gdshader") };
@@ -66,7 +61,19 @@ public partial class GlobeView : Node3D
         _riverMat = new ShaderMaterial { Shader = lineShader };
         _borders = new MeshInstance3D { MaterialOverride = _borderMat };
         _rivers = new MeshInstance3D { MaterialOverride = _riverMat };
-        AddChild(_rivers); AddChild(_borders);
+        _landMat = new StandardMaterial3D
+        {
+            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true,
+            CullMode = BaseMaterial3D.CullModeEnum.Disabled,
+        };
+        _land = new MeshInstance3D { MaterialOverride = _landMat };
+        _lakes = new MeshInstance3D { MaterialOverride = _landMat };
+        AddChild(_land); AddChild(_lakes); AddChild(_rivers); AddChild(_borders);
+
+        // lakes, drawn above the countries
+        var lakeTris = new List<Vector3>();
+        foreach (var ring in Map.Lakes) lakeTris.AddRange(TriangulateRing(ring, 1.0005));
+        _lakes.Mesh = TriangleMesh(lakeTris, _ => new Color(Map.Lake), lakeTris.Count);
 
         var rivers = new LineBuilder();
         var riverCol = new Color(0.38f, 0.55f, 0.68f, 0.75f);
@@ -121,7 +128,7 @@ public partial class GlobeView : Node3D
         foreach (var l in owners.Values) foreach (var x in l) foreach (var y in l) if (x != y) nb[x].Add(y);
 
         // colours: empires share their colour; other countries keep a stable preferred colour unless a neighbour has it
-        var colour = new Color[active.Count]; var slot = new int[active.Count];
+        var colour = new Color[active.Count];
         var pal = Map.Palette.Select(h => new Color(h)).ToList();
         var pick = Enumerable.Repeat(-1, active.Count).ToArray();
         for (int k = 0; k < active.Count; k++) if (info[k].empire != null && Map.Empires.TryGetValue(info[k].empire, out var e)) colour[k] = new Color(e.fill);
@@ -137,21 +144,15 @@ public partial class GlobeView : Node3D
             colour[k] = pal[pick[k]];
         }
 
-        // rasterise
-        Array.Clear(_ids);
-        var palImg = Image.CreateEmpty(256, 1, false, Image.Format.Rgba8);
-        palImg.SetPixel(0, 0, new Color(Map.Neutral));
-        for (int k = 0; k < active.Count && k < 254; k++)
+        // country shapes, as triangles on the sphere
+        var tris = new List<Vector3>(); var cols = new List<(int end, Color c)>();
+        for (int k = 0; k < active.Count; k++)
         {
-            slot[k] = k + 1;
-            palImg.SetPixel(k + 1, 0, colour[k]);
-            var s = Map.Shapes[active[k]];
-            foreach (var poly in s.Polygons) WorldMap.FillRings(_ids, W, H, poly.Select(Map.Ring), (byte)(k + 1), _rowBuf);
+            tris.AddRange(ShapeTriangles(active[k]));
+            cols.Add((tris.Count, colour[k]));
         }
-        palImg.SetPixel(255, 0, new Color(Map.Lake));
-        WorldMap.FillRings(_ids, W, H, Map.Lakes, 255, _rowBuf);
-        _idTex.Update(Image.CreateFromData(W, H, false, Image.Format.R8, _ids));
-        _palTex.Update(palImg);
+        int ci = 0;
+        _land.Mesh = TriangleMesh(tris, i => { while (i >= cols[ci].end) ci++; return cols[ci].c; }, tris.Count);
 
         // borders: arcs shared by two shapes in force; lighter between parts of one empire
         var lb = new LineBuilder();
@@ -183,19 +184,82 @@ public partial class GlobeView : Node3D
         foreach (var (name, (dir, area)) in byName)
         {
             if (area < 2) continue; // tiny islands: their names come with zoom later
-            float size = (float)Math.Clamp(14 + 3.6 * Math.Log(area), 18, 44);
+            float size = (float)Math.Clamp(9 + 2.4 * Math.Log(area), 12, 28);
             var lab = new Label3D
             {
                 Text = name.ToUpperInvariant(), FontSize = (int)size, PixelSize = 0.0005f, FixedSize = true,
                 Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, NoDepthTest = true,
                 Modulate = new Color(0.17f, 0.14f, 0.12f, 0.9f), OutlineModulate = new Color(0.93f, 0.90f, 0.84f, 0.35f), OutlineSize = 6,
-                Position = dir * 1.002f, Width = 400, AutowrapMode = TextServer.AutowrapMode.WordSmart,
+                Position = dir * 1.002f, Width = 400, AutowrapMode = TextServer.AutowrapMode.WordSmart, Font = BoldFont,
             };
             _labelRoot.AddChild(lab);
             // big countries show from far away, small ones as you zoom in (camera distance from the centre)
             _labels.Add((lab, dir, (float)Math.Clamp(1.6 + 0.6 * Math.Log10(area), 1.35, 4.0)));
         }
         GD.Print($"Map for {yf:0.00}: {active.Count} countries in {sw.ElapsedMilliseconds} ms");
+    }
+
+    Vector3[] ShapeTriangles(int shapeIndex)
+    {
+        if (_shapeTris.TryGetValue(shapeIndex, out var t)) return t;
+        var s = Map.Shapes[shapeIndex];
+        // enclaves (Lesotho inside South Africa) sit inside a hole of a bigger shape: draw small shapes a little higher
+        double area = s.Polygons.Sum(p => Centroid(Map.Ring(p[0])).area);
+        double r = area < 8 ? 1.0004 : 1.0002;
+        var l = new List<Vector3>();
+        foreach (var poly in s.Polygons) l.AddRange(TriangulateRing(Map.Ring(poly[0]), r));
+        return _shapeTris[shapeIndex] = l.ToArray();
+    }
+
+    /// <summary>Triangulates a lon/lat ring and lays it on the sphere, splitting big triangles so they follow the curve.</summary>
+    List<Vector3> TriangulateRing(List<(double lon, double lat)> ring, double r)
+    {
+        var outl = new List<Vector3>();
+        var pts = new List<Vector2>();
+        foreach (var (lon, lat) in ring)
+        {
+            var q = new Vector2((float)lon, (float)lat);
+            if (pts.Count == 0 || !pts[^1].IsEqualApprox(q)) pts.Add(q);
+        }
+        if (pts.Count > 1 && pts[0].IsEqualApprox(pts[^1])) pts.RemoveAt(pts.Count - 1);
+        if (pts.Count < 3) return outl;
+        var arr = pts.ToArray();
+        var idx = Geometry2D.TriangulatePolygon(arr);
+        if (idx.Length == 0)
+        {
+            TriangulationFailures++;
+            foreach (var part in Geometry2D.DecomposePolygonInConvex(arr))
+                for (int i = 1; i + 1 < part.Length; i++) Subdivide(part[0], part[i], part[i + 1], r, outl);
+            return outl;
+        }
+        for (int i = 0; i + 2 < idx.Length; i += 3) Subdivide(arr[idx[i]], arr[idx[i + 1]], arr[idx[i + 2]], r, outl);
+        return outl;
+    }
+
+    static void Subdivide(Vector2 a, Vector2 b, Vector2 c, double r, List<Vector3> outl, int depth = 0)
+    {
+        float m = Math.Max(a.DistanceTo(b), Math.Max(b.DistanceTo(c), c.DistanceTo(a)));
+        if (m > 1.5f && depth < 8)
+        {
+            Vector2 ab = (a + b) / 2, bc = (b + c) / 2, ca = (c + a) / 2;
+            Subdivide(a, ab, ca, r, outl, depth + 1); Subdivide(ab, b, bc, r, outl, depth + 1);
+            Subdivide(ca, bc, c, r, outl, depth + 1); Subdivide(ab, bc, ca, r, outl, depth + 1);
+            return;
+        }
+        outl.Add(Pos(a.X, a.Y, r)); outl.Add(Pos(b.X, b.Y, r)); outl.Add(Pos(c.X, c.Y, r));
+    }
+
+    static ArrayMesh TriangleMesh(List<Vector3> v, Func<int, Color> colourOf, int n)
+    {
+        var mesh = new ArrayMesh();
+        if (n == 0) return mesh;
+        var c = new Color[n];
+        for (int i = 0; i < n; i++) c[i] = colourOf(i);
+        var arr = new Godot.Collections.Array(); arr.Resize((int)Mesh.ArrayType.Max);
+        arr[(int)Mesh.ArrayType.Vertex] = v.ToArray();
+        arr[(int)Mesh.ArrayType.Color] = c;
+        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr);
+        return mesh;
     }
 
     /// <summary>Show or hide names for the current camera.</summary>
@@ -209,7 +273,11 @@ public partial class GlobeView : Node3D
             float edge = 1f / dist + 0.12f;
             bool vis = dist < showBelow && facing > edge;
             lab.Visible = vis;
-            if (vis) lab.Modulate = new Color(lab.Modulate, 0.9f * Mathf.Clamp((facing - edge) * 6f, 0, 1));
+            if (vis)
+            {
+                lab.Modulate = new Color(lab.Modulate, 0.92f * Mathf.Clamp((facing - edge) / (1f - edge) * 4f, 0, 1));
+                lab.PixelSize = 0.0005f * Mathf.Clamp(2.4f / dist, 1f, 1.7f); // a little bigger when zoomed in
+            }
         }
         float zoomIn = Mathf.Clamp((3.0f - dist) / 2.0f, 0, 1);
         _borderMat.SetShaderParameter("width_scale", 0.8f + 0.8f * zoomIn);
@@ -230,6 +298,9 @@ public partial class GlobeView : Node3D
         if (Math.Abs(a) < 1e-12) return (ring[0].lon, ring[0].lat, 0);
         return (cx / (3 * a) / k, cy / (3 * a), Math.Abs(a / 2));
     }
+
+    static FontVariation _bold;
+    static FontVariation BoldFont => _bold ??= new FontVariation { BaseFont = ThemeDB.FallbackFont, VariationEmbolden = 0.9f, SpacingGlyph = 1 };
 
     static uint StableHash(string s) { uint h = 2166136261; foreach (char ch in s) { h ^= ch; h *= 16777619; } return h; }
 }

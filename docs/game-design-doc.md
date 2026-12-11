@@ -733,3 +733,9 @@ Luke's choices: about 700 cities; menus in a side drawer; pop-ups movable and re
 - **Wording:** "occupancy", never "load" or "load factor". Route profit shows without "/turn".
 - **News pops up every turn.** Important items go first and stand out: geopolitical crises, airports opening, and upgrades at airports the player serves. Then the player's own airline, then rivals and the industry.
 - Mockups: https://claude.ai/artifact/7fbDmadyi39Ki922McZo45
+- **Wording:** say "turn", never "fortnight".
+- **Aircraft are listed by tail number;** flights have flight numbers. No timeline bars on the timetable.
+- **Fleet** has two tabs, Aircraft and Orders. The aircraft list shows tail number, type, route and status; seats, age, value, range, speed, hours flown, next check and ownership appear when an aircraft is selected. Orders show each order's quantity, dates, deposits, balance due and deliveries, with the tail number each new aircraft will get.
+- **Finance** reads like real company accounts: income statement (with balance sheet, cash flow and loans tabs), this period against the last, costs in brackets, double-underlined net profit. Periods: turn, month, year, all time. Pie charts for costs by type and ticket revenue by route, beside the figures.
+- **Other airlines** shows hubs and focus cities, and "shared routes" with each side's share of passengers.
+- **City menu:** country, population and air travel demand at the top, then tabs: Overview, My routes, and Demand (destinations ranked by demand, who flies them, and an "Open route" button where the player doesn't).

@@ -13,7 +13,7 @@ public partial class MapOverlay : Control
 {
     public sealed class Place
     {
-        public string Text;
+        public string Text, Id;
         public Vector3 Dir;          // unit vector on the globe
         public float ShowBelow;      // visible when the camera is closer than this (distance from the centre)
         public float Priority;       // more important names win
@@ -26,6 +26,10 @@ public partial class MapOverlay : Control
 
     /// <summary>Screen areas covered by other UI, where no names go.</summary>
     public List<Rect2> Reserved = new();
+    public bool ShowCityNames = true, ShowCountryNames = true;
+    /// <summary>Cities drawn with an amber ring (the one whose menu is open).</summary>
+    public HashSet<string> Highlight = new();
+    static readonly Color Amber = new("#e8b25a");
 
     readonly List<Place> _countries = new(), _cities = new();
     LabelSettings _countryStyle, _cityStyle, _capitalStyle;
@@ -62,18 +66,18 @@ public partial class MapOverlay : Control
     }
 
     /// <summary>Replace the cities: name, position, importance (0-100 scale), capital or not.</summary>
-    public void SetCities(IEnumerable<(string name, Vector3 dir, double score, bool capital)> cities)
+    public void SetCities(IEnumerable<(string id, string name, Vector3 dir, double score, bool capital)> cities)
     {
         foreach (var p in _cities) p.Label.QueueFree();
         _cities.Clear();
-        foreach (var (name, dir, score, capital) in cities)
+        foreach (var (id, name, dir, score, capital) in cities)
         {
             if (score <= 0) continue;
             // the biggest cities show from far out, small ones only close in
             float showBelow = (float)(1.1 + 2.1 * Math.Pow(Math.Clamp(score / 55.0, 0, 1), 0.8));
             var p = new Place
             {
-                Text = ShortName(name), Dir = dir, IsCity = true, ShowBelow = showBelow, Priority = (float)(20 + 0.8 * score + (capital ? 4 : 0)),
+                Text = ShortName(name), Id = id, Dir = dir, IsCity = true, ShowBelow = showBelow, Priority = (float)(20 + 0.8 * score + (capital ? 4 : 0)),
                 Size = (float)Math.Clamp(2.0 + score / 22.0, 2.2, 4.5),
             };
             p.Label = NewLabel(p.Text, capital ? _capitalStyle : _cityStyle);
@@ -106,6 +110,7 @@ public partial class MapOverlay : Control
         foreach (var p in _countries.Concat(_cities))
         {
             p.Visible = false; p.Label.Visible = false;
+            if (!p.IsCity && !ShowCountryNames) continue;
             float facing = p.Dir.Dot(camDir);
             if (dist >= p.ShowBelow || facing <= edge) continue;
             p.Screen = cam.UnprojectPosition(p.Dir * 1.001f);
@@ -132,6 +137,11 @@ public partial class MapOverlay : Control
             {
                 var dot = new Rect2(p.Screen - new Vector2(p.Size, p.Size), new Vector2(p.Size * 2, p.Size * 2));
                 if (Overlaps(taken, dot)) continue;
+                if (!ShowCityNames && !Highlight.Contains(p.Id))
+                {
+                    if (!Inside(dot)) continue;
+                    taken.Add(dot.Grow(2)); p.Visible = true; continue;
+                }
                 // name to the right of the dot, or to the left if that is blocked; no room for a name: no dot either
                 r = new Rect2(p.Screen + new Vector2(p.Size + 3, -size.Y / 2), size);
                 if (Overlaps(taken, r) || !Inside(r)) r = new Rect2(p.Screen - new Vector2(p.Size + 3 + size.X, size.Y / 2), size);
@@ -158,6 +168,20 @@ public partial class MapOverlay : Control
         QueueRedraw();
     }
 
+    /// <summary>The city whose dot or name is under this screen point, or null.</summary>
+    public string CityAt(Vector2 at)
+    {
+        string best = null; float bestD = 14;
+        foreach (var p in _cities)
+        {
+            if (!p.Visible) continue;
+            float d = p.Screen.DistanceTo(at);
+            if (p.Label.Visible && p.Label.GetRect().Grow(2).HasPoint(at)) d = Math.Min(d, 6);
+            if (d < bestD) { bestD = d; best = p.Id; }
+        }
+        return best;
+    }
+
     static bool Overlaps(List<Rect2> taken, Rect2 r)
     {
         foreach (var t in taken) if (t.Intersects(r)) return true;
@@ -171,6 +195,7 @@ public partial class MapOverlay : Control
             if (!p.Visible) continue;
             DrawCircle(p.Screen, p.Size + 1.2f, new Color(DotRing, p.Alpha * 0.9f));
             DrawCircle(p.Screen, p.Size, new Color(DotFill, p.Alpha));
+            if (Highlight.Contains(p.Id)) DrawArc(p.Screen, p.Size + 4, 0, Mathf.Tau, 24, Amber, 2.5f, true);
         }
     }
 }

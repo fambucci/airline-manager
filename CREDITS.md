@@ -9,5 +9,9 @@
   replacing before any commercial release.
 - **Rivers and lakes:** Natural Earth (naturalearthdata.com), public domain.
 
+## Fonts
+- **Inter** by Rasmus Andersson and the Inter project authors, SIL Open Font License 1.1
+  (github.com/rsms/inter), in `assets/fonts/Inter.ttf`.
+
 ## Aircraft models
 None yet. Every model added will be listed here with its artist and licence.

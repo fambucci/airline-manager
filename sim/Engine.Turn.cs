@@ -448,7 +448,7 @@ public sealed partial class Engine
         buyer.Cash += target.Cash; Ledger(buyer, "acquisitions", target.Cash);
         buyer.Loans.AddRange(target.Loans);
         double integration = 0.04 * OwnedValue(st, target) + 300000 * WageFactor(buyer, yf); buyer.Cash -= integration; Ledger(buyer, "acquisitions", -integration);
-        foreach (var p in target.Fleet) { p.Name = (Truthy(buyer.Code) ? buyer.Code : "Ship") + " " + buyer.ShipNo++; buyer.Fleet.Add(p); }
+        foreach (var p in target.Fleet) { p.Name = Registration(st, buyer, p.Id); buyer.ShipNo++; buyer.Fleet.Add(p); }
         buyer.Orders.AddRange(target.Orders);
         foreach (var r in target.Routes)
         {
@@ -521,6 +521,7 @@ public sealed partial class Engine
                 Demand = R0.Dem * K, Mail = R0.Mail * K, Cargo = R0.Cargo * K, Rev = rev * K, Cost = cost * K, Profit = (rev - cost) * K, Market = R0.Market * 2 * K,
                 Share = R0.Share, Rivals = R0.Rivals, Flights = RouteFreq(r) * K, Maturity = Maturity(r, turn), Days = R0.Dirs,
             };
+            if (al.Player) { var rr = rep.Routes[r.Id]; rr.RevTickets = revPax * K; rr.Costs = new(); foreach (var kv in rc) rr.Costs[kv.Key] = kv.Value * K; }
         }
         double depreciation = 0;
         foreach (var p in al.Fleet)
@@ -599,6 +600,7 @@ public sealed partial class Engine
         {
             Turn = turn, Date = rep.Date, Revenue = rev2, Costs = costs, Profit = rep.Profit, Cash = al.Cash, Debt = Debt(st, al), Pax = rep.Pax, Brand = al.Brand,
             Rpk = rep.Rpk, Ask = rep.Ask, Cost = al.Player ? rep.Cost : null, Capex = capex, Fleet = al.Fleet.Count, Routes = al.Routes.Count,
+            RevPax = al.Player ? rep.RevPax : 0, RevMail = al.Player ? rep.RevMail : 0, RevCargo = al.Player ? rep.RevCargo : 0,
         });
         if (al.History.Count > (al.Player ? 3000 : 120)) al.History.RemoveAt(0);
         if (al.Player && al.History.Count > 80) for (int i = 0; i < al.History.Count - 80; i++) al.History[i].Cost = null;

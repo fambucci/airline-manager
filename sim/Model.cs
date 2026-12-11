@@ -169,6 +169,7 @@ public sealed class HistoryEntry
     public int Turn, Fleet, Routes;
     public string Date;
     public double Revenue, Costs, Profit, Cash, Debt, Pax, Brand, Rpk, Ask, Capex;
+    public double RevPax, RevMail, RevCargo; // player only, for the income statement
     public OrderedMap<string, double> Cost;
 }
 
@@ -177,6 +178,9 @@ public sealed class RouteReport
     public string Suspended;
     public double D, PaxLocal, PaxConn, ConnRev, Pax, Seats, Lf, Demand, Mail, Cargo, Rev, Cost, Profit, Market, Share, Rivals, Flights, Maturity;
     public DayStats[][] Days;
+    /// <summary>The player's routes only: ticket revenue and each cost line (for the route money breakdown).</summary>
+    public double RevTickets;
+    public OrderedMap<string, double> Costs;
 
     public static RouteReport ForSuspended(string why) => new()
     {

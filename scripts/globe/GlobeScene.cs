@@ -3,29 +3,39 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Godot;
+using AirlineManager.UI;
 
 namespace AirlineManager.Globe;
 
 /// <summary>
-/// Stage 3 globe screen: the globe, an orbit camera (drag to spin, wheel to zoom) and a year slider.
-/// Command line (after "--"): --year 1960  --look lon,lat,distance  --shot file.png  (screenshot, then quit)
+/// The main screen: the globe with an orbit camera (drag to spin, wheel to zoom), and the game interface over it.
+/// With no game running it shows the new-game screen.
+/// Command line (after "--"):
+///   --year 1960         map-only mode with a year slider (no game)
+///   --look lon,lat,dist  camera position
+///   --shot file.png      screenshot, then quit;  --clean hides the interface
+///   --play HOME,TURNS,DEST...  start a test game, open routes, fly some turns
+///   --open routes|fleet|finance|company|airlines|news|timetable|city:ID|news-popup   open a menu (for screenshots)
 /// </summary>
 public partial class GlobeScene : Node3D
 {
     GlobeView _globe;
     Camera3D _cam;
     MapOverlay _overlay;
-    double _year;
-    Label _yearLabel;
-    Button _nextBtn; CheckButton _rivalsBtn;
+    CanvasLayer _ui;
+    Hud _hud;
+    StartScreen _start;
     double _citiesYear = double.NaN;
     static Game G => Game.Instance;
-    HSlider _slider;
     double _lon = 10, _lat = 35, _dist = 3.0;            // where the camera wants to be
     double _cLon = 10, _cLat = 35, _cDist = 3.0;         // where it is now (smoothed)
-    bool _dragging;
-    double _pendingYear = double.NaN, _yearTimer;
+    bool _dragging; Vector2 _pressAt; bool _moved;
     string _shotFile; int _shotFrames = -1;
+    bool _clean, _looked;
+
+    // map-only mode
+    Label _yearLabel; HSlider _slider;
+    double _pendingYear = double.NaN, _yearTimer;
 
     public override void _Ready()
     {
@@ -35,76 +45,144 @@ public partial class GlobeScene : Node3D
         AddChild(_cam);
         _globe = new GlobeView();
         AddChild(_globe);
+        _ui = new CanvasLayer(); AddChild(_ui);
+        _overlay = new MapOverlay(); _ui.AddChild(_overlay);
 
-        // overlay
-        var ui = new CanvasLayer(); AddChild(ui);
-        _overlay = new MapOverlay(); ui.AddChild(_overlay);
-        _overlay.Reserved.Add(new Rect2(0, 0, 800, 80)); // year bar and help text
-        var bar = new HBoxContainer { Position = new Vector2(20, 16) };
-        bar.AddThemeConstantOverride("separation", 12);
-        ui.AddChild(bar);
-        _yearLabel = new Label { CustomMinimumSize = new Vector2(70, 0) };
-        _yearLabel.AddThemeFontSizeOverride("font_size", 26);
-        _yearLabel.AddThemeColorOverride("font_color", new Color("#e9e3d6"));
-        bar.AddChild(_yearLabel);
-        _slider = new HSlider { MinValue = 1945, MaxValue = 2030, Step = 0.25, CustomMinimumSize = new Vector2(520, 30), SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
-        bar.AddChild(_slider);
-        _nextBtn = new Button { Text = "Next turn", Visible = false };
-        _nextBtn.Pressed += () => { if (G?.State != null && G.State.Over == null) { G.Engine.EndTurn(G.State); ShowGame(); } };
-        bar.AddChild(_nextBtn);
-        _rivalsBtn = new CheckButton { Text = "Rivals' routes", ButtonPressed = true, Visible = false };
-        _rivalsBtn.Toggled += _ => ShowGame();
-        bar.AddChild(_rivalsBtn);
-        var simBtn = new Button { Text = "Simulation (debug)" };
-        simBtn.Pressed += () => GetTree().ChangeSceneToFile("res://scenes/debug.tscn");
-        bar.AddChild(simBtn);
-        var help = new Label { Text = "Drag to spin · mouse wheel to zoom", Position = new Vector2(20, 60), Modulate = new Color(1, 1, 1, 0.55f) };
-        ui.AddChild(help);
-
-        // command line
         var args = OS.GetCmdlineUserArgs();
-        double year = 1950;
-        for (int i = 0; i + 1 < args.Length; i++)
+        double? atlasYear = null; string open = null;
+        for (int i = 0; i < args.Length; i++)
         {
-            if (args[i] == "--year") year = double.Parse(args[i + 1], CultureInfo.InvariantCulture);
+            string next = i + 1 < args.Length ? args[i + 1] : null;
+            if (args[i] == "--year") atlasYear = double.Parse(next, CultureInfo.InvariantCulture);
             if (args[i] == "--look")
             {
-                var v = args[i + 1].Split(',').Select(s => double.Parse(s, CultureInfo.InvariantCulture)).ToArray();
-                _lon = _cLon = v[0]; _lat = _cLat = v[1]; _dist = _cDist = v[2];
+                var v = next.Split(',').Select(s => double.Parse(s, CultureInfo.InvariantCulture)).ToArray();
+                _lon = _cLon = v[0]; _lat = _cLat = v[1]; _dist = _cDist = v[2]; _looked = true;
             }
-            if (args[i] == "--shot") { _shotFile = args[i + 1]; _shotFrames = 12; }
-            if (args[i] == "--clean") { bar.Visible = false; help.Visible = false; _overlay.Reserved.Clear(); } // screenshots without controls
-            // testing: start a game from a home city and play some turns, e.g. --play LHR,520
+            if (args[i] == "--shot") { _shotFile = next; _shotFrames = 20; }
+            if (args[i] == "--clean") _clean = true;
+            if (args[i] == "--open") open = next;
             if (args[i] == "--play")
             {
-                var v = args[i + 1].Split(',');
-                G.NewGame("Test Air", v[0], "normal", 1);
+                var v = next.Split(',');
+                G.NewGame("Albion Airways", v[0], "normal", 1);
                 foreach (var dest in v.Skip(2)) TestOpenRoute(v[0], dest);
                 for (int t = int.Parse(v[1]); t > 0 && G.State.Over == null; t--) G.Engine.EndTurn(G.State);
             }
         }
-        if (G?.State != null) { ShowGame(); PlaceCamera(); return; }
-        _slider.Value = year;
-        SetYear(year);
-        _yearLabel.Text = ((int)year).ToString();
-        _slider.ValueChanged += v => { _yearLabel.Text = ((int)v).ToString(); _pendingYear = v; _yearTimer = 0.15; };
+
+        if (G?.State != null) { StartGameUi(); if (!_looked) { LookAtHome(); _cLon = _lon; _cLat = _lat; _cDist = _dist; } }
+        else if (atlasYear != null) AtlasMode(atlasYear.Value);
+        else ShowStart();
+        if (_clean && _hud != null) _hud.Visible = false;
+        if (open != null && _hud != null) CallDeferred(MethodName.OpenForTest, open);
         PlaceCamera();
     }
 
+    // ---------- modes ----------
+    public void ShowStart()
+    {
+        if (_hud != null) { _hud.QueueFree(); _hud = null; }
+        G.ClearGame();
+        SetYear(1945);
+        _routesKey = null; _globe.SetRoutes(new List<GlobeView.RouteLine>());
+        _start = new StartScreen();
+        _start.OnStart = () => { _start.QueueFree(); _start = null; StartGameUi(); LookAtHome(); };
+        _ui.AddChild(_start);
+    }
+
+    void StartGameUi()
+    {
+        _hud = new Hud { Scene = this };
+        _ui.AddChild(_hud);
+        _citiesYear = double.NaN;
+        ShowGame();
+    }
+
+    void LookAtHome()
+    {
+        var home = G.Data.CityById[G.Engine.Me(G.State).Home];
+        _lon = home.Lon + 12; _lat = Math.Clamp(home.Lat - 6, -60, 60); _dist = 2.2;
+    }
+
+    void OpenForTest(string what)
+    {
+        if (what.StartsWith("city:"))
+        {
+            var parts = what.Split(':');
+            var cs = new CityScreen(parts[1]);
+            if (parts.Length > 2) cs.Tab = int.Parse(parts[2]);
+            _hud.Open(cs); return;
+        }
+        if (what.StartsWith("airline:")) { _hud.Open(new AirlinesScreen { Selected = int.Parse(what[8..]) }); return; }
+        if (what.StartsWith("fleet:")) { _hud.Open(new FleetScreen { Tab = int.Parse(what[6..]) }); return; }
+        if (what.StartsWith("company:")) { _hud.Open(new CompanyScreen { Tab = int.Parse(what[8..]) }); return; }
+        if (what == "nextturn") { _hud.NextTurn(); return; }
+        if (what == "news-popup") { var me = G.Engine.Me(G.State); _hud.ShowModal(new TurnPopup(me.Last, null, me.Cash)); return; }
+        if (what == "newroute") { _hud.Open(new RouteEditor(null, null)); return; }
+        if (what == "editroute") { var me = G.Engine.Me(G.State); _hud.Open(new RouteEditor(me.Routes[0], null)); return; }
+        var m = Hud.Menus.FirstOrDefault(x => x.key == what);
+        if (m.make != null) _hud.Open(m.make());
+    }
+
+    void AtlasMode(double year)
+    {
+        var bar = new HBoxContainer { Position = new Vector2(20, 16) };
+        bar.AddThemeConstantOverride("separation", 12);
+        _ui.AddChild(bar);
+        _yearLabel = new Label { CustomMinimumSize = new Vector2(70, 0), Text = ((int)year).ToString() };
+        _yearLabel.AddThemeFontSizeOverride("font_size", 26);
+        bar.AddChild(_yearLabel);
+        _slider = new HSlider { MinValue = 1945, MaxValue = 2030, Step = 0.25, CustomMinimumSize = new Vector2(520, 30), SizeFlagsVertical = Control.SizeFlags.ShrinkCenter, Value = year };
+        _slider.ValueChanged += v => { _yearLabel.Text = ((int)v).ToString(); _pendingYear = v; _yearTimer = 0.15; };
+        bar.AddChild(_slider);
+        if (_clean) bar.Visible = false; else _overlay.Reserved.Add(new Rect2(0, 0, 800, 70));
+        SetYear(year);
+    }
+
+    // ---------- input ----------
     public override void _UnhandledInput(InputEvent e)
     {
         if (e is InputEventMouseButton mb)
         {
-            if (mb.ButtonIndex is MouseButton.Left or MouseButton.Right or MouseButton.Middle) _dragging = mb.Pressed;
+            if (mb.ButtonIndex is MouseButton.Left or MouseButton.Right or MouseButton.Middle)
+            {
+                _dragging = mb.Pressed;
+                if (mb.Pressed) { _pressAt = mb.Position; _moved = false; }
+                else if (mb.ButtonIndex == MouseButton.Left && !_moved && _hud != null && !_hud.ModalOpen)
+                {
+                    var id = _overlay.CityAt(mb.Position);
+                    if (id != null) OpenCity(id);
+                }
+            }
             if (mb.Pressed && mb.ButtonIndex == MouseButton.WheelUp) _dist = Math.Max(1.12, 1 + (_dist - 1) * 0.85);
             if (mb.Pressed && mb.ButtonIndex == MouseButton.WheelDown) _dist = Math.Min(4.5, 1 + (_dist - 1) / 0.85);
         }
         else if (e is InputEventMouseMotion mm && _dragging)
         {
+            if ((mm.Position - _pressAt).Length() > 4) _moved = true;
+            if (!_moved) return;
             double k = (_dist - 1) * 0.11; // degrees per pixel, slower when close
             _lon -= mm.Relative.X * k;
             _lat = Math.Clamp(_lat + mm.Relative.Y * k, -80, 80);
         }
+    }
+
+    /// <summary>Picking a city on the map: something else (the route editor) may be waiting for one.</summary>
+    public Action<string> PickCity;
+
+    public void OpenCity(string id)
+    {
+        if (_hud == null || !G.Data.CityById.ContainsKey(id)) return;
+        if (PickCity != null) { var p = PickCity; PickCity = null; p(id); return; }
+        _hud.Open(new CityScreen(id));
+    }
+
+    /// <summary>Turn the globe to a city.</summary>
+    public void CentreOn(string id)
+    {
+        if (!G.Data.CityById.TryGetValue(id, out var c)) return;
+        _lon = c.Lon + 10; _lat = Math.Clamp(c.Lat - 4, -70, 70);
     }
 
     public override void _Process(double delta)
@@ -117,10 +195,13 @@ public partial class GlobeScene : Node3D
             GetTree().Quit();
         }
         double t = 1 - Math.Exp(-delta * 12);
+        if (_start != null) _lon += delta * 1.5; // the globe turns slowly behind the new-game screen
         _cLon += (_lon - _cLon) * t; _cLat += (_lat - _cLat) * t; _cDist += (_dist - _cDist) * t;
+        // move the globe out from behind big panels
+        float hoff = _start != null ? -0.75f : 0f;
+        _cam.HOffset += (hoff - _cam.HOffset) * (float)t;
         PlaceCamera();
 
-        // rebuilding the map takes a moment, so wait until the slider rests
         if (!double.IsNaN(_pendingYear)) { _yearTimer -= delta; if (_yearTimer <= 0) { SetYear(_pendingYear); _pendingYear = double.NaN; } }
     }
 
@@ -129,36 +210,67 @@ public partial class GlobeScene : Node3D
         _cam.Position = GlobeView.Pos(_cLon, _cLat, _cDist);
         _cam.LookAt(Vector3.Zero, Vector3.Up);
         _globe.UpdateLabels(_cam.Position);
+        if (_hud != null && _hud.Visible) { _overlay.Reserved.Clear(); _overlay.Reserved.AddRange(_hud.CoveredRects()); }
+        if (_start != null) { _overlay.Reserved.Clear(); _overlay.Reserved.Add(_start.CoveredRect()); }
         _overlay.UpdateView(_cam);
     }
 
-    /// <summary>A game is running: show its date, borders, cities and routes.</summary>
-    void ShowGame()
+    // ---------- drawing the game ----------
+    /// <summary>A game is running: show its date's borders, the cities and routes.</summary>
+    public void ShowGame()
     {
         var st = G.State; var E = G.Engine;
+        if (st == null) return;
         double yf = E.YearFrac(st.Turn);
-        _slider.Visible = false; _nextBtn.Visible = _rivalsBtn.Visible = true;
-        _yearLabel.Text = DateTime.Parse(AirlineManager.Sim.JsDate.IsoDate(E.DateOf(st.Turn)), CultureInfo.InvariantCulture).ToString("d MMM yyyy", CultureInfo.InvariantCulture);
-        _yearLabel.CustomMinimumSize = new Vector2(150, 0);
-        _year = yf;
         if (_globe.SetYear(yf)) _overlay.SetCountries(_globe.Countries);
         if (double.IsNaN(_citiesYear) || Math.Abs(yf - _citiesYear) >= 0.5) { _citiesYear = yf; SetCities(yf); }
+        _overlay.Highlight.Clear();
+        if (_hud?.Current is CityScreen cs) _overlay.Highlight.Add(cs.CityId);
+        MapLabelsChanged();
+        RedrawRoutes();
+    }
 
-        // routes: the player's bold in their livery colour, rivals' thin and faint in theirs
+    public void MapLabelsChanged()
+    {
+        if (_hud == null) return;
+        _overlay.ShowCityNames = _hud.ShowCityNames; _overlay.ShowCountryNames = _hud.ShowCountryNames;
+    }
+
+    string _routesKey;
+    /// <summary>Routes: yours bold in your livery colour, others thin and faint in theirs; a map focus shows only those.</summary>
+    public void RedrawRoutes()
+    {
+        var st = G.State; if (st == null || _hud == null) return;
+        string key = $"{st.Turn}|{_hud.ShowMyRoutes}|{_hud.ShowAllRoutes}|{_hud.FocusCity}|{_hud.FocusAirline}|{_hud.SelectedRouteKey}|{st.Airlines.Sum(a => a.Routes.Count)}|{st.Airlines.Sum(a => a.Routes.Sum(r => r.Flights.Count + r.Stops.Count * 1000))}|{_hud.DraftKey}";
+        if (key == _routesKey) return;
+        _routesKey = key;
         var lines = new List<GlobeView.RouteLine>();
+        void Add(List<string> ids, Color col, float w)
+        {
+            if (!ids.All(G.Data.CityById.ContainsKey)) return;
+            lines.Add(new GlobeView.RouteLine(ids.Select(id => { var c = G.Data.CityById[id]; return GlobeView.Pos(c.Lon, c.Lat); }).ToList(), col, w));
+        }
         foreach (var al in st.Airlines.Where(a => a.Status == "active").OrderBy(a => a.Player))
         {
-            if (!al.Player && !_rivalsBtn.ButtonPressed) continue;
-            var col = ParseColour(al.Player ? al.Livery?.Tail ?? "#d6127e" : al.Color ?? "#6b7a88");
-            if (!al.Player) col = new Color(col.Lerp(new Color(0.25f, 0.25f, 0.28f), 0.35f), 0.35f);
+            bool focusAl = _hud.FocusAirline == al.Id;
+            if (_hud.FocusAirline != null && !focusAl) continue;
+            if (_hud.FocusAirline == null)
+            {
+                if (al.Player && !_hud.ShowMyRoutes) continue;
+                if (!al.Player && !_hud.ShowAllRoutes) continue;
+            }
+            var col = Ui.AirlineColour(al);
+            bool bold = al.Player || focusAl;
+            if (!bold) col = new Color(col.Lerp(new Color(0.25f, 0.25f, 0.28f), 0.35f), 0.35f);
             foreach (var r in al.Routes)
             {
                 var ids = new List<string> { r.A }; ids.AddRange(r.Stops); ids.Add(r.B);
-                if (!ids.All(G.Data.CityById.ContainsKey)) continue;
-                var pts = ids.Select(id => { var c = G.Data.CityById[id]; return GlobeView.Pos(c.Lon, c.Lat); }).ToList();
-                lines.Add(new GlobeView.RouteLine(pts, col, al.Player ? (r.Suspended != null ? 1.5f : 2.6f) : 1.0f));
+                if (_hud.FocusCity != null && !ids.Contains(_hud.FocusCity)) continue;
+                bool sel = _hud.SelectedRouteKey == $"{al.Id}:{r.Id}";
+                Add(ids, sel ? new Color("#e8b25a") : col, sel ? 4f : bold ? (r.Suspended != null ? 1.5f : 2.6f) : 1.0f);
             }
         }
+        if (_hud.Draft != null) Add(_hud.Draft, new Color("#e8b25a"), 3.5f);
         _globe.SetRoutes(lines);
     }
 
@@ -174,31 +286,18 @@ public partial class GlobeScene : Node3D
         GD.Print($"Route {from}-{dest}: {E.SaveRoute(st, me, r, openOffices: true) ?? "open"}");
     }
 
-    /// <summary>Colours from the game data: "#rrggbb" or CSS "hsl(h,s%,l%)".</summary>
-    static Color ParseColour(string c)
-    {
-        if (c.StartsWith("hsl", StringComparison.OrdinalIgnoreCase))
-        {
-            var v = c[(c.IndexOf('(') + 1)..c.IndexOf(')')].Split(',').Select(x => double.Parse(x.Trim().TrimEnd('%'), CultureInfo.InvariantCulture)).ToArray();
-            double h = v[0] / 360, sat = v[1] / 100, l = v[2] / 100;
-            // HSL to HSV, which Godot understands
-            double val = l + sat * Math.Min(l, 1 - l), sv = val == 0 ? 0 : 2 * (1 - l / val);
-            return Color.FromHsv((float)(h - Math.Floor(h)), (float)sv, (float)val);
-        }
-        return Color.FromString(c, new Color(0.42f, 0.48f, 0.53f));
-    }
-
     void SetCities(double yf)
     {
         if (G?.Data != null)
-            _overlay.SetCities(G.Data.Cities.Select(c => (c.Name, GlobeView.Pos(c.Lon, c.Lat), AirlineManager.Sim.Engine.CityS(c, yf), c.IsCapital)));
+            _overlay.SetCities(G.Data.Cities.Where(c => yf >= c.Opens && yf < c.Closes)
+                .Select(c => (c.Id, c.Name, GlobeView.Pos(c.Lon, c.Lat), AirlineManager.Sim.Engine.CityS(c, yf), c.IsCapital)));
     }
 
     /// <summary>Redraw the map for a date: borders, country names and the cities that exist then.</summary>
     void SetYear(double yf)
     {
-        _year = yf;
         if (_globe.SetYear(yf)) _overlay.SetCountries(_globe.Countries);
         SetCities(yf);
+        _citiesYear = yf;
     }
 }

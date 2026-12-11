@@ -64,6 +64,8 @@ public sealed class GameData
     public YearTable Cpi, Fuel, Prime, UsGdp;
     public Dictionary<int, double> CpiByYear = new();
     public Dictionary<string, List<(double until, string sov)>> Sovereign = new(), CitySovereign = new();
+    /// <summary>Aircraft registration styles by country: (until year, prefix, style), oldest first.</summary>
+    public Dictionary<string, List<(double until, string prefix, string style)>> Registrations = new();
     public HashSet<string> NonAligned;
     public Dictionary<string, (double from, double until)> SovietBloc = new();
     public List<string> ArabLeague, EuEast, West2022;
@@ -115,6 +117,7 @@ public sealed class GameData
         d.LoadBalance(J("balance.json"));
         d.LoadCabin(J("cabin.json"));
         d.LoadAirlines(J("airlines.json"));
+        if (File.Exists(Path.Combine(dataDir, "registrations.json"))) d.LoadRegistrations(J("registrations.json"));
         return d;
     }
 
@@ -243,6 +246,16 @@ public sealed class GameData
         BankruptTurns = Num(b["bankruptTurns"]); CostFactor = Num(b["costFactor"]); CashDiscount = Num(b["cashDiscount"]);
         Deposit = Num(b["deposit"]); BrandUp = Num(b["brandUp"]); BrandDown = Num(b["brandDown"]);
         UsedBrokers = Strs(b["usedBrokers"]); SurplusSellers = Strs(b["surplusSellers"]);
+    }
+
+    void LoadRegistrations(JsonNode r)
+    {
+        foreach (var kv in r.AsObject())
+        {
+            if (kv.Key.StartsWith("_")) continue;
+            var rows = kv.Value is JsonArray a ? a.Select(x => x).ToList() : new List<JsonNode> { kv.Value };
+            Registrations[kv.Key] = rows.Select(x => (x["until"] != null ? (double)x["until"] : 9999.0, (string)x["prefix"], (string)x["style"])).ToList();
+        }
     }
 
     void LoadCabin(JsonNode c)

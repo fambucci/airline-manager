@@ -213,10 +213,31 @@ public sealed partial class Engine
     public Plane AddPlane(GameState st, Airline al, Plane p)
     {
         p.Id = Nid(st);
-        p.Name = (Truthy(al.Code) ? al.Code : "Ship") + " " + al.ShipNo++;
+        p.Name = Registration(st, al, p.Id); al.ShipNo++;
         if (p.Cab == null) p.Cab = DefaultCab(Math.Min(YearFrac(st.Turn), p.Built + 1), al.Kind);
         al.Fleet.Add(p);
         return p;
+    }
+
+    /// <summary>A registration mark in the style of the airline's country, e.g. G-AHJK, N123PA, PH-TBC.
+    /// Made from the aircraft's unique id, so it never uses the random numbers and is unique within each country.</summary>
+    public string Registration(GameState st, Airline al, int id)
+    {
+        double yf = YearFrac(st.Turn);
+        string country = NationalityOfHome(al.Home, yf);
+        if (!D.Registrations.TryGetValue(country, out var rows) && !D.Registrations.TryGetValue("default", out rows))
+            return "Ship " + al.ShipNo;
+        var (_, prefix, style) = rows.FirstOrDefault(r => yf < r.until);
+        if (prefix == null) (_, prefix, style) = rows[^1];
+        string Letters(int n) { int m = (int)Math.Pow(26, n); long v = (long)id * 7919 % m; var c = new char[n]; for (int i = n - 1; i >= 0; i--) { c[i] = (char)('A' + v % 26); v /= 26; } return new string(c); }
+        string Digits(int n) { int m = (int)Math.Pow(10, n); long v = (long)id * 7919 % m; if (v < m / 10) v += m / 10; return v.ToString(); }
+        if (style == "us")
+        {
+            string code = (Truthy(al.Code) ? al.Code : new string(al.Name.Where(char.IsLetter).Take(2).ToArray())).ToUpperInvariant();
+            if (code.Length < 2) code = (code + "XX")[..2];
+            return prefix + (100 + id % 900) + code[..2];
+        }
+        return style switch { "letters2" => prefix + Letters(2), "letters3" => prefix + Letters(3), "digits4" => prefix + Digits(4), "digits5" => prefix + Digits(5), _ => prefix + Letters(4) };
     }
 
     // ---------- flights and rotations ----------

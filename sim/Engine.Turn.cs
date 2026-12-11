@@ -389,6 +389,8 @@ public sealed partial class Engine
     {
         public double MarketQ, D, D0, Local, Conn, Pax, Seats, Lf, Rev, Cost, Profit, Dem, Mail, Cargo, Mat, Share;
         public Fares Def; public bool Empty; public Market Mk; public List<Offer> Rivals; public DayStats[][] Days;
+        /// <summary>Route costs by kind for the estimate (base dollars a week).</summary>
+        public Dictionary<string, double> Costs;
     }
     /// <summary>Estimate for a route being edited (it replaces the airline's current version). E.estimate</summary>
     public Estimate EstimateRoute(GameState st, Airline al, Route r)
@@ -414,6 +416,7 @@ public sealed partial class Engine
             MarketQ = mk.Q, D = RouteDist(r), D0 = d0, Def = DefaultFares(d0, yf), Mk = mk, Local = R0.Pax, Conn = conn, Pax = R0.Pax + conn, Seats = R0.Seats,
             Lf = R0.Seats != 0 ? (R0.Pax + conn) / R0.Seats : 0, Rev = revW + connRev, Cost = cost, Profit = revW + connRev - cost, Dem = R0.Dem, Mail = R0.Mail, Cargo = R0.Cargo,
             Days = outb ? R0.Dirs : new[] { R0.Dirs[1], R0.Dirs[0] }, Mat = Maturity(rr, turn), Rivals = offers.Where(o => o.Al != al).ToList(), Share = R0.Share,
+            Costs = rc.ToDictionary(kv => kv.Key, kv => kv.Value),
         };
     }
 

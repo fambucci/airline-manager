@@ -139,6 +139,7 @@ public partial class GlobeScene : Node3D
         if (what == "week") { var me = G.Engine.Me(G.State); _hud.Open(new FleetScreen()); FleetScreen.ShowWeek(me, me.Fleet[0]); return; }
         if (what == "news-popup") { var me = G.Engine.Me(G.State); _hud.ShowModal(new TurnPopup(me.Last, null, me.Cash)); return; }
         if (what == "newroute") { _hud.Open(new RouteEditor(null, null)); return; }
+        if (what.StartsWith("plan:")) { _hud.Open(new RouteEditor(null, null, what[5..])); return; }
         if (what == "editroute") { var me = G.Engine.Me(G.State); _hud.Open(new RouteEditor(me.Routes[0], null)); return; }
         var m = Hud.Menus.FirstOrDefault(x => x.key == what);
         if (m.make != null) _hud.Open(m.make());

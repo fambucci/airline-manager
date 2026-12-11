@@ -763,3 +763,26 @@ Luke's choices: about 700 cities; menus in a side drawer; pop-ups movable and re
 - **Advertising (new mechanics):** the player sets budgets per market (a country or a city) and channel: newspapers and magazines, radio, posters and billboards, television (from the year commercial TV began in that country), online (from 1997). Channel strength changes by era (press fades, online grows). Awareness in each market rises toward a level set by spending against the audience size and local wages, and fades when spending stops. Flying somewhere also makes people aware of you a little. Awareness across the network feeds the brand; on each route the brand is raised or lowered by how well known you are at its two ends. Advertising had almost no effect before communist countries opened up (Soviet bloc 1990, China 1979). Sponsorship stays as before.
 - **Rivals** follow the same staff and operations rules. Their advertising keeps the Beta 6 level system (same costs and brand effect).
 - **Classic mode:** with `Engine.Classic` set, none of the new rules run and the engine matches Beta 6 exactly; the JS comparison uses it.
+
+### Playtest 2 changes (2026-12-11)
+- **Start year 1946.** New games start on 1 January 1946 (turn 26); the world is simulated from 1945 so rivals are already flying.
+- **Screen layout:** designed for 1080p and scaled up, so nothing is cut off at 1440p; smaller type and tighter tables throughout.
+- **Logos:** the top-left corner shows the airline's logo in its primary colour (no colour block). 51 logos in `data/logos/` (white SVG shapes; mods can add more in `mods/logos/`), chosen on the start screen and in Company → Name and colours. The generated side-view aircraft drawings are gone; real renders come with the 3D aircraft stage.
+- **Route planner** (replaces the old route editor):
+  - A destination list from the chosen hub: passengers a week, business and holiday shares, distance, and who flies it. It is sortable and searchable, and you can also pick on the globe.
+  - Then three columns:
+    - **Market:** fuel stops, traveller types, peaks, the competition with seats, and demand by hour against free slots.
+    - **Aircraft:** choose a type, then see only the airframes with room for a round trip. "+ Departure" fits a departure into the airframe's free time; departures can be nudged and set by day; the airframe's week is shown.
+    - **Money:** fares against market fares; on-board food, drinks and comfort with the cost per passenger and the attraction each adds or takes away; a forecast with every cost line.
+- **City screen:** no single "demand" number. It shows passengers a week by traveller type, holiday trips, the top destinations, income per head, and the peak season. Opening an office shows its opening and running costs together.
+- **Fleet:** pick a maker and model, then see its airframes, sortable by age, condition, route and status, with a LEASED badge. Each airframe's weekly schedule opens in a pop-up.
+- **Routes list:** distance and passengers a turn, sortable.
+- **Map:** route lines are flat great circles. Cities you serve always show their dot. A globe button in the bottom right returns to the whole globe, and a small gear under it opens the map settings.
+- **Turns:** Next turn has a menu to fly 1, 3, 6 or 12 months. It stops early if something needs a decision.
+- **Advertising:**
+  - Campaigns are set by level (Light 15%, Steady 30%, Strong 50%, Heavy 70%, Saturation 85% target awareness). Each level shows its cost in that market, which follows the market's size and wages each turn.
+  - Markets can be a city, a country, or a **region** (for example Western Europe; reaches every country in it at 85% efficiency).
+  - Awareness now builds slowly: 4% of the gap a turn and never more than 2 points a turn, so a name takes years.
+- **Service and loyalty:** shows what service and punctuality add or take away for each traveller type, and what the frequent flyer program costs (1.5% of revenue) and brings (+12% for brand-loyal and business travellers). The old airline-wide catering setting is fixed at standard: on-board service is set route by route.
+- **Aircraft news:** flight testing begins (18 months before service, or `firstFlight` in aircraft.json), orders open (a year before), and the first delivery names the launch customer. These are important items with a NEW AIRCRAFT tag and their own filter.
+- **News screen** fixed (it was blank).

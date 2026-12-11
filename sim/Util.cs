@@ -10,8 +10,10 @@ public sealed class JsRandom
     public JsRandom(int seed) { _s = seed; }
     public int State { get => _s; set => _s = value; }
 
+    public long Count;
     public double Next()
     {
+        Count++;
         unchecked
         {
             _s = _s + 0x6D2B79F5;
@@ -103,6 +105,8 @@ public static class JsSort
         {
             int length = arr.Length;
             if (length < 2) return;
+            // current V8 (Node 26) sorts short arrays by plain binary insertion, without looking for runs first
+            if (length <= 7) { BinaryInsertionSort(0, 0, length); return; }
             int remaining = length, low = 0;
             int minRun = ComputeMinRunLength(remaining);
             while (remaining != 0)

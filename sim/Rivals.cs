@@ -12,6 +12,10 @@ namespace AirlineManager.Sim;
 public sealed class Rivals
 {
     readonly Engine E;
+    /// <summary>Debug hook for the JS comparison: receives trace lines when set.</summary>
+    public Action<string> Trace;
+    void T(string msg) => Trace?.Invoke(msg);
+    static string JsNum(double x) => x.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
     public Rivals(Engine engine) { E = engine; }
 
     GameData D => E.D;
@@ -42,7 +46,8 @@ public sealed class Rivals
             if (al.Fleet.Any(p => p.Type == a.Id)) s += 1.5; // stick with what you fly
             return s + Rand() * 1.2;
         }
-        JsSort.Sort(list, (x, y) => Score(y) - Score(x));
+        T("choose " + list.Count + " " + string.Join("|", list.Select(a => a.Id)));
+        JsSort.Sort(list, (x, y) => Score(y) - Score(x)); T("chose " + list[0].Id);
         return list[0];
     }
 
@@ -125,6 +130,7 @@ public sealed class Rivals
 
     bool OpenRoute(GameState st, Airline al, ReviewCache cache)
     {
+        T("open " + al.Name);
         double yf = E.YearFrac(st.Turn); int turn = st.Turn; var idx = E.PairIndex(st);
         var bases = al.Hubs.KeyList(); if (bases.Count == 0) return false;
         string h = Rand() < 0.7 ? al.Home : Pick(bases);
@@ -156,7 +162,7 @@ public sealed class Rivals
         var top = cands.Take(8).ToList(); double tot = 0; foreach (var x in top) tot += x.s;
         double r0 = Rand() * tot; var choice = top[0];
         foreach (var x in top) { r0 -= x.s; if (r0 <= 0) { choice = x; break; } }
-        var (dest, _, mkc) = choice;
+        var (dest, _, mkc) = choice; T("choice " + dest + " of " + cands.Count);
         if (!al.Offices.Contains(dest)) { double cost = E.OfficeCost(st, al, dest); if (al.Cash < cost * 2) return false; }
         double dd = E.Dist(h, dest);
         var planes = free.Where(p => E.ACI[p.Type].Range >= dd && E.CanUseAirport(st, h, p.Type).Ok && E.CanUseAirport(st, dest, p.Type).Ok).ToList();
@@ -171,7 +177,7 @@ public sealed class Rivals
         var r = new Route { A = h, B = dest, Stops = new List<string>(), Fares = new Fares { F = def.F * f, J = def.J * f, Y = def.Y * f }, Flights = new List<Flight>() };
         int[] days = want < 0.12 ? new[] { 1, 0, 0, 1, 0, 0, 0 } : want < 0.35 ? new[] { 1, 0, 0, 1, 0, 1, 0 } : want < 0.7 ? new[] { 1, 0, 1, 0, 1, 0, 1 } : new[] { 1, 1, 1, 1, 1, 1, 1 };
         if (al.Routes.Count >= 3 && want < 0.15) return false;
-        E.AutoSchedule(st, al, r, perDay, planes, days, cache);
+        E.AutoSchedule(st, al, r, perDay, planes, days, cache); T("sched " + r.Flights.Count + " planes " + planes.Count + " perDay " + perDay);
         if (r.Flights.Count == 0) return false;
         var err = E.SaveRoute(st, al, r, openOffices: true, trusted: true);
         if (err != null) cache.Use = null; // autoSchedule already counted these departures
@@ -184,6 +190,7 @@ public sealed class Rivals
 
     void Review(GameState st, Airline al, ReviewCache shared)
     {
+        T("review " + al.Name);
         double yf = E.YearFrac(st.Turn); var lastRoutes = al.Last?.Routes ?? new Dictionary<int, RouteReport>(); var K = KindOf(al);
         // route performance memory
         foreach (var r in al.Routes)
@@ -269,6 +276,7 @@ public sealed class Rivals
         if (idle.Count == 0 && al.Cash > reserve * (small ? 0.5 : 1) && (profitYr > 0 || al.History.Count < 13 || small) && avgLF > (small ? 0.55 : 0.6) && al.Orders.Count < 3)
             Acquire(st, al, (int)Math.Max(small ? 2 : 1, JsMath.Round(al.Fleet.Count * 0.12 * al.Ai.Ambition)));
         // modernise: rich airlines replace old types with new ones (deliveries then take over the old aircraft's flights)
+        T("fleetcheck cash " + JsNum(al.Cash) + " reserve " + JsNum(reserve) + " idle " + idle.Count + " lf " + JsNum(avgLF) + " p " + JsNum(profitYr));
         int oldies = al.Fleet.Count(p => yf - p.Built > 15 || yf - E.ACI[p.Type].Entry > 20);
         if (al.Cash > 4 * reserve && al.Orders.Count < 2 && al.Fleet.Count >= 6 && oldies > al.Fleet.Count * 0.2 && Rand() < 0.6)
             Acquire(st, al, (int)Math.Ceiling(Math.Min(oldies, al.Fleet.Count * 0.15)), true);
@@ -317,6 +325,7 @@ public sealed class Rivals
 
     void Acquire(GameState st, Airline al, int n, bool renew = false)
     {
+        T("acquire " + n + " " + (renew ? "true" : "false"));
         double yf = E.YearFrac(st.Turn), range = FleetRange(al); if (range == 0) range = 1500;
         if (renew) { var t = ChooseType(st, al, Math.Min(range, al.Kind == "flag" ? 6000 : 3000), true); if (t == null || !E.Orderable(al, t.Id, st.Turn).Ok) return; }
         var a = ChooseType(st, al, Math.Min(range, al.Kind == "flag" ? 6000 : 3000), true); if (a == null) return;

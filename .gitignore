@@ -1,0 +1,15 @@
+# Godot 4
+.godot/
+.import/
+export.cfg
+export_credentials.cfg
+*.translation
+
+# Builds
+builds/
+*.exe
+*.pck
+
+# OS
+.DS_Store
+Thumbs.db

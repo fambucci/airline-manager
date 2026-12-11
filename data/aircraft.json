@@ -1,0 +1,4 @@
+[
+  { "id": "turboprop_70", "name": "Regional Turboprop", "seats": 70, "range_km": 1500, "price": 25000000 },
+  { "id": "narrowbody_180", "name": "Narrow-body Jet", "seats": 180, "range_km": 6000, "price": 100000000 }
+]

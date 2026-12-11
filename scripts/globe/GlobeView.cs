@@ -143,6 +143,14 @@ public partial class GlobeView : Node3D
             if (pick[k] < 0) pick[k] = pref;
             colour[k] = pal[pick[k]];
         }
+        // dependencies (Greenland, the Falklands, Guam...) take the colour of the country that holds them
+        for (int k = 0; k < active.Count; k++)
+        {
+            string sov = Map.SovAt(Map.Shapes[active[k]], yf);
+            if (sov == null) continue;
+            int owner = info.FindIndex(x => x.name == sov);
+            if (owner >= 0) colour[k] = colour[owner];
+        }
 
         // country shapes, as triangles on the sphere
         var tris = new List<Vector3>(); var cols = new List<(int end, Color c)>();
@@ -164,6 +172,10 @@ public partial class GlobeView : Node3D
             var pts = Map.ArcPoints(arc).Select(p => Pos(p.lon, p.lat, 1.0008)).ToList();
             lb.Add(pts, sameEmpire ? empireCol : borderCol, sameEmpire ? 0.9f : 1.3f);
         }
+        // small territories with land borders (Andorra, Gibraltar, Macau...) get an outline
+        foreach (int k in Enumerable.Range(0, active.Count).Where(k => Map.Shapes[active[k]].Border))
+            foreach (var ring in Map.OuterRings(Map.Shapes[active[k]]))
+                lb.Add(ring.Append(ring[0]).Select(p => Pos(p.lon, p.lat, 1.0008)).ToList(), borderCol, 1.1f);
         _borders.Mesh = lb.Build();
 
         // country names at the centre of each country's largest piece
@@ -173,9 +185,8 @@ public partial class GlobeView : Node3D
         for (int k = 0; k < active.Count; k++)
         {
             var s = Map.Shapes[active[k]];
-            foreach (var poly in s.Polygons)
+            foreach (var ring in Map.OuterRings(s))
             {
-                var ring = Map.Ring(poly[0]);
                 var (lon, lat, area) = Centroid(ring);
                 string n = info[k].name;
                 if (!byName.TryGetValue(n, out var cur) || area > cur.area) byName[n] = (Pos(lon, lat), area);
@@ -204,10 +215,10 @@ public partial class GlobeView : Node3D
         if (_shapeTris.TryGetValue(shapeIndex, out var t)) return t;
         var s = Map.Shapes[shapeIndex];
         // enclaves (Lesotho inside South Africa) sit inside a hole of a bigger shape: draw small shapes a little higher
-        double area = s.Polygons.Sum(p => Centroid(Map.Ring(p[0])).area);
+        double area = Map.OuterRings(s).Sum(r => Centroid(r).area);
         double r = area < 8 ? 1.0004 : 1.0002;
         var l = new List<Vector3>();
-        foreach (var poly in s.Polygons) l.AddRange(TriangulateRing(Map.Ring(poly[0]), r));
+        foreach (var ring in Map.OuterRings(s)) l.AddRange(TriangulateRing(ring, r));
         return _shapeTris[shapeIndex] = l.ToArray();
     }
 

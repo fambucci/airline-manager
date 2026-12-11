@@ -1,5 +1,5 @@
 {
- "_note": "Map names and colours. Shape names come from CShapes 2.0 (data/map/borders.json). rename: text after the CShapes name is cut at the first \" (\", then these replacements apply for dates before \"until\". colonies: period name and ruling empire until each date (ruler null = independent under that name). empires: soft fill colour and darker label colour. metro: the home country of each empire, coloured with it until metroUntil. palette: soft colours for independent countries.",
+ "_note": "Map names and colours. Shape names come from CShapes 2.0 (data/map/borders.json). rename: text after the CShapes name is cut at the first \" (\", then these replacements apply for dates before \"until\". colonies: period name and ruling empire until each date (ruler null = independent under that name). empires: soft fill colour and darker label colour. metro: the home country of each empire, coloured with it until metroUntil. palette: soft colours for independent countries. dependencies: border-data shapes drawn in another country's colour.",
  "rename": [
   {
    "from": "Russia",
@@ -710,43 +710,43 @@
  },
  "empires": {
   "UK": {
-   "fill": "#d49aa8",
+   "fill": "#c59ea8",
    "label": "#6e3a4a"
   },
   "FR": {
-   "fill": "#8fa9cf",
+   "fill": "#95a6bf",
    "label": "#2f4a73"
   },
   "PT": {
-   "fill": "#8fbd82",
+   "fill": "#90ae88",
    "label": "#2f5a2a"
   },
   "BE": {
-   "fill": "#d1b75a",
+   "fill": "#b7a76b",
    "label": "#6a5a1c"
   },
   "ES": {
-   "fill": "#d39a68",
+   "fill": "#bc9676",
    "label": "#6e4426"
   },
   "IT": {
-   "fill": "#b09ccc",
+   "fill": "#ac9fbf",
    "label": "#4b3a6a"
   },
   "NL": {
-   "fill": "#d78f4f",
+   "fill": "#ba8c63",
    "label": "#734216"
   },
   "ZA": {
-   "fill": "#bba57d",
+   "fill": "#ab9d83",
    "label": "#5a4a2a"
   },
   "US": {
-   "fill": "#9ec1d6",
+   "fill": "#a2b9c7",
    "label": "#2b4f63"
   },
   "AU": {
-   "fill": "#a9c494",
+   "fill": "#a5b797",
    "label": "#3c5530"
   }
  },
@@ -761,17 +761,28 @@
  },
  "metroUntil": 1976,
  "palette": [
-  "#c9b68a",
-  "#a9bd94",
-  "#c9a88a",
-  "#a9aec9",
-  "#9fbdb7",
-  "#cbbf86",
-  "#bfae9a",
-  "#b3b98a",
-  "#c4ad8e",
-  "#a6b8a3"
+  "#b8ac90",
+  "#a4b096",
+  "#b8a390",
+  "#a9acbe",
+  "#9fb2af",
+  "#b9b28e",
+  "#b3a89c",
+  "#a8ab8e",
+  "#b5a693",
+  "#a4afa2"
  ],
- "neutral": "#c8c0ae",
- "lake": "#7fa3bb"
+ "neutral": "#beb9ad",
+ "lake": "#7fa3bb",
+ "dependencies": {
+  "Puerto Rico": "United States",
+  "Alaska": "United States",
+  "Hawaii": "United States",
+  "Guadeloupe": "France",
+  "Martinique": "France",
+  "French Guyana": "France",
+  "French Polynesia": "France",
+  "New Caledonia and Dependencies": "France",
+  "Inini": "France"
+ }
 }

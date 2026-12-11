@@ -1,12 +1,11 @@
-// The globe's base surface: a calm sea, slightly darker over the deep ocean, with a soft glow along coasts.
+// The globe's base surface: a calm, flat sea with a soft glow along coasts.
 // Countries are drawn on top as vector shapes (GlobeView), so they stay sharp at any zoom.
 // Antarctica, which has no country shape, is drawn here from the elevation map.
 shader_type spatial;
 render_mode unshaded, cull_back;
 
 uniform sampler2D elev_tex : filter_linear_mipmap, repeat_enable; // R: elevation in km, G: blurred land mask
-uniform vec3 sea_shallow : source_color = vec3(0.47, 0.61, 0.69);
-uniform vec3 sea_deep : source_color = vec3(0.29, 0.42, 0.54);
+uniform vec3 sea : source_color = vec3(0.36, 0.49, 0.60);
 uniform vec3 coast_glow : source_color = vec3(0.58, 0.70, 0.75);
 uniform vec3 neutral_land : source_color = vec3(0.78, 0.75, 0.68);
 
@@ -27,8 +26,7 @@ void fragment() {
 	vec2 eg = textureGrad(elev_tex, uv, dx, dy).rg;
 	float e = eg.r;
 
-	float deep = smoothstep(-0.2, -5.0, e);
-	vec3 col = mix(sea_shallow, sea_deep, deep);
+	vec3 col = sea; // flat: no sea-floor shading
 	col = mix(col, coast_glow, smoothstep(0.0, 1.0, eg.g) * 0.35);
 
 	// Antarctica only

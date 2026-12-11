@@ -24,6 +24,10 @@ public sealed class WorldMap
         public double Start, End;
         public List<List<int[]>> Polygons = new(); // polygon -> rings -> arc refs (negative = reversed, ~i)
         public HashSet<int> Arcs = new();
+        // territories from extra_shapes.json have their own outlines instead of shared arcs
+        public List<List<(double lon, double lat)>> Rings;
+        public List<(double until, string country)> Sov; // drawn in this country's colour
+        public bool Border;                              // outline drawn (it has land borders)
     }
     public List<Shape> Shapes = new();
     public List<List<(double lon, double lat)>> Lakes = new(), Rivers = new();
@@ -35,6 +39,7 @@ public sealed class WorldMap
     readonly Dictionary<string, List<ColonyStep>> _colonies = new();
     public readonly Dictionary<string, (string fill, string label)> Empires = new();
     readonly Dictionary<string, string> _metro = new();
+    readonly Dictionary<string, string> _deps = new();
     double _metroUntil = 1976;
     public List<string> Palette = new();
     public string Neutral = "#c8c0ae", Lake = "#7fa3bb";
@@ -47,6 +52,7 @@ public sealed class WorldMap
         m.Lakes = LoadLines(Path.Combine(mapDir, "lakes.json"));
         m.Rivers = LoadLines(Path.Combine(mapDir, "rivers.json"));
         m.LoadNames(Path.Combine(mapDir, "names.json"));
+        m.LoadExtra(Path.Combine(mapDir, "extra_shapes.json"));
         return m;
     }
 
@@ -119,6 +125,40 @@ public sealed class WorldMap
         return outl;
     }
 
+    void LoadExtra(string file)
+    {
+        if (!File.Exists(file)) return;
+        using var doc = JsonDocument.Parse(File.ReadAllBytes(file));
+        foreach (var e in doc.RootElement.GetProperty("shapes").EnumerateArray())
+        {
+            string name = e.GetProperty("name").GetString();
+            var s = new Shape { RawName = name, BaseName = name, Start = e.GetProperty("start").GetDouble(), End = e.GetProperty("end").GetDouble(), Rings = new() };
+            foreach (var r in e.GetProperty("rings").EnumerateArray())
+                s.Rings.Add(r.EnumerateArray().Select(p => (p[0].GetDouble(), p[1].GetDouble())).ToList());
+            if (e.TryGetProperty("sov", out var sov))
+                s.Sov = sov.EnumerateArray().Select(x => (x[0].GetDouble(), x[1].GetString())).ToList();
+            if (e.TryGetProperty("border", out var b)) s.Border = b.GetBoolean();
+            if (e.TryGetProperty("steps", out var steps))
+                _colonies[name] = steps.EnumerateArray().Select(x => new ColonyStep
+                {
+                    Until = x.GetProperty("until").GetDouble(), Name = x.GetProperty("name").GetString(),
+                    Ruler = x.GetProperty("ruler").ValueKind == JsonValueKind.Null ? null : x.GetProperty("ruler").GetString(),
+                }).ToList();
+            Shapes.Add(s);
+        }
+    }
+
+    /// <summary>The outer outline of each piece of a shape.</summary>
+    public IEnumerable<List<(double lon, double lat)>> OuterRings(Shape s) => s.Rings ?? s.Polygons.Select(p => Ring(p[0]));
+
+    /// <summary>For a dependency, the country whose colour it takes at this date (or null).</summary>
+    public string SovAt(Shape s, double yf)
+    {
+        if (s.Sov == null) return _deps.TryGetValue(s.BaseName, out var d) ? d : null;
+        foreach (var (until, c) in s.Sov) if (yf < until) return c;
+        return null;
+    }
+
     void LoadNames(string file)
     {
         using var doc = JsonDocument.Parse(File.ReadAllBytes(file));
@@ -135,6 +175,7 @@ public sealed class WorldMap
             Empires[e.Name] = (e.Value.GetProperty("fill").GetString(), e.Value.GetProperty("label").GetString());
         foreach (var e in r.GetProperty("metro").EnumerateObject()) _metro[e.Name] = e.Value.GetString();
         _metroUntil = r.GetProperty("metroUntil").GetDouble();
+        if (r.TryGetProperty("dependencies", out var deps)) foreach (var e in deps.EnumerateObject()) _deps[e.Name] = e.Value.GetString();
         if (r.TryGetProperty("neutral", out var nu)) Neutral = nu.GetString();
         if (r.TryGetProperty("lake", out var lk)) Lake = lk.GetString();
         Palette = r.GetProperty("palette").EnumerateArray().Select(x => x.GetString()).ToList();

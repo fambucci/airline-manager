@@ -713,3 +713,9 @@ Luke's choices: about 700 cities; menus in a side drawer; pop-ups movable and re
   - colonies in their empire's colour, with their period names
   - readable country and city names
   - clean route arcs for the player's airline and for rivals
+- **No topography.** Land is flat, muted colour (no relief shading); the sea is one flat blue with a soft coastal glow.
+- **Muted country colours**, not bright.
+- **Territories missing from CShapes** (Greenland, the Faroes, Falklands, Bermuda, Guam, Macau, small island states and microstates) are added from Natural Earth (`data/map/extra_shapes.json`). Dependencies are drawn in their ruling country's colour, and small states as colonies until independence.
+
+## Cities to add (requested by Luke)
+- **Nuuk** (Greenland). Needs population and GDP figures like the other cities when the city list is next extended.

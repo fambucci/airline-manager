@@ -702,3 +702,14 @@ Luke's choices: about 700 cities; menus in a side drawer; pop-ups movable and re
 - **Demand score 0–300.** Displayed scores are three times the old scale. The engine result is unchanged.
 - **Cities: 790.** 88 new: 32 US, 10 Brazil, 8 Germany, 10 Middle East, 10 North Africa, 18 Europe.
 - **Colonial map.** Colonies take their ruling empire's colour (UK pink, France blue, Portugal green, Belgium gold, Spain orange, Italy purple …) with period names (French Sudan, Belgian Congo, Gold Coast …) until each independence date. The ruling countries are coloured too until 1976.
+
+## Godot version: globe style (decided Dec 2026)
+
+- **Stylised, not photographic.** No satellite imagery (no NASA Blue Marble).
+- **Land:** flat, soft colours, one gentle colour per country. Relief is light shading only, so mountains read without looking like a photo. The shading comes from an elevation map (NOAA ETOPO1).
+- **Sea:** calm, in one or two blues, slightly darker over the deep ocean, with a soft glow along coastlines.
+- **Done carefully:**
+  - clear country borders that change with the year
+  - colonies in their empire's colour, with their period names
+  - readable country and city names
+  - clean route arcs for the player's airline and for rivals

@@ -49,6 +49,7 @@ public partial class Main : Control
         foreach (var p in new[] { "easy", "normal", "hard", "veryhard" }) _preset.AddItem(p);
         _preset.Selected = 1; row1.AddChild(_preset);
         row1.AddChild(Btn("New game", StartGame));
+        row1.AddChild(Btn("Back to the globe", () => GetTree().ChangeSceneToFile("res://scenes/globe.tscn")));
 
         // turn controls
         var row2 = Row(root);
@@ -74,7 +75,7 @@ public partial class Main : Control
         _airlines = Panel(body, 1.4f);
         _mine = Panel(body, 1.0f);
 
-        StartGame();
+        if (G.State == null) StartGame(); else Refresh();
 
         // godot --headless -- --selftest : play two years with one route, print a summary, quit
         if (OS.GetCmdlineUserArgs().Contains("--selftest"))

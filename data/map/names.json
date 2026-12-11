@@ -1,0 +1,670 @@
+{
+ "_note": "Map names and colours. Shape names come from CShapes 2.0 (data/map/borders.json). rename: text after the CShapes name is cut at the first \" (\", then these replacements apply for dates before \"until\". colonies: period name and ruling empire until each date (ruler null = independent under that name). empires: soft fill colour and darker label colour. metro: the home country of each empire, coloured with it until metroUntil. palette: soft colours for independent countries.",
+ "rename": [
+  {
+   "from": "Russia",
+   "to": "Soviet Union",
+   "until": 1991.98
+  },
+  {
+   "from": "German Federal Republic",
+   "to": "West Germany",
+   "until": 1990.76
+  },
+  {
+   "from": "German Federal Republic",
+   "to": "Germany",
+   "until": 9999
+  },
+  {
+   "from": "German Democratic Republic",
+   "to": "East Germany",
+   "until": 9999
+  },
+  {
+   "from": "Italy/Sardinia",
+   "to": "Italy",
+   "until": 9999
+  },
+  {
+   "from": "Rumania",
+   "to": "Romania",
+   "until": 9999
+  },
+  {
+   "from": "United States of America",
+   "to": "United States",
+   "until": 9999
+  },
+  {
+   "from": "Korea, People's Republic of",
+   "to": "North Korea",
+   "until": 9999
+  },
+  {
+   "from": "Korea, Republic of",
+   "to": "South Korea",
+   "until": 9999
+  }
+ ],
+ "colonies": {
+  "Algeria": [
+   {
+    "until": 1962.5,
+    "name": "French Algeria",
+    "ruler": "FR"
+   }
+  ],
+  "Angola": [
+   {
+    "until": 1975.9,
+    "name": "Portuguese Angola",
+    "ruler": "PT"
+   }
+  ],
+  "Benin": [
+   {
+    "until": 1960.6,
+    "name": "Dahomey",
+    "ruler": "FR"
+   },
+   {
+    "until": 1975.9,
+    "name": "Dahomey",
+    "ruler": null
+   }
+  ],
+  "Botswana": [
+   {
+    "until": 1966.75,
+    "name": "Bechuanaland",
+    "ruler": "UK"
+   }
+  ],
+  "British Cameroons": [
+   {
+    "until": 2100,
+    "name": "British Cameroons",
+    "ruler": "UK"
+   }
+  ],
+  "British Somaliland": [
+   {
+    "until": 2100,
+    "name": "British Somaliland",
+    "ruler": "UK"
+   }
+  ],
+  "British Togoland": [
+   {
+    "until": 2100,
+    "name": "British Togoland",
+    "ruler": "UK"
+   }
+  ],
+  "Cameroon": [
+   {
+    "until": 1960,
+    "name": "French Cameroun",
+    "ruler": "FR"
+   }
+  ],
+  "Cape Verde": [
+   {
+    "until": 1975.5,
+    "name": "Cape Verde",
+    "ruler": "PT"
+   }
+  ],
+  "Central African Republic": [
+   {
+    "until": 1960.6,
+    "name": "Ubangi-Shari",
+    "ruler": "FR"
+   }
+  ],
+  "Chad": [
+   {
+    "until": 1960.6,
+    "name": "Chad",
+    "ruler": "FR"
+   }
+  ],
+  "Congo": [
+   {
+    "until": 1960.6,
+    "name": "Middle Congo",
+    "ruler": "FR"
+   }
+  ],
+  "Congo, Democratic Republic of": [
+   {
+    "until": 1960.5,
+    "name": "Belgian Congo",
+    "ruler": "BE"
+   },
+   {
+    "until": 1971.8,
+    "name": "Congo-Léopoldville",
+    "ruler": null
+   },
+   {
+    "until": 1997.4,
+    "name": "Zaire",
+    "ruler": null
+   }
+  ],
+  "Cote D'Ivoire": [
+   {
+    "until": 1960.6,
+    "name": "Ivory Coast",
+    "ruler": "FR"
+   },
+   {
+    "until": 1986,
+    "name": "Ivory Coast",
+    "ruler": null
+   }
+  ],
+  "Djibouti": [
+   {
+    "until": 1967.2,
+    "name": "French Somaliland",
+    "ruler": "FR"
+   },
+   {
+    "until": 1977.5,
+    "name": "Afars and Issas",
+    "ruler": "FR"
+   }
+  ],
+  "Equatorial Guinea": [
+   {
+    "until": 1968.8,
+    "name": "Spanish Guinea",
+    "ruler": "ES"
+   }
+  ],
+  "Eritrea": [
+   {
+    "until": 1952.7,
+    "name": "Eritrea (British administration)",
+    "ruler": "UK"
+   }
+  ],
+  "Gabon": [
+   {
+    "until": 1960.6,
+    "name": "Gabon",
+    "ruler": "FR"
+   }
+  ],
+  "Gambia": [
+   {
+    "until": 1965.1,
+    "name": "The Gambia",
+    "ruler": "UK"
+   }
+  ],
+  "Ghana": [
+   {
+    "until": 1957.2,
+    "name": "Gold Coast",
+    "ruler": "UK"
+   }
+  ],
+  "Guinea": [
+   {
+    "until": 1958.75,
+    "name": "French Guinea",
+    "ruler": "FR"
+   }
+  ],
+  "Guinea-Bissau": [
+   {
+    "until": 1974.7,
+    "name": "Portuguese Guinea",
+    "ruler": "PT"
+   }
+  ],
+  "Italian Somaliland": [
+   {
+    "until": 1950.25,
+    "name": "Somalia (British administration)",
+    "ruler": "UK"
+   },
+   {
+    "until": 2100,
+    "name": "Somalia (Italian trust)",
+    "ruler": "IT"
+   }
+  ],
+  "Kenya": [
+   {
+    "until": 1963.95,
+    "name": "Kenya Colony",
+    "ruler": "UK"
+   }
+  ],
+  "Lesotho": [
+   {
+    "until": 1966.75,
+    "name": "Basutoland",
+    "ruler": "UK"
+   }
+  ],
+  "Libya": [
+   {
+    "until": 1951.98,
+    "name": "Libya (Allied administration)",
+    "ruler": "UK"
+   }
+  ],
+  "Madagascar": [
+   {
+    "until": 1960.5,
+    "name": "Madagascar",
+    "ruler": "FR"
+   }
+  ],
+  "Malawi": [
+   {
+    "until": 1964.5,
+    "name": "Nyasaland",
+    "ruler": "UK"
+   }
+  ],
+  "Mali": [
+   {
+    "until": 1960.7,
+    "name": "French Sudan",
+    "ruler": "FR"
+   }
+  ],
+  "Mauritania": [
+   {
+    "until": 1960.9,
+    "name": "Mauritania",
+    "ruler": "FR"
+   }
+  ],
+  "Mauritius": [
+   {
+    "until": 1968.2,
+    "name": "Mauritius",
+    "ruler": "UK"
+   }
+  ],
+  "Morocco": [
+   {
+    "until": 1956.2,
+    "name": "French Morocco",
+    "ruler": "FR"
+   }
+  ],
+  "Mozambique": [
+   {
+    "until": 1975.5,
+    "name": "Portuguese East Africa",
+    "ruler": "PT"
+   }
+  ],
+  "Namibia": [
+   {
+    "until": 1990.2,
+    "name": "South West Africa",
+    "ruler": "ZA"
+   }
+  ],
+  "Niger": [
+   {
+    "until": 1960.6,
+    "name": "Niger",
+    "ruler": "FR"
+   }
+  ],
+  "Nigeria": [
+   {
+    "until": 1960.75,
+    "name": "Nigeria",
+    "ruler": "UK"
+   }
+  ],
+  "Reunion": [
+   {
+    "until": 2100,
+    "name": "Réunion",
+    "ruler": "FR"
+   }
+  ],
+  "Rwanda-Urundi": [
+   {
+    "until": 2100,
+    "name": "Ruanda-Urundi",
+    "ruler": "BE"
+   }
+  ],
+  "Senegal": [
+   {
+    "until": 1960.6,
+    "name": "Senegal",
+    "ruler": "FR"
+   }
+  ],
+  "Sierra Leone": [
+   {
+    "until": 1961.3,
+    "name": "Sierra Leone",
+    "ruler": "UK"
+   }
+  ],
+  "Spanish Morocco": [
+   {
+    "until": 2100,
+    "name": "Spanish Morocco",
+    "ruler": "ES"
+   }
+  ],
+  "Spanish West Africa": [
+   {
+    "until": 2100,
+    "name": "Spanish Sahara",
+    "ruler": "ES"
+   }
+  ],
+  "Western Sahara": [
+   {
+    "until": 1976,
+    "name": "Spanish Sahara",
+    "ruler": "ES"
+   }
+  ],
+  "Sudan": [
+   {
+    "until": 1956,
+    "name": "Anglo-Egyptian Sudan",
+    "ruler": "UK"
+   }
+  ],
+  "Swaziland": [
+   {
+    "until": 1968.7,
+    "name": "Swaziland",
+    "ruler": "UK"
+   }
+  ],
+  "Tanzania": [
+   {
+    "until": 1961.9,
+    "name": "Tanganyika",
+    "ruler": "UK"
+   }
+  ],
+  "Togo": [
+   {
+    "until": 1960.3,
+    "name": "French Togoland",
+    "ruler": "FR"
+   }
+  ],
+  "Tunisia": [
+   {
+    "until": 1956.2,
+    "name": "Tunisia",
+    "ruler": "FR"
+   }
+  ],
+  "Uganda": [
+   {
+    "until": 1962.8,
+    "name": "Uganda",
+    "ruler": "UK"
+   }
+  ],
+  "Zambia": [
+   {
+    "until": 1964.8,
+    "name": "Northern Rhodesia",
+    "ruler": "UK"
+   }
+  ],
+  "Zanzibar": [
+   {
+    "until": 1963.95,
+    "name": "Zanzibar",
+    "ruler": "UK"
+   }
+  ],
+  "Zimbabwe": [
+   {
+    "until": 1965.9,
+    "name": "Southern Rhodesia",
+    "ruler": "UK"
+   },
+   {
+    "until": 1980.3,
+    "name": "Rhodesia",
+    "ruler": null
+   }
+  ],
+  "Burkina Faso": [
+   {
+    "until": 1960.6,
+    "name": "Upper Volta",
+    "ruler": "FR"
+   },
+   {
+    "until": 1984.6,
+    "name": "Upper Volta",
+    "ruler": null
+   }
+  ],
+  "South Africa": [
+   {
+    "until": 1961.4,
+    "name": "Union of South Africa",
+    "ruler": null
+   }
+  ],
+  "Comoros": [
+   {
+    "until": 1975.5,
+    "name": "Comoros",
+    "ruler": "FR"
+   }
+  ],
+  "Seychelles": [
+   {
+    "until": 1976.5,
+    "name": "Seychelles",
+    "ruler": "UK"
+   }
+  ],
+  "Somalia": [
+   {
+    "until": 1960.5,
+    "name": "Somalia (Italian trust)",
+    "ruler": "IT"
+   }
+  ],
+  "India": [
+   {
+    "until": 1947.6,
+    "name": "British India",
+    "ruler": "UK"
+   }
+  ],
+  "Pakistan": [
+   {
+    "until": 1947.6,
+    "name": "British India",
+    "ruler": "UK"
+   }
+  ],
+  "Myanmar": [
+   {
+    "until": 1948,
+    "name": "Burma",
+    "ruler": "UK"
+   },
+   {
+    "until": 1989.5,
+    "name": "Burma",
+    "ruler": null
+   }
+  ],
+  "Burma": [
+   {
+    "until": 1948,
+    "name": "Burma",
+    "ruler": "UK"
+   }
+  ],
+  "Sri Lanka": [
+   {
+    "until": 1948.1,
+    "name": "Ceylon",
+    "ruler": "UK"
+   },
+   {
+    "until": 1972.4,
+    "name": "Ceylon",
+    "ruler": null
+   }
+  ],
+  "Indonesia": [
+   {
+    "until": 1949.98,
+    "name": "Dutch East Indies",
+    "ruler": "NL"
+   }
+  ],
+  "Vietnam": [
+   {
+    "until": 1954.5,
+    "name": "French Indochina",
+    "ruler": "FR"
+   }
+  ],
+  "Laos": [
+   {
+    "until": 1953.8,
+    "name": "French Indochina",
+    "ruler": "FR"
+   }
+  ],
+  "Cambodia": [
+   {
+    "until": 1953.85,
+    "name": "French Indochina",
+    "ruler": "FR"
+   }
+  ],
+  "Malaysia": [
+   {
+    "until": 1957.7,
+    "name": "Malaya",
+    "ruler": "UK"
+   }
+  ],
+  "Philippines": [
+   {
+    "until": 1946.5,
+    "name": "Philippines (US)",
+    "ruler": "US"
+   }
+  ],
+  "Papua New Guinea": [
+   {
+    "until": 1975.7,
+    "name": "Papua and New Guinea",
+    "ruler": "AU"
+   }
+  ],
+  "Guyana": [
+   {
+    "until": 1966.4,
+    "name": "British Guiana",
+    "ruler": "UK"
+   }
+  ],
+  "Suriname": [
+   {
+    "until": 1975.9,
+    "name": "Dutch Guiana",
+    "ruler": "NL"
+   }
+  ],
+  "Belize": [
+   {
+    "until": 1981.7,
+    "name": "British Honduras",
+    "ruler": "UK"
+   }
+  ]
+ },
+ "empires": {
+  "UK": {
+   "fill": "#f3b7c7",
+   "label": "#6e3a4a"
+  },
+  "FR": {
+   "fill": "#a9c3ea",
+   "label": "#2f4a73"
+  },
+  "PT": {
+   "fill": "#a7d49a",
+   "label": "#2f5a2a"
+  },
+  "BE": {
+   "fill": "#f1d36a",
+   "label": "#6a5a1c"
+  },
+  "ES": {
+   "fill": "#f0b37e",
+   "label": "#6e4426"
+  },
+  "IT": {
+   "fill": "#cdb3ea",
+   "label": "#4b3a6a"
+  },
+  "NL": {
+   "fill": "#f7a65e",
+   "label": "#734216"
+  },
+  "ZA": {
+   "fill": "#d8c39a",
+   "label": "#5a4a2a"
+  },
+  "US": {
+   "fill": "#b9dcef",
+   "label": "#2b4f63"
+  },
+  "AU": {
+   "fill": "#c5e0b0",
+   "label": "#3c5530"
+  }
+ },
+ "metro": {
+  "United Kingdom": "UK",
+  "France": "FR",
+  "Portugal": "PT",
+  "Belgium": "BE",
+  "Spain": "ES",
+  "Italy": "IT",
+  "Netherlands": "NL"
+ },
+ "metroUntil": 1976,
+ "palette": [
+  "#ecdcae",
+  "#cfe0bd",
+  "#eccdb0",
+  "#d3d3ea",
+  "#c4e0dc",
+  "#f1e6b3",
+  "#dccbe0",
+  "#d5dcae",
+  "#e8d2b2",
+  "#cbdcc8"
+ ]
+}

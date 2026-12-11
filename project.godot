@@ -16,7 +16,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
 config/name="Airline Manager"
 config/description="Build and run your own airline, 1945-2030."
-run/main_scene="res://scenes/main.tscn"
+run/main_scene="res://scenes/globe.tscn"
 config/features=PackedStringArray("4.8", "C#", "Forward Plus")
 config/icon="res://icon.svg"
 

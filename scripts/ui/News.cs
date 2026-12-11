@@ -80,9 +80,9 @@ public partial class TurnPopup : PanelContainer
 {
     static Game G => Game.Instance;
     static Engine E => G.Engine;
-    readonly TurnReport _rep; readonly NewsItem _newsBefore; readonly double _cashBefore;
+    readonly TurnReport _rep; readonly NewsItem _newsBefore; readonly double _cashBefore; readonly int _turns;
 
-    public TurnPopup(TurnReport rep, NewsItem newsBefore, double cashBefore) { _rep = rep; _newsBefore = newsBefore; _cashBefore = cashBefore; }
+    public TurnPopup(TurnReport rep, NewsItem newsBefore, double cashBefore, int turns = 1) { _rep = rep; _newsBefore = newsBefore; _cashBefore = cashBefore; _turns = turns; }
 
     public override void _Ready()
     {
@@ -96,7 +96,7 @@ public partial class TurnPopup : PanelContainer
         Ui.Clear(this);
         var st = G.State; var me = E.Me(st); var rep = _rep;
         var root = Ui.Col(0); AddChild(root);
-        var top = Ui.Row(12, Ui.Col(2, Ui.L("TURN TO " + Ui.Date(st.Turn).ToUpperInvariant(), 12, Ui.Muted, Ui.SemiBold), Ui.L("News", 26, Ui.Text, Ui.SemiBold)), Ui.Spacer());
+        var top = Ui.Row(12, Ui.Col(2, Ui.L((_turns > 1 ? $"{_turns} TURNS TO " : "TURN TO ") + Ui.Date(st.Turn).ToUpperInvariant(), 11, Ui.Muted, Ui.SemiBold), Ui.L("News", 22, Ui.Text, Ui.SemiBold)), Ui.Spacer());
         if (rep != null)
         {
             double yf = E.YearFrac(rep.Turn);
@@ -116,8 +116,8 @@ public partial class TurnPopup : PanelContainer
             var h = me.History; var prev = h.Count >= 2 ? h[^2] : null;
             double lf = rep.Ask > 0 ? rep.Rpk / rep.Ask : 0;
             inner.AddChild(Ui.Cards(Ui.Card("Revenue", Ui.Money(rep.Revenue, yf)), Ui.Card("Costs", Ui.Money(rep.Costs, yf)),
-                Ui.Card("Passengers", Ui.Num(rep.Pax), prev != null && prev.Pax > 0 ? $"{(rep.Pax >= prev.Pax ? "+" : "−")}{Math.Abs(Math.Round((rep.Pax / prev.Pax - 1) * 100))}% on last turn" : null),
-                Ui.Card("Occupancy", Ui.Pct(lf)), Ui.Card("Cash", Ui.Money(me.Cash), (me.Cash - _cashBefore >= 0 ? "+" : "") + Ui.Money(me.Cash - _cashBefore) + " this turn")));
+                Ui.Card("Passengers", Ui.Num(rep.Pax), _turns == 1 && prev != null && prev.Pax > 0 ? $"{(rep.Pax >= prev.Pax ? "+" : "−")}{Math.Abs(Math.Round((rep.Pax / prev.Pax - 1) * 100))}% on last turn" : null),
+                Ui.Card("Occupancy", Ui.Pct(lf)), Ui.Card("Cash", Ui.Money(me.Cash), (me.Cash - _cashBefore >= 0 ? "+" : "") + Ui.Money(me.Cash - _cashBefore))));
             if (rep.Strike != null)
                 inner.AddChild(Ui.Boxed(Ui.P($"Strike: {Staff.Keys[Array.IndexOf(Staff.Keys, rep.Strike.K) is var i && i >= 0 ? i : 0]} walked out; {Ui.Pct(rep.Strike.Cut)} of flights cancelled.", 14, Ui.Bad), Ui.AlertBg, Ui.AlertEdge, 10, 12));
         }
@@ -169,7 +169,7 @@ public partial class NewsScreen : Screen
         Header(root, "News");
         root.AddChild(Ui.Pad(Tabs.Segmented(Filters, _filter, i => { _filter = i; Refresh(); }), 20, 0, 20, 10).With(m => m.SizeFlagsHorizontal = SizeFlags.ShrinkBegin));
         var (scroll, body) = Ui.Scroll(10);
-        root.AddChild(Ui.Pad(scroll, 20, 0, 12, 16));
+        root.AddChild(Ui.Pad(scroll, 20, 0, 12, 16).With(m => m.SizeFlagsVertical = SizeFlags.ExpandFill));
         var inner = Ui.Col(10); inner.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         body.AddChild(Ui.Pad(inner, 0, 0, 8, 0));
         var me = Me; var mine = NewsSort.MyCities(me);

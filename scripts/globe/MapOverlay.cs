@@ -29,6 +29,9 @@ public partial class MapOverlay : Control
     public bool ShowCityNames = true, ShowCountryNames = true;
     /// <summary>Cities drawn with an amber ring (the one whose menu is open).</summary>
     public HashSet<string> Highlight = new();
+    /// <summary>Cities the player serves: their dots always show, whatever the zoom.</summary>
+    public HashSet<string> Served = new();
+    public Color ServedColour = new("#e8b25a");
     static readonly Color Amber = new("#e8b25a");
 
     readonly List<Place> _countries = new(), _cities = new();
@@ -112,7 +115,8 @@ public partial class MapOverlay : Control
             p.Visible = false; p.Label.Visible = false;
             if (!p.IsCity && !ShowCountryNames) continue;
             float facing = p.Dir.Dot(camDir);
-            if (dist >= p.ShowBelow || facing <= edge) continue;
+            bool served = p.IsCity && Served.Contains(p.Id);
+            if ((dist >= p.ShowBelow && !served) || facing <= edge) continue;
             p.Screen = cam.UnprojectPosition(p.Dir * 1.001f);
             float e = p.IsCity ? edge : edge + 0.08f; // country names stay further from the rim
             if (facing <= e) continue;
@@ -129,14 +133,15 @@ public partial class MapOverlay : Control
         float discR = (cam.UnprojectPosition(limb) - centre).Length() + 4f;
         bool Inside(Rect2 r) => (r.Position - centre).Length() < discR && (r.End - centre).Length() < discR
             && (new Vector2(r.End.X, r.Position.Y) - centre).Length() < discR && (new Vector2(r.Position.X, r.End.Y) - centre).Length() < discR;
-        foreach (var p in cands.OrderByDescending(c => c.Priority))
+        foreach (var p in cands.OrderByDescending(c => c.Priority + (c.IsCity && Served.Contains(c.Id) ? 1000 : 0)))
         {
             var size = p.Label.Size;
             Rect2 r;
             if (p.IsCity)
             {
                 var dot = new Rect2(p.Screen - new Vector2(p.Size, p.Size), new Vector2(p.Size * 2, p.Size * 2));
-                if (Overlaps(taken, dot)) continue;
+                bool served = Served.Contains(p.Id);
+                if (Overlaps(taken, dot) && !served) continue;
                 if (!ShowCityNames && !Highlight.Contains(p.Id))
                 {
                     if (!Inside(dot)) continue;
@@ -145,7 +150,12 @@ public partial class MapOverlay : Control
                 // name to the right of the dot, or to the left if that is blocked; no room for a name: no dot either
                 r = new Rect2(p.Screen + new Vector2(p.Size + 3, -size.Y / 2), size);
                 if (Overlaps(taken, r) || !Inside(r)) r = new Rect2(p.Screen - new Vector2(p.Size + 3 + size.X, size.Y / 2), size);
-                if (Overlaps(taken, r) || !Inside(r)) continue;
+                if (Overlaps(taken, r) || !Inside(r))
+                {
+                    // a city you fly to keeps its dot even when there's no room for its name
+                    if (served && Inside(dot)) { taken.Add(dot.Grow(2)); p.Visible = true; }
+                    continue;
+                }
                 taken.Add(dot.Grow(3)); taken.Add(r.Grow(3));
                 p.Visible = true; p.Label.Position = r.Position; p.Label.Visible = true;
             }
@@ -193,8 +203,9 @@ public partial class MapOverlay : Control
         foreach (var p in _cities)
         {
             if (!p.Visible) continue;
+            bool served = Served.Contains(p.Id);
             DrawCircle(p.Screen, p.Size + 1.2f, new Color(DotRing, p.Alpha * 0.9f));
-            DrawCircle(p.Screen, p.Size, new Color(DotFill, p.Alpha));
+            DrawCircle(p.Screen, p.Size, served ? ServedColour : new Color(DotFill, p.Alpha));
             if (Highlight.Contains(p.Id)) DrawArc(p.Screen, p.Size + 4, 0, Mathf.Tau, 24, Amber, 2.5f, true);
         }
     }

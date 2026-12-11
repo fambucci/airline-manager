@@ -36,13 +36,12 @@ public partial class CityScreen : Screen
         // headline figures
         string sov = E.Sovereign(CityId, yf);
         double pop = Ui.Population(c, yf);
-        var oi = E.CityOIOf(CityId, yf);
-        double demand = Markets().Sum(m => m.q);
+        double inc = E.IncomePerHead(CityId, yf);
         root.AddChild(Ui.Pad(Ui.Cards(
             Ui.Card("Country", sov, sov != c.Country ? "today " + c.Country : null),
             Ui.Card("Population", pop > 0 ? Ui.People(pop) : "–", "metro area"),
-            Ui.Card("Air travel demand", Ui.Num(demand), "passengers a week"),
-            Ui.Card("City size", Engine.Score(oi.S).ToString(), "of 300")), 20, 0, 20, 12));
+            Ui.Card("Income per head", inc > 0 ? Ui.Money(inc) : "–", "a year"),
+            Ui.Card("Peak season", SeasonShort(c), c.SeasonAmp > 0 && c.Season != "none" ? $"−{Math.Round(c.SeasonAmp * 100)}% off-peak" : null)), 16, 0, 16, 8));
 
         var names = new List<string> { "Overview", $"My routes ({MyRoutes().Count})", "Demand" };
         if (hub != null) names.Add(hub == "hub" ? "Hub" : "Focus city");
@@ -60,16 +59,17 @@ public partial class CityScreen : Screen
 
     List<Route> MyRoutes() => Me.Routes.Where(r => r.A == CityId || r.B == CityId || r.Stops.Contains(CityId)).ToList();
 
-    List<(string id, double q, double d)> _markets;
-    List<(string id, double q, double d)> Markets()
+    List<(string id, double q, double d, double[] mix, double tour)> _markets;
+    /// <summary>Every market from this city: weekly passengers each way, distance, the four traveller types and the holiday share.</summary>
+    List<(string id, double q, double d, double[] mix, double tour)> Markets()
     {
         if (_markets != null) return _markets;
-        var yf = Ui.Yf; var list = new List<(string, double, double)>();
+        var yf = Ui.Yf; var list = new List<(string, double, double, double[], double)>();
         foreach (var x in G.Data.Cities)
         {
             if (x.Id == CityId || Engine.CityS(x, yf) <= 0) continue;
             var mk = E.MarketOf(CityId, x.Id, St.Turn);
-            if (mk.Q > 0) list.Add((x.Id, mk.Q, mk.D));
+            if (mk.Q > 0) list.Add((x.Id, mk.Q, mk.D, E.Mix(yf, mk.TourShare, mk.BizShare), mk.TourShare));
         }
         return _markets = list.OrderByDescending(m => m.Item2).ToList();
     }
@@ -91,15 +91,36 @@ public partial class CityScreen : Screen
 
         var left = Ui.Col(6); var right = Ui.Col(6);
         left.SizeFlagsHorizontal = right.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        // why people fly here
-        var oi = E.CityOIOf(CityId, yf);
-        double biz = Math.Clamp(oi.BizShare, 0, 1);
-        left.AddChild(Ui.Caps("Why people fly"));
-        left.AddChild(new Donut(new List<(string, double)> { ("Business", biz), ("Leisure and family", 1 - biz) }, 84));
+        // who wants to fly from here, and where to
+        left.AddChild(Ui.Caps("Passengers a week, each way"));
+        var mk = Markets(); var types = new double[4]; double tour = 0, total = 0;
+        foreach (var m in mk) { for (int i = 0; i < 4; i++) types[i] += m.q * m.mix[i]; tour += m.q * m.tour; total += m.q; }
+        var tg = new GridContainer { Columns = 3, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        tg.AddThemeConstantOverride("h_separation", 10); tg.AddThemeConstantOverride("v_separation", 3);
+        void Bar(string name, double v, Color col)
+        {
+            tg.AddChild(Ui.L(name, 12, Ui.Text2).With(l => l.CustomMinimumSize = new Vector2(110, 0)));
+            tg.AddChild(Ui.Meter(total > 0 ? v / total : 0, col, 7).With(x => { x.SizeFlagsHorizontal = SizeFlags.ExpandFill; x.SizeFlagsVertical = SizeFlags.ShrinkCenter; }));
+            tg.AddChild(Ui.L(Ui.Num(v), 12, Ui.Text, null, HorizontalAlignment.Right).With(l => l.CustomMinimumSize = new Vector2(56, 0)));
+        }
+        for (int i = 0; i < 4; i++) Bar(Engine.TYPES[i], types[i], Ui.Series[i]);
+        Bar("Holiday trips", tour, Ui.Series[4]);
+        tg.AddChild(Ui.L("All", 12, Ui.Text, Ui.SemiBold)); tg.AddChild(new Control()); tg.AddChild(Ui.L(Ui.Num(total), 12, Ui.Text, Ui.SemiBold, HorizontalAlignment.Right));
+        left.AddChild(tg);
         left.AddChild(Ui.Gap(4));
-        left.AddChild(Ui.Caps("Busiest season"));
-        left.AddChild(Ui.P(Season(c), 13, Ui.Text));
-        if (!string.IsNullOrEmpty(c.Note)) left.AddChild(Ui.P(c.Note, 13, Ui.Text2));
+        left.AddChild(Ui.Caps("Top destinations"));
+        var dg = new GridContainer { Columns = 4, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        dg.AddThemeConstantOverride("h_separation", 12); dg.AddThemeConstantOverride("v_separation", 2);
+        foreach (var h in new[] { "", "Distance", "A week", "Business · holiday" }) dg.AddChild(Ui.L(h, 11, Ui.Muted));
+        foreach (var m in mk.Take(10))
+        {
+            dg.AddChild(Ui.L(Ui.CityName(m.id), 12, Ui.Text).With(l => { l.SizeFlagsHorizontal = SizeFlags.ExpandFill; l.ClipText = true; }));
+            dg.AddChild(Ui.L(Ui.Miles(m.d), 12, Ui.Text2, null, HorizontalAlignment.Right));
+            dg.AddChild(Ui.L(Ui.Num(m.q), 12, Ui.Text, null, HorizontalAlignment.Right));
+            dg.AddChild(Ui.L($"{Ui.Pct(m.mix[3])} · {Ui.Pct(m.tour)}", 12, Ui.Text2, null, HorizontalAlignment.Right));
+        }
+        left.AddChild(dg);
+        if (!string.IsNullOrEmpty(c.Note)) left.AddChild(Ui.P(c.Note, 12, Ui.Text2));
 
         var ap = E.Airport(St, CityId);
         right.AddChild(Ui.Caps("Airport"));
@@ -137,7 +158,7 @@ public partial class CityScreen : Screen
         {
             if (hub != null) acts.AddChild(Ui.Btn($"New route from {Ui.ShortName(c.Name)}", () => H.Open(new RouteEditor(null, CityId)), "Primary"));
             else acts.AddChild(Ui.Btn($"Plan a route to {Ui.ShortName(c.Name)}", () => H.Open(new RouteEditor(null, HomeHub(), CityId)), "Primary"));
-            if (!office) acts.AddChild(Ui.Btn($"Open office ({Ui.Money(E.OfficeCost(St, me, CityId))})", () => Act(E.OpenOffice(St, me, CityId), "Office opened.")));
+            if (!office) acts.AddChild(Ui.Btn($"Open office · {Ui.Money(E.OfficeCost(St, me, CityId))} + {Ui.Money(OfficeRun(me))} a turn", () => Act(E.OpenOffice(St, me, CityId), "Office opened.")));
             else if (hub == null)
             {
                 acts.AddChild(Ui.Btn($"Make focus city ({Ui.Money(E.HubCost(St, me, "focus", CityId))})", () => Act(E.SetHub(St, me, CityId, "focus"), "Done.")));
@@ -145,13 +166,18 @@ public partial class CityScreen : Screen
             }
             if (office && CityId != me.Home && hub == null) acts.AddChild(Ui.Btn("Close office", () => Act(E.CloseOffice(St, me, CityId), "Office closed.")));
         }
-        if (!office && can.Ok)
-            inner.AddChild(Ui.L($"Office running cost about {Ui.Money(16000 * E.WageFactor(me, yf) * (E.Foreign(St, me, CityId) ? 1.5 : 1))} a turn", 12, Ui.Muted));
         root.AddChild(Ui.HLine());
         root.AddChild(Ui.Pad(acts, 20, 12, 20, 14));
     }
 
+    double OfficeRun(Airline me) => 16000 * E.WageFactor(me, Ui.Yf) * (E.Foreign(St, me, CityId) ? 1.5 : 1);
+
     string HomeHub() { var me = Me; return me.Hubs.ContainsKey(me.Home) ? me.Home : me.Hubs.KeyList().FirstOrDefault() ?? me.Home; }
+
+    static string SeasonShort(City c) => c.Season switch
+    {
+        "summer_n" => "May–Sep", "summer_s" => "Nov–Mar", "winter" => "Winter (ski)", "tropical" => "Northern winter", _ => "All year",
+    };
 
     static string Season(City c) => c.Season switch
     {
@@ -200,12 +226,12 @@ public partial class CityScreen : Screen
 
         bool hubHere = me.Hubs.ContainsKey(CityId);
         var rows = Markets().Where(m => !_unserviced || !flown.ContainsKey(m.id)).ToList();
-        Func<(string id, double q, double d), double> key = _dSort switch { 1 => m => m.d, _ => m => m.q };
+        Func<(string id, double q, double d, double[] mix, double tour), double> key = _dSort switch { 1 => m => m.d, _ => m => m.q };
         rows = _dSort == 0 ? (_dDesc ? rows.OrderByDescending(m => Ui.CityName(m.id)) : rows.OrderBy(m => Ui.CityName(m.id))).ToList()
             : (_dDesc ? rows.OrderByDescending(key) : rows.OrderBy(key)).ToList();
         var t = new Table(new[] { new Table.Column("Destination", 1.3f), new Table.Column("Distance", 0.8f), new Table.Column("Demand", 0.9f), new Table.Column("Flown by", 1.3f), new Table.Column("", 0.9f, true, false) },
             _dSort, _dDesc, c => { if (c == _dSort) _dDesc = !_dDesc; else { _dSort = c; _dDesc = c != 0; } Refresh(); });
-        foreach (var (id, q, d) in rows.Take(80))
+        foreach (var (id, q, d, _, _) in rows.Take(80))
         {
             var who = flown.GetValueOrDefault(id) ?? new List<Airline>();
             bool mine = who.Any(a => a.Player);

@@ -36,7 +36,7 @@ public partial class StartScreen : Control
 
         col.AddChild(Ui.L("AIRLINE MANAGER", 12, Ui.Accent, Ui.SemiBold));
         col.AddChild(Ui.L("Found your airline", 28, Ui.Text, Ui.SemiBold));
-        col.AddChild(Ui.P("1 January 1945. The war in Europe is ending, and the world is about to start flying.", 14, Ui.Muted));
+        col.AddChild(Ui.P("1 January 1946", 14, Ui.Muted));
         col.AddChild(Ui.Gap(6));
         var two = Ui.Row(28); two.SizeFlagsVertical = SizeFlags.ExpandFill;
         col.AddChild(two);
@@ -92,7 +92,7 @@ public partial class StartScreen : Control
     {
         Ui.Clear(_list);
         string q = _search.Text.Trim().ToLowerInvariant();
-        var cities = G.Data.Cities.Where(c => c.Opens <= 1945 && c.Closes > 1946)
+        var cities = G.Data.Cities.Where(c => c.Opens <= 1946 && c.Closes > 1946)
             .Where(c => q == "" || (c.Name + " " + c.Country + " " + c.Codes).ToLowerInvariant().Contains(q))
             .OrderByDescending(c => c.D45).Take(60);
         foreach (var c in cities)
@@ -100,7 +100,7 @@ public partial class StartScreen : Control
             bool on = c.Id == _home;
             var b = Ui.Btn("", () => { _home = c.Id; ShowList(); Info(); }, "Flat");
             b.CustomMinimumSize = new Vector2(0, 34);
-            var row = Ui.Row(8, Ui.L(Ui.ShortName(c.Name), 14, on ? Ui.Accent : Ui.Text, on ? Ui.SemiBold : Ui.Medium), Ui.L(c.Country, 13, Ui.Muted), Ui.Spacer(), Ui.L(Ui.Num(c.D45 * 1), 13, Ui.Muted));
+            var row = Ui.Row(8, Ui.L(Ui.ShortName(c.Name), 14, on ? Ui.Accent : Ui.Text, on ? Ui.SemiBold : Ui.Medium), Ui.L(c.Country, 13, Ui.Muted), Ui.Spacer(), Ui.L(Ui.People(Ui.Population(c, 1950)), 12, Ui.Muted));
             row.MouseFilter = MouseFilterEnum.Ignore;
             foreach (var ch in row.GetChildren()) ((Control)ch).MouseFilter = MouseFilterEnum.Ignore;
             row.SetAnchorsPreset(LayoutPreset.FullRect); row.OffsetLeft = 10; row.OffsetRight = -10;
@@ -115,9 +115,9 @@ public partial class StartScreen : Control
     {
         var E = G.Engine;
         var c = G.Data.CityById[_home];
-        string sov = E.Sovereign(_home, 1945.1), bloc = E.BlocOf(sov, 1946);
+        string sov = E.Sovereign(_home, 1946.1), bloc = E.BlocOf(sov, 1946);
         string bl = bloc switch { "W" => "Western bloc", "S" => "Soviet bloc", "N" => "non-aligned", "C" => "China", "B" => "divided Berlin", _ => bloc };
-        _info.Text = $"{Ui.ShortName(c.Name)}: in 1945 part of {sov} ({bl}). Air travel demand {c.D45} in 1945, {c.D30} by 2030 (of 300). {c.Note}".Trim();
+        _info.Text = $"{Ui.ShortName(c.Name)} · {sov} · {bl} · {Ui.People(Ui.Population(c, 1950))}. {c.Note}".Trim().TrimEnd('.') + ".";
         _livery.Initials = string.Concat(_name.Text.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(w => w[0])).ToUpperInvariant();
     }
 
@@ -129,7 +129,7 @@ public partial class StartScreen : Control
         {
             bool on = k == _preset;
             double bas = G.Data.StartingFunds[k];
-            string money = "$" + Math.Round(E.Nominal(bas, 1945)).ToString("#,0", System.Globalization.CultureInfo.InvariantCulture);
+            string money = "$" + Math.Round(E.Nominal(bas, 1946)).ToString("#,0", System.Globalization.CultureInfo.InvariantCulture);
             string today = "$" + Math.Round(E.Nominal(bas, 2025) / 1e6, 1).ToString(System.Globalization.CultureInfo.InvariantCulture) + " million in today's money";
             var b = Ui.Btn("", () => { _preset = k; ShowFunds(); }, "Flat");
             b.CustomMinimumSize = new Vector2(0, 36);

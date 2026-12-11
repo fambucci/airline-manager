@@ -12,8 +12,8 @@ namespace AirlineManager.UI;
 public partial class RoutesScreen : Screen
 {
     public override string Key => "routes";
-    public override float PanelWidth => 780;
-    int _sort = 3; bool _desc = true;
+    public override float PanelWidth => 900;
+    int _sort = 5; bool _desc = true;
     public int? Selected;
     string _hub = "";
     bool _fareTool; double _lo = 0, _hi = 100, _pct = 100;
@@ -55,27 +55,32 @@ public partial class RoutesScreen : Screen
         double Val(Route r, int col)
         {
             var x = L.GetValueOrDefault(r.Id);
-            return col switch { 1 => Engine.RouteFreq(r), 2 => x != null && !double.IsNaN(x.Lf) ? x.Lf : -1, 3 => x != null && !double.IsNaN(x.Profit) ? x.Profit : double.NegativeInfinity, _ => 0 };
+            return col switch
+            {
+                1 => E.RouteDist(r), 2 => Engine.RouteFreq(r), 3 => x != null && !double.IsNaN(x.Pax) ? x.Pax : -1,
+                4 => x != null && !double.IsNaN(x.Lf) ? x.Lf : -1, 5 => x != null && !double.IsNaN(x.Profit) ? x.Profit : double.NegativeInfinity, _ => 0,
+            };
         }
         var rows = _sort == 0 ? (_desc ? list.OrderByDescending(Ui.RouteName) : list.OrderBy(Ui.RouteName)).ToList()
             : (_desc ? list.OrderByDescending(r => Val(r, _sort)) : list.OrderBy(r => Val(r, _sort))).ToList();
 
-        var t = new Table(new[] { new Table.Column("Route", 2.2f), new Table.Column("Flights / wk", 0.9f), new Table.Column("Occupancy", 0.9f), new Table.Column("Profit", 1f, true) },
+        var t = new Table(new[] { new Table.Column("Route", 2.4f), new Table.Column("Distance", 0.8f, true), new Table.Column("Flights / wk", 0.8f, true), new Table.Column("Pax / turn", 0.8f, true),
+                new Table.Column("Occupancy", 0.8f, true), new Table.Column("Profit / turn", 1f, true) },
             _sort, _desc, c => { if (c == _sort) _desc = !_desc; else { _sort = c; _desc = c != 0; } Refresh(); });
         if (Selected != null && !list.Any(r => r.Id == Selected)) Selected = null;
         foreach (var r in rows)
         {
             var x = L.GetValueOrDefault(r.Id);
             bool match = _fareTool && InBand(x);
-            string sub = Ui.Miles(E.RouteDist(r)) + (r.Stops.Count > 0 ? " via " + string.Join(", ", r.Stops.Select(Ui.CityName)) : "") + " · " + AircraftOn(me, r);
+            string sub = (r.Stops.Count > 0 ? "via " + string.Join(", ", r.Stops.Select(Ui.CityName)) + " · " : "") + AircraftOn(me, r);
             if (r.Suspended != null) sub = "Suspended: " + r.Suspended;
-            var name = Ui.Col(1, Ui.L(Ui.RouteName(r), 14, Ui.Text, Ui.SemiBold), Ui.L(sub, 12, r.Suspended != null ? Ui.Bad : Ui.Muted));
+            var name = Ui.Col(0, Ui.L(Ui.RouteName(r), 13, Ui.Text, Ui.SemiBold), Ui.L(sub, 11, r.Suspended != null ? Ui.Bad : Ui.Muted));
             foreach (Control c in name.GetChildren()) { ((Label)c).ClipText = true; ((Label)c).TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis; }
             bool has = x != null && !double.IsNaN(x.Profit);
-            var profit = Ui.L(has ? Ui.MoneySigned(x.Profit) : "–", 14, !has ? Ui.Muted : x.Profit < 0 ? Ui.Bad : Ui.Good, null, HorizontalAlignment.Right);
+            var profit = Ui.L(has ? Ui.MoneySigned(x.Profit) : "–", 13, !has ? Ui.Muted : x.Profit < 0 ? Ui.Bad : Ui.Good, null, HorizontalAlignment.Right);
             int id = r.Id;
             t.AddRow(() => { Selected = Selected == id ? null : id; H.SelectedRouteKey = Selected != null ? $"{Me.Id}:{Selected}" : null; Refresh(); H.Scene?.RedrawRoutes(); },
-                Selected == r.Id || match, name, Ui.L(Engine.RouteFreq(r).ToString()), Ui.L(has ? Ui.Pct(x.Lf) : "–"), profit);
+                Selected == r.Id || match, name, Ui.L(Ui.Miles(E.RouteDist(r))), Ui.L(Engine.RouteFreq(r).ToString()), Ui.L(has ? Ui.Num(x.Pax) : "–"), Ui.L(has ? Ui.Pct(x.Lf) : "–"), profit);
         }
         if (list.Count == 0) t.AddNote("No routes.");
 

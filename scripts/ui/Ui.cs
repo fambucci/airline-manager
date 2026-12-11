@@ -40,18 +40,18 @@ public static class Ui
                 return v;
             }
             Regular = W(400); Medium = W(500); SemiBold = W(600); Bold = W(700);
-            var t = new Theme { DefaultFont = Regular, DefaultFontSize = 14 };
+            var t = new Theme { DefaultFont = Regular, DefaultFontSize = 13 };
             foreach (var type in new[] { "Label", "Button", "CheckBox", "CheckButton", "LineEdit", "OptionButton", "PopupMenu", "TooltipLabel", "RichTextLabel", "SpinBox", "ItemList" })
                 t.SetColor("font_color", type, Text);
             t.SetColor("font_color", "TooltipLabel", Text);
             t.SetStylebox("panel", "TooltipPanel", Box(Inset, Line2, 6, 1, 8));
 
             // buttons: outlined by default; "Primary" and "Tab"/"Seg"/"Rail" variations
-            var btn = Box(new Color(0, 0, 0, 0), Line2, 8, 1, 6, 14);
+            var btn = Box(new Color(0, 0, 0, 0), Line2, 7, 1, 4, 11);
             t.SetStylebox("normal", "Button", btn);
-            t.SetStylebox("hover", "Button", Box(Hover, new Color("#46607a"), 8, 1, 6, 14));
-            t.SetStylebox("pressed", "Button", Box(AccentDark, AccentEdge, 8, 1, 6, 14));
-            t.SetStylebox("disabled", "Button", Box(new Color(0, 0, 0, 0), Border, 8, 1, 6, 14));
+            t.SetStylebox("hover", "Button", Box(Hover, new Color("#46607a"), 7, 1, 4, 11));
+            t.SetStylebox("pressed", "Button", Box(AccentDark, AccentEdge, 7, 1, 4, 11));
+            t.SetStylebox("disabled", "Button", Box(new Color(0, 0, 0, 0), Border, 7, 1, 4, 11));
             t.SetStylebox("focus", "Button", new StyleBoxEmpty());
             t.SetColor("font_color", "Button", Text);
             t.SetColor("font_hover_color", "Button", Text);
@@ -60,10 +60,10 @@ public static class Ui
             t.SetFont("font", "Button", Medium);
 
             t.AddType("Primary"); t.SetTypeVariation("Primary", "Button");
-            t.SetStylebox("normal", "Primary", Box(Accent, Accent, 8, 0, 8, 18));
-            t.SetStylebox("hover", "Primary", Box(new Color("#f3c97f"), Accent, 8, 0, 8, 18));
-            t.SetStylebox("pressed", "Primary", Box(new Color("#d29c45"), Accent, 8, 0, 8, 18));
-            t.SetStylebox("disabled", "Primary", Box(new Color("#5d5240"), Accent, 8, 0, 8, 18));
+            t.SetStylebox("normal", "Primary", Box(Accent, Accent, 7, 0, 5, 14));
+            t.SetStylebox("hover", "Primary", Box(new Color("#f3c97f"), Accent, 7, 0, 5, 14));
+            t.SetStylebox("pressed", "Primary", Box(new Color("#d29c45"), Accent, 7, 0, 5, 14));
+            t.SetStylebox("disabled", "Primary", Box(new Color("#5d5240"), Accent, 7, 0, 5, 14));
             foreach (var s in new[] { "font_color", "font_hover_color", "font_pressed_color", "font_focus_color" }) t.SetColor(s, "Primary", new Color("#1a1408"));
             t.SetColor("font_disabled_color", "Primary", new Color("#2a2418"));
             t.SetFont("font", "Primary", SemiBold);
@@ -80,15 +80,15 @@ public static class Ui
             t.SetColor("font_color", "Flat", Text2); t.SetColor("font_hover_color", "Flat", Text); t.SetColor("font_pressed_color", "Flat", Accent);
             t.SetColor("font_hover_pressed_color", "Flat", Accent); t.SetColor("font_focus_color", "Flat", Text2);
 
-            t.SetStylebox("normal", "LineEdit", Box(Inset, Line2, 8, 1, 6, 10));
-            t.SetStylebox("focus", "LineEdit", Box(Inset, Accent, 8, 1, 6, 10));
+            t.SetStylebox("normal", "LineEdit", Box(Inset, Line2, 7, 1, 4, 8));
+            t.SetStylebox("focus", "LineEdit", Box(Inset, Accent, 7, 1, 4, 8));
             t.SetColor("caret_color", "LineEdit", Accent);
             t.SetColor("font_placeholder_color", "LineEdit", Faint);
             t.SetColor("selection_color", "LineEdit", new Color(0.91f, 0.70f, 0.35f, 0.35f));
 
-            t.SetStylebox("normal", "OptionButton", Box(Inset, Line2, 8, 1, 6, 10));
-            t.SetStylebox("hover", "OptionButton", Box(Hover, Line2, 8, 1, 6, 10));
-            t.SetStylebox("pressed", "OptionButton", Box(Inset, Accent, 8, 1, 6, 10));
+            t.SetStylebox("normal", "OptionButton", Box(Inset, Line2, 7, 1, 4, 8));
+            t.SetStylebox("hover", "OptionButton", Box(Hover, Line2, 7, 1, 4, 8));
+            t.SetStylebox("pressed", "OptionButton", Box(Inset, Accent, 7, 1, 4, 8));
             t.SetStylebox("focus", "OptionButton", new StyleBoxEmpty());
             t.SetStylebox("panel", "PopupMenu", Box(Panel, Line2, 8, 1, 6));
             t.SetStylebox("hover", "PopupMenu", Box(Hover, Hover, 4, 0, 4));
@@ -191,7 +191,7 @@ public static class Ui
     }
     /// <summary>Small capitals heading such as "PAY AND MORALE".</summary>
     public static Label Caps(string text) { var l = L(text.ToUpperInvariant(), 11, Muted, SemiBold); return l; }
-    public static Label H1(string text) => L(text, 20, Text, SemiBold);
+    public static Label H1(string text) => L(text, 18, Text, SemiBold);
 
     public static Button Btn(string text, Action onClick, string variation = null, int fontSize = 14)
     {
@@ -233,13 +233,13 @@ public static class Ui
     /// <summary>Stat card: small label, big value, optional note.</summary>
     public static PanelContainer Card(string label, string value, string sub = null, Color? valueColor = null)
     {
-        var v = Col(0, L(label, 12, Muted), L(value, 19, valueColor ?? Text, SemiBold));
+        var v = Col(0, L(label, 11, Muted), L(value, 17, valueColor ?? Text, SemiBold));
         if (sub != null) v.AddChild(L(sub, 11, Muted));
-        var c = Boxed(v);
+        var c = Boxed(v, null, null, 8, 9);
         c.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         return c;
     }
-    public static HBoxContainer Cards(params Control[] cards) { var h = Row(12, cards); return h; }
+    public static HBoxContainer Cards(params Control[] cards) { var h = Row(8, cards); return h; }
 
     /// <summary>A horizontal bar meter (0-1).</summary>
     public static Control Meter(double v, Color col, int height = 8)
@@ -268,6 +268,9 @@ public static class Ui
         m.AddThemeConstantOverride("margin_left", l); m.AddThemeConstantOverride("margin_top", t);
         m.AddThemeConstantOverride("margin_right", r); m.AddThemeConstantOverride("margin_bottom", b);
         m.AddChild(c);
+        // a padded box takes the space its content asks for (a scroll list inside keeps its height)
+        if ((c.SizeFlagsVertical & Control.SizeFlags.Expand) != 0) m.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
+        if ((c.SizeFlagsHorizontal & Control.SizeFlags.Expand) != 0) m.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         return m;
     }
 

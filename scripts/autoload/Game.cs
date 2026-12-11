@@ -68,12 +68,15 @@ public partial class Game : Node
     /// <summary>Leave the running game (back to the new-game screen).</summary>
     public void ClearGame() { State = null; }
 
+    /// <summary>New games start on 1 January 1946 (the calendar still counts from 1945).</summary>
+    public const int StartTurn = 26;
+
     /// <summary>Start a new game. The engine is rebuilt so every game gets a fresh random sequence.</summary>
     public void NewGame(string name, string home, string preset, int seed = 0, Livery livery = null)
     {
         if (seed == 0) seed = (int)(DateTime.UtcNow.Ticks & 0x7fffffff);
         Data = GameData.Load(ProjectSettings.GlobalizePath("res://data"), ProjectSettings.GlobalizePath("res://mods"));
         Engine = new Engine(Data, seed);
-        State = Engine.NewGame(new Engine.NewGameOptions { Name = name, Home = home, Preset = preset, Livery = livery ?? new Livery() });
+        State = Engine.NewGame(new Engine.NewGameOptions { Name = name, Home = home, Preset = preset, Livery = livery ?? new Livery(), Turn = StartTurn });
     }
 }

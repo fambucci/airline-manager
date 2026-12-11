@@ -110,6 +110,13 @@ public partial class GlobeScene : Node3D
         ShowGame();
     }
 
+    /// <summary>Back out to the whole globe, centred on the home city.</summary>
+    public void ShowWholeGlobe()
+    {
+        var home = G.Data.CityById[G.Engine.Me(G.State).Home];
+        _lon = home.Lon; _lat = Math.Clamp(home.Lat - 10, -50, 50); _dist = 3.0;
+    }
+
     void LookAtHome()
     {
         var home = G.Data.CityById[G.Engine.Me(G.State).Home];
@@ -237,6 +244,11 @@ public partial class GlobeScene : Node3D
         if (double.IsNaN(_citiesYear) || Math.Abs(yf - _citiesYear) >= 0.5) { _citiesYear = yf; SetCities(yf); }
         _overlay.Highlight.Clear();
         if (_hud?.Current is CityScreen cs) _overlay.Highlight.Add(cs.CityId);
+        var me = E.Me(st);
+        _overlay.Served.Clear();
+        foreach (var r in me.Routes) { _overlay.Served.Add(r.A); _overlay.Served.Add(r.B); foreach (var x in r.Stops) _overlay.Served.Add(x); }
+        foreach (var o in me.Offices) _overlay.Served.Add(o);
+        _overlay.ServedColour = Ui.AirlineColour(me);
         MapLabelsChanged();
         RedrawRoutes();
     }

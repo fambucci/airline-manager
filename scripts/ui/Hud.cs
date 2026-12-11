@@ -43,13 +43,13 @@ public abstract partial class Screen : PanelContainer
     protected HBoxContainer Header(VBoxContainer root, string title, string kicker = null, params Control[] extra)
     {
         var h = Ui.Row(12);
-        if (kicker != null) h.AddChild(Ui.Col(2, Ui.L(kicker, 12, Ui.Muted), Ui.L(title, 26, Ui.Text, Ui.SemiBold)));
+        if (kicker != null) h.AddChild(Ui.Col(0, Ui.L(kicker, 11, Ui.Muted), Ui.L(title, 21, Ui.Text, Ui.SemiBold)));
         else h.AddChild(Ui.H1(title));
         h.AddChild(Ui.Spacer());
         foreach (var c in extra) h.AddChild(c);
-        var x = Ui.Btn("×", () => H.CloseScreen(), "Flat", 22); x.TooltipText = "Close"; x.CustomMinimumSize = new Vector2(36, 36);
+        var x = Ui.Btn("×", () => H.CloseScreen(), "Flat", 20); x.TooltipText = "Close"; x.CustomMinimumSize = new Vector2(30, 30);
         h.AddChild(x);
-        root.AddChild(Ui.Pad(h, 20, 14, 12, 10));
+        root.AddChild(Ui.Pad(h, 16, 10, 10, 6));
         MsgLine(root);
         return h;
     }
@@ -78,11 +78,12 @@ public partial class Hud : Control
     /// <summary>The globe scene: redraws routes and turns to places.</summary>
     public Globe.GlobeScene Scene;
 
-    Label _name, _date, _cash; Button _next; ColorRect _logo;
+    Label _name, _date, _cash; Button _next, _more; LogoView _logo; PopupMenu _skipMenu;
+    static readonly (int n, string label)[] Skips = { (2, "1 month"), (6, "3 months"), (13, "6 months"), (26, "1 year") };
     VBoxContainer _rail; readonly Dictionary<string, Button> _railBtns = new();
     Control _host, _modal; PanelContainer _chip; Label _chipText;
     public Screen Current { get; private set; }
-    PanelContainer _top, _mapOpts;
+    PanelContainer _top, _mapOpts; VBoxContainer _mapBtns;
 
     // map options
     public bool ShowMyRoutes = true, ShowAllRoutes = true, ShowCityNames = true, ShowCountryNames = true;
@@ -113,48 +114,62 @@ public partial class Hud : Control
 
         // top bar
         _top = new PanelContainer();
-        _top.AddThemeStyleboxOverride("panel", Ui.Box(Ui.Panel, Ui.Border, 12, 1, 8, 14));
+        _top.AddThemeStyleboxOverride("panel", Ui.Box(Ui.Panel, Ui.Border, 10, 1, 5, 12));
         _top.AnchorLeft = 0; _top.AnchorRight = 1; _top.AnchorTop = 0; _top.AnchorBottom = 0;
-        _top.OffsetLeft = 16; _top.OffsetRight = -16; _top.OffsetTop = 16; _top.OffsetBottom = 72;
+        _top.OffsetLeft = 12; _top.OffsetRight = -12; _top.OffsetTop = 12; _top.OffsetBottom = 58;
         var bar = Ui.Row(14);
-        _logo = new ColorRect { CustomMinimumSize = new Vector2(28, 28), SizeFlagsVertical = SizeFlags.ShrinkCenter };
-        _name = Ui.L("", 16, Ui.Text, Ui.SemiBold);
-        _date = Ui.L("", 16, Ui.Text, Ui.SemiBold);
-        _cash = Ui.L("", 16, Ui.Text, Ui.SemiBold);
-        var cashBox = Ui.Boxed(Ui.Row(6, Ui.L("$", 16, Ui.Accent, Ui.SemiBold), _cash), Ui.Inset, Ui.Line2, 8, 0);
+        _logo = new LogoView { CustomMinimumSize = new Vector2(30, 30), SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        _name = Ui.L("", 15, Ui.Text, Ui.SemiBold);
+        _date = Ui.L("", 15, Ui.Text, Ui.SemiBold);
+        _cash = Ui.L("", 15, Ui.Text, Ui.SemiBold);
+        var cashBox = Ui.Boxed(Ui.Row(6, Ui.L("$", 15, Ui.Accent, Ui.SemiBold), _cash), Ui.Inset, Ui.Line2, 8, 0);
         ((StyleBoxFlat)cashBox.GetThemeStylebox("panel")).ContentMarginLeft = 12; ((StyleBoxFlat)cashBox.GetThemeStylebox("panel")).ContentMarginRight = 12;
-        _next = Ui.Btn("Next turn  ▸", NextTurn, "Primary", 15);
-        bar.AddChild(_logo); bar.AddChild(_name); bar.AddChild(Ui.Spacer()); bar.AddChild(_date); bar.AddChild(cashBox); bar.AddChild(_next);
+        _next = Ui.Btn("Next turn  ▸", NextTurn, "Primary", 14);
+        _more = Ui.Btn("▾", ShowSkipMenu, "Primary", 14); _more.TooltipText = "Several turns";
+        _skipMenu = new PopupMenu();
+        foreach (var (n, label) in Skips) _skipMenu.AddItem(label);
+        _skipMenu.IndexPressed += i => NextTurns(Skips[(int)i].n);
+        AddChild(_skipMenu);
+        bar.AddChild(_logo); bar.AddChild(_name); bar.AddChild(Ui.Spacer()); bar.AddChild(_date); bar.AddChild(cashBox); bar.AddChild(Ui.Row(2, _next, _more));
         _top.AddChild(bar);
         AddChild(_top);
 
         // menu rail
         var railPanel = new PanelContainer();
-        railPanel.AddThemeStyleboxOverride("panel", Ui.Box(Ui.Panel, Ui.Border, 12, 1, 8, 6));
-        railPanel.Position = new Vector2(16, 88);
+        railPanel.AddThemeStyleboxOverride("panel", Ui.Box(Ui.Panel, Ui.Border, 10, 1, 6, 5));
+        railPanel.Position = new Vector2(12, TopY);
         _rail = Ui.Col(2);
         foreach (var (key, label, make) in Menus)
         {
             var b = Ui.Btn(label, () => Toggle(key, make), "Flat", 13);
-            b.CustomMinimumSize = new Vector2(92, 40); b.Alignment = HorizontalAlignment.Left;
+            b.CustomMinimumSize = new Vector2(88, 32); b.Alignment = HorizontalAlignment.Left;
             _railBtns[key] = b; _rail.AddChild(b);
         }
         railPanel.AddChild(_rail);
         AddChild(railPanel);
 
-        // map options, bottom right
-        _mapOpts = new PanelContainer();
-        _mapOpts.AddThemeStyleboxOverride("panel", Ui.Box(Ui.Panel, Ui.Border, 12, 1, 10, 14));
-        var mo = Ui.Col(2, Ui.Caps("Map"));
+        // bottom right: back to the globe, and a small gear for the map settings
+        _mapOpts = new PanelContainer { Visible = false };
+        _mapOpts.AddThemeStyleboxOverride("panel", Ui.Box(Ui.Panel, Ui.Border, 10, 1, 6, 10));
+        var mo = Ui.Col(0);
         mo.AddChild(Opt("My routes", ShowMyRoutes, v => { ShowMyRoutes = v; Scene?.RedrawRoutes(); }));
-        mo.AddChild(Opt("All airlines' routes", ShowAllRoutes, v => { ShowAllRoutes = v; Scene?.RedrawRoutes(); }));
+        mo.AddChild(Opt("Other airlines' routes", ShowAllRoutes, v => { ShowAllRoutes = v; Scene?.RedrawRoutes(); }));
         mo.AddChild(Opt("City names", ShowCityNames, v => { ShowCityNames = v; Scene?.MapLabelsChanged(); }));
         mo.AddChild(Opt("Country names", ShowCountryNames, v => { ShowCountryNames = v; Scene?.MapLabelsChanged(); }));
         _mapOpts.AddChild(mo);
         _mapOpts.AnchorLeft = _mapOpts.AnchorRight = _mapOpts.AnchorTop = _mapOpts.AnchorBottom = 1;
         _mapOpts.GrowHorizontal = GrowDirection.Begin; _mapOpts.GrowVertical = GrowDirection.Begin;
-        _mapOpts.OffsetLeft = _mapOpts.OffsetRight = -16; _mapOpts.OffsetTop = _mapOpts.OffsetBottom = -16;
+        _mapOpts.OffsetLeft = _mapOpts.OffsetRight = -70; _mapOpts.OffsetTop = _mapOpts.OffsetBottom = -12;
         AddChild(_mapOpts);
+        _mapBtns = Ui.Col(8);
+        var globeBtn = new IconButton("globe", 46, ShowGlobe, "Globe view");
+        var gear = new IconButton("gear", 30, () => { _mapOpts.Visible = !_mapOpts.Visible; }, "Map settings");
+        gear.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+        _mapBtns.AddChild(globeBtn); _mapBtns.AddChild(gear);
+        _mapBtns.AnchorLeft = _mapBtns.AnchorRight = _mapBtns.AnchorTop = _mapBtns.AnchorBottom = 1;
+        _mapBtns.GrowHorizontal = GrowDirection.Begin; _mapBtns.GrowVertical = GrowDirection.Begin;
+        _mapBtns.OffsetLeft = _mapBtns.OffsetRight = -14; _mapBtns.OffsetTop = _mapBtns.OffsetBottom = -14;
+        AddChild(_mapBtns);
 
         // map focus chip
         _chip = new PanelContainer { Visible = false };
@@ -176,10 +191,10 @@ public partial class Hud : Control
         Refresh();
     }
 
-    CheckButton Opt(string text, bool on, Action<bool> set)
+    CheckBox Opt(string text, bool on, Action<bool> set)
     {
-        var c = new CheckButton { Text = text, ButtonPressed = on, FocusMode = FocusModeEnum.None };
-        c.AddThemeFontSizeOverride("font_size", 13);
+        var c = new CheckBox { Text = text, ButtonPressed = on, FocusMode = FocusModeEnum.None };
+        c.AddThemeFontSizeOverride("font_size", 12);
         c.Toggled += v => set(v);
         return c;
     }
@@ -189,7 +204,8 @@ public partial class Hud : Control
     {
         yield return _top.GetGlobalRect();
         yield return _rail.GetParent<Control>().GetGlobalRect();
-        yield return _mapOpts.GetGlobalRect();
+        yield return _mapBtns.GetGlobalRect();
+        if (_mapOpts.Visible) yield return _mapOpts.GetGlobalRect();
         if (Current != null) yield return Current.GetGlobalRect();
         if (_chip.Visible) yield return _chip.GetGlobalRect();
     }
@@ -206,7 +222,7 @@ public partial class Hud : Control
         CloseScreen(false);
         Current = s;
         _host.AddChild(s);
-        s.Position = new Vector2(124, 88);
+        s.Position = new Vector2(LeftX, TopY);
         Layout();
         Refresh();
     }
@@ -225,23 +241,33 @@ public partial class Hud : Control
         if (what == NotificationResized && IsInsideTree()) Layout();
     }
 
+    /// <summary>Where menus start: right of the rail, under the top bar.</summary>
+    public const float LeftX = 112, TopY = 70;
+
     void Layout()
     {
         if (_chip == null) return;
         var vp = GetViewportRect().Size;
         if (Current != null)
         {
-            // wide screens (the route editor) may cover the map options, which then hide
-            float w = Math.Min(Current.PanelWidth, Current.PanelWidth > 1150 ? vp.X - 124 - 16 : vp.X - 124 - 250);
-            Current.Position = new Vector2(124, 88);
-            Current.Size = new Vector2(w, vp.Y - 88 - 16);
+            float w = Math.Min(Current.PanelWidth, vp.X - LeftX - 80);
+            Current.Position = new Vector2(LeftX, TopY);
+            Current.Size = new Vector2(w, vp.Y - TopY - 12);
         }
-        if (_mapOpts != null) _mapOpts.Visible = Current == null || Current.Position.X + Current.Size.X < vp.X - 240;
-        float chipX = Current != null ? Current.Position.X + Current.Size.X + 24 : 124;
+        float chipX = Current != null ? Current.Position.X + Current.Size.X + 16 : LeftX;
         // beside the open screen when there's room, otherwise centred in the top bar
         var cs = _chip.GetCombinedMinimumSize();
         _chip.Size = cs;
-        _chip.Position = chipX + cs.X <= vp.X - 16 ? new Vector2(chipX, 88) : new Vector2((vp.X - cs.X) / 2, 16 + (56 - cs.Y) / 2);
+        _chip.Position = chipX + cs.X <= vp.X - 12 ? new Vector2(chipX, TopY) : new Vector2((vp.X - cs.X) / 2, 12 + (46 - cs.Y) / 2);
+    }
+
+    /// <summary>Close any menu and back out to see the whole globe.</summary>
+    public void ShowGlobe()
+    {
+        _mapOpts.Visible = false;
+        FocusCity = null; FocusAirline = null;
+        CloseScreen();
+        Scene?.ShowWholeGlobe();
     }
 
     // ---------- map focus ----------
@@ -251,30 +277,61 @@ public partial class Hud : Control
 
     // ---------- turns ----------
     bool _busy;
-    public async void NextTurn()
+    public void NextTurn() => NextTurns(1);
+
+    void ShowSkipMenu()
+    {
+        var r = _more.GetGlobalRect();
+        _skipMenu.Position = (Vector2I)(GetViewport().GetScreenTransform() * GetGlobalTransformWithCanvas() * new Vector2(r.End.X - 140, r.End.Y + 4));
+        _skipMenu.Popup();
+    }
+
+    /// <summary>Fly several turns, stopping early when something needs a decision (a lease ending, the end of the game).</summary>
+    public async void NextTurns(int n)
     {
         if (_busy || St == null) return;
         if (St.Over != null) { ShowGameOver(); return; }
-        _busy = true; _next.Disabled = true; _next.Text = "Flying…";
+        _busy = true; _next.Disabled = true; _more.Disabled = true;
         var newsBefore = St.News.Count > 0 ? St.News[0] : null;
         double cashBefore = E.Me(St).Cash;
-        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-        TurnReport rep = null;
-        try { rep = E.EndTurn(St); }
-        catch (Exception e) { GD.PrintErr(e); }
-        if (rep != null) G.AutoSave();
-        _busy = false; _next.Disabled = false; _next.Text = "Next turn  ▸";
+        TurnReport sum = null; int done = 0;
+        for (int i = 0; i < n; i++)
+        {
+            _next.Text = n > 1 ? $"Flying {i + 1}/{n}" : "Flying…";
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            TurnReport rep = null;
+            try { rep = E.EndTurn(St); }
+            catch (Exception e) { GD.PrintErr(e); }
+            if (rep == null) break;
+            done++;
+            sum = sum == null ? Copy(rep) : Add(sum, rep);
+            if (St.Over != null || (St.LeaseDue?.Count ?? 0) > 0) break;
+            if (n > 1) { Refresh(); }
+        }
+        if (sum != null) G.AutoSave();
+        _busy = false; _next.Disabled = false; _more.Disabled = false; _next.Text = "Next turn  ▸";
         Refresh();
         if (St.Over != null) ShowGameOver();
-        else if (rep != null) ShowModal(new TurnPopup(rep, newsBefore, cashBefore));
+        else if (sum != null) ShowModal(new TurnPopup(sum, newsBefore, cashBefore, done));
+    }
+
+    static TurnReport Copy(TurnReport r) => new()
+    {
+        Turn = r.Turn, Revenue = r.Revenue, Costs = r.Costs, Profit = r.Profit, Pax = r.Pax, Rpk = r.Rpk, Ask = r.Ask, Strike = r.Strike, Routes = r.Routes, Cost = r.Cost,
+    };
+    static TurnReport Add(TurnReport s, TurnReport r)
+    {
+        s.Turn = r.Turn; s.Revenue += r.Revenue; s.Costs += r.Costs; s.Profit += r.Profit; s.Pax += r.Pax; s.Rpk += r.Rpk; s.Ask += r.Ask;
+        s.Strike ??= r.Strike;
+        return s;
     }
 
     void ShowGameOver()
     {
         var me = E.Me(St);
         var body = Ui.Col(12, Ui.H1(St.Over.Kind == "bankrupt" ? "Bankrupt" : "The end: 2030"),
-            Ui.P(St.Over.Kind == "bankrupt" ? $"{me.Name} went bankrupt on {Ui.Date(St.Over.Turn)}." : $"{me.Name} flew from 1945 to the end of 2030."),
+            Ui.P(St.Over.Kind == "bankrupt" ? $"{me.Name} went bankrupt on {Ui.Date(St.Over.Turn)}." : $"{me.Name} flew from 1946 to the end of 2030."),
             Ui.Row(12, Ui.Btn("New airline", () => { CloseModal(); Scene.ShowStart(); }, "Primary")));
         var p = Ui.Boxed(body, Ui.Panel, Ui.Border, 12, 24); p.CustomMinimumSize = new Vector2(480, 0);
         ShowModal(p);
@@ -318,11 +375,11 @@ public partial class Hud : Control
         if (St == null) return;
         var me = E.Me(St);
         _name.Text = me.Name;
-        _logo.Color = Ui.AirlineColour(me);
+        _logo.Set(me.Livery?.Logo, Ui.AirlineColour(me));
         _date.Text = Ui.Date(St.Turn);
         _cash.Text = Math.Round(E.Nominal(me.Cash, Ui.Yf)).ToString("#,0", System.Globalization.CultureInfo.InvariantCulture);
         _cash.AddThemeColorOverride("font_color", me.Cash < 0 ? Ui.Bad : Ui.Text);
-        _next.Disabled = _busy || St.Over != null;
+        _next.Disabled = _busy || St.Over != null; _more.Disabled = _next.Disabled;
         foreach (var (k, b) in _railBtns)
         {
             bool on = Current != null && Current.Key == k;

@@ -238,6 +238,12 @@ public sealed partial class Engine
         return new OI(S, Math.Max(0.3, S - tour), Math.Max(0.3, S - tour), vis * (yf >= c.Opens ? 1 : 0), S > 0 ? Clamp(c.Biz / Math.Max(S, 1), 0, 0.6) : 0);
     }
     public OI CityOIOf(string id, double yf) => CityOI(CI[id], yf);
+    /// <summary>Income per head in a city (Maddison GDP per person, 2011 dollars), in base dollars.</summary>
+    public double IncomePerHead(string id, double yf)
+    {
+        var c = CI[id]; if (c.G45 <= 0) return 0;
+        return c.G45 * Pow(c.G30 / c.G45, Clamp((yf - 1945) / 85, 0, 1)) * Cpi2025 / CpiYear(2011);
+    }
     static double G(double x) => Pow(Math.Max(x, 0), 1.5);
     static double FDist(double d) => (1 - Exp(-Pow(d / 350, 2))) * Pow(1000 / (d + 1000), 1.1);
     static double FCargo(double d) => (1 - Exp(-Pow(d / 600, 2))) * Pow(1000 / (d + 1000), 0.6);

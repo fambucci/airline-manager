@@ -132,18 +132,14 @@ public partial class GlobeView : Node3D
         _routes.Mesh = lb.Build();
     }
 
+    /// <summary>A route follows the great circle, lying flat just above the surface.</summary>
     static List<Vector3> Arc(Vector3 a, Vector3 b)
     {
         a = a.Normalized(); b = b.Normalized();
         float ang = a.AngleTo(b);
-        int n = Math.Max(2, (int)(ang / 0.008f));
-        float h = 0.004f + 0.05f * ang; // arc height above the surface
+        int n = Math.Max(2, (int)(ang / 0.004f));
         var pts = new List<Vector3>(n + 1);
-        for (int i = 0; i <= n; i++)
-        {
-            float t = i / (float)n;
-            pts.Add(a.Slerp(b, t) * (1.0012f + h * Mathf.Sin(Mathf.Pi * t)));
-        }
+        for (int i = 0; i <= n; i++) pts.Add(a.Slerp(b, i / (float)n) * 1.0015f);
         return pts;
     }
 

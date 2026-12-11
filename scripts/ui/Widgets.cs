@@ -15,11 +15,11 @@ public partial class Table : VBoxContainer
     }
     readonly Column[] _cols;
     readonly VBoxContainer _rows;
-    public int PadX = 20;
+    public int PadX = 16;
 
     /// <param name="sortCol">column sorted by, or -1</param>
     /// <param name="onSort">called with the clicked column index</param>
-    public Table(Column[] cols, int sortCol = -1, bool desc = true, Action<int> onSort = null, int padX = 20)
+    public Table(Column[] cols, int sortCol = -1, bool desc = true, Action<int> onSort = null, int padX = 16)
     {
         _cols = cols; PadX = padX;
         AddThemeConstantOverride("separation", 0);
@@ -33,7 +33,7 @@ public partial class Table : VBoxContainer
             b.AddThemeFontOverride("font", Ui.SemiBold);
             b.AddThemeColorOverride("font_color", i == sortCol ? Ui.Accent : Ui.Muted);
             b.Alignment = c.Right ? HorizontalAlignment.Right : HorizontalAlignment.Left;
-            b.CustomMinimumSize = new Vector2(c.MinWidth, 34);
+            b.CustomMinimumSize = new Vector2(c.MinWidth, 28);
             b.ClipText = true;
             if (!c.Sortable || onSort == null) { b.MouseDefaultCursorShape = CursorShape.Arrow; b.MouseFilter = MouseFilterEnum.Ignore; }
             Place(head, b, i);
@@ -87,7 +87,7 @@ public partial class Table : VBoxContainer
     /// <summary>Add a row. Cells may be Controls or strings.</summary>
     public PanelContainer AddRow(Action onClick, bool selected, params object[] cells)
     {
-        var p = RowPanel(selected, onClick != null, 11);
+        var p = RowPanel(selected, onClick != null, 6);
         var h = Cells(0);
         for (int i = 0; i < cells.Length && i < _cols.Length; i++)
         {
@@ -112,24 +112,24 @@ public partial class Table : VBoxContainer
 /// <summary>Underlined tabs ("Income statement | Balance sheet ...").</summary>
 public static class Tabs
 {
-    public static HBoxContainer Make(IList<string> names, int active, Action<int> onPick, int fontSize = 14)
+    public static HBoxContainer Make(IList<string> names, int active, Action<int> onPick, int fontSize = 13)
     {
         var h = Ui.Row(4);
         for (int i = 0; i < names.Count; i++)
         {
             int k = i; bool on = i == active;
             var b = Ui.Btn(names[i], () => onPick(k), "Flat", fontSize);
-            b.CustomMinimumSize = new Vector2(0, 40);
+            b.CustomMinimumSize = new Vector2(0, 32);
             if (on)
             {
                 b.AddThemeColorOverride("font_color", Ui.Accent); b.AddThemeColorOverride("font_hover_color", Ui.Accent);
                 b.AddThemeFontOverride("font", Ui.SemiBold);
-                var sb = new StyleBoxFlat { BgColor = new Color(0, 0, 0, 0), BorderColor = Ui.Accent, BorderWidthBottom = 2, ContentMarginLeft = 14, ContentMarginRight = 14 };
+                var sb = new StyleBoxFlat { BgColor = new Color(0, 0, 0, 0), BorderColor = Ui.Accent, BorderWidthBottom = 2, ContentMarginLeft = 10, ContentMarginRight = 10 };
                 b.AddThemeStyleboxOverride("normal", sb); b.AddThemeStyleboxOverride("hover", sb); b.AddThemeStyleboxOverride("pressed", sb);
             }
             else
             {
-                var sb = new StyleBoxEmpty { ContentMarginLeft = 14, ContentMarginRight = 14 };
+                var sb = new StyleBoxEmpty { ContentMarginLeft = 10, ContentMarginRight = 10 };
                 b.AddThemeStyleboxOverride("normal", sb); b.AddThemeStyleboxOverride("hover", sb); b.AddThemeStyleboxOverride("pressed", sb);
             }
             h.AddChild(b);
@@ -144,8 +144,8 @@ public static class Tabs
         for (int i = 0; i < names.Count; i++)
         {
             int k = i; bool on = i == active;
-            var b = Ui.Btn(names[i], () => onPick(k), "Flat", 13);
-            var sb = Ui.Box(on ? new Color("#3a3020") : new Color(0, 0, 0, 0), new Color(0, 0, 0, 0), 0, 0, 6, 14);
+            var b = Ui.Btn(names[i], () => onPick(k), "Flat", 12);
+            var sb = Ui.Box(on ? new Color("#3a3020") : new Color(0, 0, 0, 0), new Color(0, 0, 0, 0), 0, 0, 4, 10);
             b.AddThemeStyleboxOverride("normal", sb); b.AddThemeStyleboxOverride("hover", sb); b.AddThemeStyleboxOverride("pressed", sb);
             if (on) { b.AddThemeColorOverride("font_color", Ui.Accent); b.AddThemeColorOverride("font_hover_color", Ui.Accent); b.AddThemeFontOverride("font", Ui.SemiBold); }
             h.AddChild(b);

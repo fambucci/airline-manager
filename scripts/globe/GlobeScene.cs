@@ -13,6 +13,8 @@ public partial class GlobeScene : Node3D
 {
     GlobeView _globe;
     Camera3D _cam;
+    MapOverlay _overlay;
+    double _year;
     Label _yearLabel;
     HSlider _slider;
     double _lon = 10, _lat = 35, _dist = 3.0;            // where the camera wants to be
@@ -32,6 +34,8 @@ public partial class GlobeScene : Node3D
 
         // overlay
         var ui = new CanvasLayer(); AddChild(ui);
+        _overlay = new MapOverlay(); ui.AddChild(_overlay);
+        _overlay.Reserved.Add(new Rect2(0, 0, 800, 80)); // year bar and help text
         var bar = new HBoxContainer { Position = new Vector2(20, 16) };
         bar.AddThemeConstantOverride("separation", 12);
         ui.AddChild(bar);
@@ -61,7 +65,7 @@ public partial class GlobeScene : Node3D
             if (args[i] == "--shot") { _shotFile = args[i + 1]; _shotFrames = 12; }
         }
         _slider.Value = year;
-        _globe.SetYear(year);
+        SetYear(year);
         _yearLabel.Text = ((int)year).ToString();
         _slider.ValueChanged += v => { _yearLabel.Text = ((int)v).ToString(); _pendingYear = v; _yearTimer = 0.15; };
         PlaceCamera();
@@ -97,7 +101,7 @@ public partial class GlobeScene : Node3D
         PlaceCamera();
 
         // rebuilding the map takes a moment, so wait until the slider rests
-        if (!double.IsNaN(_pendingYear)) { _yearTimer -= delta; if (_yearTimer <= 0) { _globe.SetYear(_pendingYear); _pendingYear = double.NaN; } }
+        if (!double.IsNaN(_pendingYear)) { _yearTimer -= delta; if (_yearTimer <= 0) { SetYear(_pendingYear); _pendingYear = double.NaN; } }
     }
 
     void PlaceCamera()
@@ -105,5 +109,17 @@ public partial class GlobeScene : Node3D
         _cam.Position = GlobeView.Pos(_cLon, _cLat, _cDist);
         _cam.LookAt(Vector3.Zero, Vector3.Up);
         _globe.UpdateLabels(_cam.Position);
+        _overlay.UpdateView(_cam);
+    }
+
+    /// <summary>Redraw the map for a date: borders, country names and the cities that exist then.</summary>
+    void SetYear(double yf)
+    {
+        _year = yf;
+        _globe.SetYear(yf);
+        _overlay.SetCountries(_globe.Countries);
+        var data = Game.Instance?.Data;
+        if (data != null)
+            _overlay.SetCities(data.Cities.Select(c => (c.Name, GlobeView.Pos(c.Lon, c.Lat), AirlineManager.Sim.Engine.CityS(c, yf), c.IsCapital)));
     }
 }

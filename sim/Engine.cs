@@ -215,7 +215,7 @@ public sealed partial class Engine
     }
 
     // ---------- city demand ----------
-    double CityS(City c, double yf)
+    public static double CityS(City c, double yf)
     {
         if (yf < c.Opens || yf >= c.Closes) return 0;
         // city data is on a 0-300 scale (Beta 6); the demand model works on a third of that

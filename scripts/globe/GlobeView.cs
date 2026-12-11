@@ -21,8 +21,8 @@ public partial class GlobeView : Node3D
     // each country shape triangulated once, on the sphere, and reused for every year it exists
     readonly Dictionary<int, Vector3[]> _shapeTris = new();
     public int TriangulationFailures { get; private set; }
-    Node3D _labelRoot;
-    readonly List<(Label3D label, Vector3 dir, float showBelow)> _labels = new();
+    /// <summary>Country names for the current date: name, position, area (for the map overlay).</summary>
+    public List<(string name, Vector3 dir, double area)> Countries = new();
 
     public static Vector3 Pos(double lon, double lat, double r = 1)
     {
@@ -80,7 +80,6 @@ public partial class GlobeView : Node3D
         foreach (var r in Map.Rivers) rivers.Add(r.Select(p => Pos(p.lon, p.lat, 1.0006)).ToList(), riverCol, 0.8f);
         _rivers.Mesh = rivers.Build();
 
-        _labelRoot = new Node3D(); AddChild(_labelRoot);
         GD.Print($"Globe data ready in {sw.ElapsedMilliseconds} ms");
     }
 
@@ -179,8 +178,6 @@ public partial class GlobeView : Node3D
         _borders.Mesh = lb.Build();
 
         // country names at the centre of each country's largest piece
-        foreach (var c in _labelRoot.GetChildren()) c.QueueFree();
-        _labels.Clear();
         var byName = new Dictionary<string, (Vector3 dir, double area)>();
         for (int k = 0; k < active.Count; k++)
         {
@@ -192,21 +189,7 @@ public partial class GlobeView : Node3D
                 if (!byName.TryGetValue(n, out var cur) || area > cur.area) byName[n] = (Pos(lon, lat), area);
             }
         }
-        foreach (var (name, (dir, area)) in byName)
-        {
-            if (area < 2) continue; // tiny islands: their names come with zoom later
-            float size = (float)Math.Clamp(9 + 2.4 * Math.Log(area), 12, 28);
-            var lab = new Label3D
-            {
-                Text = name.ToUpperInvariant(), FontSize = (int)size, PixelSize = 0.0005f, FixedSize = true,
-                Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, NoDepthTest = true,
-                Modulate = new Color(0.17f, 0.14f, 0.12f, 0.9f), OutlineModulate = new Color(0.93f, 0.90f, 0.84f, 0.35f), OutlineSize = 6,
-                Position = dir * 1.002f, Width = 400, AutowrapMode = TextServer.AutowrapMode.WordSmart, Font = BoldFont,
-            };
-            _labelRoot.AddChild(lab);
-            // big countries show from far away, small ones as you zoom in (camera distance from the centre)
-            _labels.Add((lab, dir, (float)Math.Clamp(1.6 + 0.6 * Math.Log10(area), 1.35, 4.0)));
-        }
+        Countries = byName.Select(kv => (kv.Key, kv.Value.dir, kv.Value.area)).ToList();
         GD.Print($"Map for {yf:0.00}: {active.Count} countries in {sw.ElapsedMilliseconds} ms");
     }
 
@@ -273,23 +256,10 @@ public partial class GlobeView : Node3D
         return mesh;
     }
 
-    /// <summary>Show or hide names for the current camera.</summary>
+    /// <summary>Adjust line widths for the current camera distance.</summary>
     public void UpdateLabels(Vector3 camPos)
     {
-        float dist = camPos.Length(); var camDir = camPos / dist;
-        foreach (var (lab, dir, showBelow) in _labels)
-        {
-            float facing = dir.Dot(camDir);
-            // the visible cap shrinks as the camera gets closer; keep names well inside it
-            float edge = 1f / dist + 0.12f;
-            bool vis = dist < showBelow && facing > edge;
-            lab.Visible = vis;
-            if (vis)
-            {
-                lab.Modulate = new Color(lab.Modulate, 0.92f * Mathf.Clamp((facing - edge) / (1f - edge) * 4f, 0, 1));
-                lab.PixelSize = 0.0005f * Mathf.Clamp(2.4f / dist, 1f, 1.7f); // a little bigger when zoomed in
-            }
-        }
+        float dist = camPos.Length();
         float zoomIn = Mathf.Clamp((3.0f - dist) / 2.0f, 0, 1);
         _borderMat.SetShaderParameter("width_scale", 0.8f + 0.8f * zoomIn);
         _riverMat.SetShaderParameter("opacity", Mathf.Clamp((2.6f - dist) / 1.2f, 0, 1));
@@ -310,8 +280,6 @@ public partial class GlobeView : Node3D
         return (cx / (3 * a) / k, cy / (3 * a), Math.Abs(a / 2));
     }
 
-    static FontVariation _bold;
-    static FontVariation BoldFont => _bold ??= new FontVariation { BaseFont = ThemeDB.FallbackFont, VariationEmbolden = 0.9f, SpacingGlyph = 1 };
 
     static uint StableHash(string s) { uint h = 2166136261; foreach (char ch in s) { h ^= ch; h *= 16777619; } return h; }
 }

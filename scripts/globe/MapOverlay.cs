@@ -1,0 +1,161 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+
+namespace AirlineManager.Globe;
+
+/// <summary>
+/// Flat overlay drawn over the globe: country names, city dots and city names. Names are placed in order of
+/// importance and any name that would overlap one already placed is hidden, so the map never gets cluttered.
+/// </summary>
+public partial class MapOverlay : Control
+{
+    public sealed class Place
+    {
+        public string Text;
+        public Vector3 Dir;          // unit vector on the globe
+        public float ShowBelow;      // visible when the camera is closer than this (distance from the centre)
+        public float Priority;       // more important names win
+        public bool IsCity;
+        public float Size;           // city dot radius in pixels
+        public Label Label;
+        // per frame
+        public bool Visible; public Vector2 Screen; public float Alpha;
+    }
+
+    /// <summary>Screen areas covered by other UI, where no names go.</summary>
+    public List<Rect2> Reserved = new();
+
+    readonly List<Place> _countries = new(), _cities = new();
+    LabelSettings _countryStyle, _cityStyle, _capitalStyle;
+    static readonly Color DotFill = new(0.20f, 0.17f, 0.15f), DotRing = new(0.96f, 0.94f, 0.89f);
+
+    public override void _Ready()
+    {
+        MouseFilter = MouseFilterEnum.Ignore;
+        SetAnchorsPreset(LayoutPreset.FullRect);
+        var bold = new FontVariation { BaseFont = ThemeDB.FallbackFont, VariationEmbolden = 0.9f, SpacingGlyph = 1 };
+        _countryStyle = new LabelSettings { Font = bold, FontSize = 13, FontColor = new Color(0.18f, 0.15f, 0.13f, 0.9f), OutlineSize = 4, OutlineColor = new Color(0.90f, 0.87f, 0.80f, 0.35f) };
+        _cityStyle = new LabelSettings { FontSize = 12, FontColor = new Color(0.12f, 0.10f, 0.09f), OutlineSize = 5, OutlineColor = new Color(0.95f, 0.93f, 0.88f, 0.75f) };
+        _capitalStyle = new LabelSettings { Font = bold, FontSize = 12, FontColor = new Color(0.10f, 0.08f, 0.07f), OutlineSize = 5, OutlineColor = new Color(0.95f, 0.93f, 0.88f, 0.75f) };
+    }
+
+    /// <summary>Replace the country names (called when the map date changes).</summary>
+    public void SetCountries(IEnumerable<(string name, Vector3 dir, double area)> countries)
+    {
+        foreach (var p in _countries) p.Label.QueueFree();
+        _countries.Clear();
+        foreach (var (name, dir, area) in countries)
+        {
+            double lg = Math.Log10(Math.Max(area, 0.01));
+            var p = new Place
+            {
+                Text = name.ToUpperInvariant(), Dir = dir, Priority = (float)(55 + 10 * lg),
+                ShowBelow = (float)Math.Clamp(1.9 + 0.7 * lg, 1.25, 4.6),
+            };
+            var style = (LabelSettings)_countryStyle.Duplicate();
+            style.FontSize = (int)Math.Clamp(10 + 2.2 * lg, 10, 17);
+            p.Label = NewLabel(p.Text, style);
+            _countries.Add(p);
+        }
+    }
+
+    /// <summary>Replace the cities: name, position, importance (0-100 scale), capital or not.</summary>
+    public void SetCities(IEnumerable<(string name, Vector3 dir, double score, bool capital)> cities)
+    {
+        foreach (var p in _cities) p.Label.QueueFree();
+        _cities.Clear();
+        foreach (var (name, dir, score, capital) in cities)
+        {
+            if (score <= 0) continue;
+            // the biggest cities show from far out, small ones only close in
+            float showBelow = (float)(1.1 + 2.0 * Math.Pow(Math.Clamp(score / 70.0, 0, 1), 0.9));
+            var p = new Place
+            {
+                Text = ShortName(name), Dir = dir, IsCity = true, ShowBelow = showBelow, Priority = (float)(20 + 0.8 * score + (capital ? 4 : 0)),
+                Size = (float)Math.Clamp(2.0 + score / 22.0, 2.2, 4.5),
+            };
+            p.Label = NewLabel(p.Text, capital ? _capitalStyle : _cityStyle);
+            _cities.Add(p);
+        }
+    }
+
+    // "Ajaccio (Corsica)" -> "Ajaccio", "Varna/Burgas" -> "Varna"
+    static string ShortName(string n)
+    {
+        int i = n.IndexOf(" ("); if (i > 0) n = n[..i];
+        i = n.IndexOf('/'); if (i > 0) n = n[..i];
+        return n.Trim();
+    }
+
+    Label NewLabel(string text, LabelSettings style)
+    {
+        var l = new Label { Text = text, LabelSettings = style, MouseFilter = MouseFilterEnum.Ignore, Visible = false };
+        AddChild(l);
+        l.Size = l.GetMinimumSize();
+        return l;
+    }
+
+    /// <summary>Place everything for the current camera.</summary>
+    public void UpdateView(Camera3D cam)
+    {
+        Vector3 camPos = cam.GlobalPosition; float dist = camPos.Length(); var camDir = camPos / dist;
+        float edge = 1f / dist + 0.06f; // the visible cap shrinks as the camera gets closer
+        var cands = new List<Place>();
+        foreach (var p in _countries.Concat(_cities))
+        {
+            p.Visible = false; p.Label.Visible = false;
+            float facing = p.Dir.Dot(camDir);
+            if (dist >= p.ShowBelow || facing <= edge) continue;
+            p.Screen = cam.UnprojectPosition(p.Dir * 1.001f);
+            float e = p.IsCity ? edge : edge + 0.08f; // country names stay further from the rim
+            if (facing <= e) continue;
+            p.Alpha = Mathf.Clamp((facing - e) / (1f - e) * 6f, 0, 1) * Mathf.Clamp((p.ShowBelow - dist) / 0.12f, 0, 1);
+            cands.Add(p);
+        }
+        // most important first; skip anything that would overlap what is already placed
+        var taken = new List<Rect2>(Reserved);
+        foreach (var p in cands.OrderByDescending(c => c.Priority))
+        {
+            var size = p.Label.Size;
+            Rect2 r;
+            if (p.IsCity)
+            {
+                var dot = new Rect2(p.Screen - new Vector2(p.Size, p.Size), new Vector2(p.Size * 2, p.Size * 2));
+                if (Overlaps(taken, dot)) continue;
+                // name to the right of the dot, or to the left if that is blocked; no room for a name: no dot either
+                r = new Rect2(p.Screen + new Vector2(p.Size + 3, -size.Y / 2), size);
+                if (Overlaps(taken, r)) r = new Rect2(p.Screen - new Vector2(p.Size + 3 + size.X, size.Y / 2), size);
+                if (Overlaps(taken, r)) continue;
+                taken.Add(dot.Grow(3)); taken.Add(r.Grow(3));
+                p.Visible = true; p.Label.Position = r.Position; p.Label.Visible = true;
+            }
+            else
+            {
+                r = new Rect2(p.Screen - size / 2, size);
+                if (Overlaps(taken, r)) continue;
+                taken.Add(r.Grow(3));
+                p.Visible = true; p.Label.Position = r.Position; p.Label.Visible = true;
+            }
+            p.Label.Modulate = new Color(1, 1, 1, p.Alpha);
+        }
+        QueueRedraw();
+    }
+
+    static bool Overlaps(List<Rect2> taken, Rect2 r)
+    {
+        foreach (var t in taken) if (t.Intersects(r)) return true;
+        return false;
+    }
+
+    public override void _Draw()
+    {
+        foreach (var p in _cities)
+        {
+            if (!p.Visible) continue;
+            DrawCircle(p.Screen, p.Size + 1.2f, new Color(DotRing, p.Alpha * 0.9f));
+            DrawCircle(p.Screen, p.Size, new Color(DotFill, p.Alpha));
+        }
+    }
+}

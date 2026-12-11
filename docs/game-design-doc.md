@@ -722,3 +722,14 @@ Luke's choices: about 700 cities; menus in a side drawer; pop-ups movable and re
 - **Names and cities** are drawn flat over the globe. Names never overlap: more important ones win (big countries and big cities first). Cities appear as you zoom in, by their importance at that date; capitals in bold.
 - **Routes** are arcs that rise above the globe, higher for longer flights. The player's routes are bold in the livery's tail colour; rivals' routes are thin and faint in their own colours, and can be switched off.
 - **When a game is running**, the globe shows its date, map and routes, with a "Next turn" button. Without a game, a year slider browses the map from 1945 to 2030.
+
+## Godot version: interface (decided Dec 2026)
+- **Look: "glass cockpit", solid (not see-through).** Dark slate panels, amber accent, Inter type. The globe fills the screen; menus open as panels from an icon rail on the left.
+- **Top bar:** airline name, the date, and a cash box showing "$" and the amount (no "cash" label). No last-turn or fleet figures. "Next turn" on the right.
+- **Map options, bottom right, always there:** my routes, all airlines' routes, my cargo routes and all cargo routes (when cargo exists), city names, country names.
+- **Clicking a city** opens its menu, with a switch to show only the routes from that city on the map.
+- **Other airlines:** an overview of public information (founded, owner, fleet by type, yearly passengers, revenue and profit from annual reports, where they compete with you), and a switch to show that airline's routes on the map.
+- **Tables sort by clicking a column heading;** clicking again reverses. No separate sort button.
+- **Wording:** "occupancy", never "load" or "load factor". Route profit shows without "/turn".
+- **News pops up every turn.** Important items go first and stand out: geopolitical crises, airports opening, and upgrades at airports the player serves. Then the player's own airline, then rivals and the industry.
+- Mockups: https://claude.ai/artifact/7fbDmadyi39Ki922McZo45

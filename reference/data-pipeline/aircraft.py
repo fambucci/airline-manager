@@ -1,0 +1,140 @@
+# Airliner types for the game: every commercial airliner type with roughly 100+ built, 1945-2026.
+# One entry per model or major size variant; engine options are merged (per design decision).
+# Values are representative figures from published specifications, rounded; Claude's compilation,
+# to be checked against sources before release. Prices are typical market prices (not list) in US$
+# of the entry-into-service year. Fuel burn is average block fuel per hour.
+import csv
+
+# cat: P piston, TP turboprop, RT regional turboprop/commuter, RJ regional jet, NB narrowbody jet, WB widebody jet
+# gen (safety generation): P piston, T1 early turboprop/commuter, T2 modern turboprop, J1 first-gen jet,
+#   J2 second-gen jet, J3 glass-cockpit jet, J4 fly-by-wire / latest
+# market: W Western, S Soviet bloc, C China, X war surplus (used only)
+COLS = ["Type", "Maker", "Market", "Category", "Gen", "Entry", "Production ends", "Built",
+        "Seats (typical)", "Seats (max)", "Range (km)", "Cruise (km/h)", "Fuel burn (kg/h)",
+        "Price at entry ($)", "Takeoff runway (ft)", "Cockpit crew", "Max utilization (h/day)", "Turnaround (min)", "Notes"]
+A = [
+ # ---- Piston era ----
+ ("Douglas DC-3 / C-47", "Douglas", "X", "P", "P", 1936, 1945, 16000, 21, 32, 2400, 265, 290, 25000, 3000, 2, 7, 30, "Used only: war surplus floods the market in 1945"),
+ ("Curtiss C-46 Commando", "Curtiss-Wright", "X", "P", "P", 1945, 1945, 3181, 50, 62, 1900, 280, 450, 20000, 4000, 2, 7, 40, "Used only: war surplus"),
+ ("Douglas DC-4 / C-54", "Douglas", "W", "P", "P", 1946, 1947, 1245, 44, 86, 4000, 365, 700, 590000, 5000, 3, 8, 50, "New-build until 1947; cheap surplus C-54s"),
+ ("Lockheed Constellation (L-049/749)", "Lockheed", "W", "P", "P", 1946, 1951, 233, 60, 81, 6400, 480, 1100, 800000, 6000, 4, 9, 60, "First pressurised long-range airliner"),
+ ("Douglas DC-6", "Douglas", "W", "P", "P", 1947, 1958, 704, 70, 102, 4800, 480, 1250, 1000000, 5500, 3, 9, 50, ""),
+ ("Convair 240/340/440", "Convair", "W", "P", "P", 1948, 1956, 1076, 44, 56, 2000, 430, 600, 450000, 4500, 2, 8, 30, "Convairliner family"),
+ ("Martin 2-0-2/4-0-4", "Martin", "W", "P", "P", 1947, 1953, 150, 40, 52, 1700, 450, 600, 400000, 4500, 2, 8, 30, ""),
+ ("Vickers Viking", "Vickers", "W", "P", "P", 1946, 1949, 163, 27, 36, 1350, 340, 350, 200000, 3500, 2, 7, 30, ""),
+ ("Ilyushin Il-12", "Ilyushin", "S", "P", "P", 1947, 1949, 663, 27, 32, 1500, 350, 450, 250000, 3500, 3, 7, 40, ""),
+ ("Lockheed Super Constellation (L-1049)", "Lockheed", "W", "P", "P", 1951, 1958, 579, 95, 106, 7500, 490, 1500, 2000000, 7000, 4, 10, 60, ""),
+ ("de Havilland Heron", "de Havilland", "W", "P", "P", 1952, 1963, 150, 15, 17, 1200, 290, 180, 120000, 2500, 2, 6, 20, ""),
+ ("Douglas DC-7", "Douglas", "W", "P", "P", 1953, 1958, 338, 99, 110, 7400, 530, 1650, 2000000, 7000, 4, 10, 60, "First nonstop US transcontinental airliner"),
+ ("Ilyushin Il-14", "Ilyushin", "S", "P", "P", 1954, 1962, 1348, 28, 36, 1300, 320, 450, 300000, 3500, 3, 7, 40, ""),
+ # ---- Turboprops ----
+ ("Vickers Viscount", "Vickers", "W", "TP", "T1", 1953, 1964, 445, 60, 75, 2200, 510, 800, 850000, 5000, 2, 9, 30, "First turboprop airliner"),
+ ("Fokker F27 Friendship", "Fokker", "W", "RT", "T1", 1958, 1987, 586, 44, 52, 2000, 460, 650, 650000, 4000, 2, 8, 25, ""),
+ ("Lockheed L-188 Electra", "Lockheed", "W", "TP", "T1", 1959, 1961, 170, 85, 98, 3500, 600, 1800, 2200000, 5500, 3, 9, 35, ""),
+ ("Ilyushin Il-18", "Ilyushin", "S", "TP", "T1", 1959, 1978, 719, 100, 122, 4800, 625, 2300, 2000000, 6500, 3, 9, 40, ""),
+ ("Antonov An-10", "Antonov", "S", "TP", "T1", 1959, 1960, 108, 100, 132, 2000, 630, 2300, 1800000, 6000, 3, 9, 40, ""),
+ ("Hawker Siddeley HS 748", "Hawker Siddeley", "W", "RT", "T1", 1962, 1988, 380, 48, 58, 1700, 450, 650, 750000, 3500, 2, 8, 25, ""),
+ ("Antonov An-24", "Antonov", "S", "RT", "T1", 1962, 1979, 1367, 48, 52, 1000, 450, 650, 700000, 4500, 3, 8, 30, ""),
+ ("Nord 262", "Nord Aviation", "W", "RT", "T1", 1964, 1976, 110, 26, 29, 1000, 380, 380, 750000, 3500, 2, 7, 20, ""),
+ ("NAMC YS-11", "NAMC", "W", "RT", "T1", 1965, 1974, 182, 60, 64, 1500, 470, 800, 1000000, 4000, 2, 8, 25, ""),
+ ("de Havilland Canada DHC-6 Twin Otter", "de Havilland Canada", "W", "RT", "T1", 1966, 2030, 1150, 19, 20, 1400, 290, 230, 350000, 1200, 2, 6, 15, "Short, rough fields"),
+ ("Let L-410 Turbolet", "Let", "S", "RT", "T1", 1971, 2030, 1200, 19, 19, 1400, 300, 200, 500000, 1800, 2, 6, 15, ""),
+ ("Fairchild Swearingen Metro", "Fairchild", "W", "RT", "T1", 1972, 2001, 600, 19, 19, 1000, 450, 250, 850000, 4500, 2, 6, 15, ""),
+ ("Embraer EMB 110 Bandeirante", "Embraer", "W", "RT", "T1", 1973, 1990, 500, 18, 21, 1900, 400, 230, 700000, 3000, 2, 6, 15, ""),
+ ("de Havilland Canada DHC-7 Dash 7", "de Havilland Canada", "W", "RT", "T2", 1978, 1988, 113, 50, 54, 1300, 420, 750, 5000000, 2300, 2, 7, 20, "Short take-off: city-centre airports"),
+ ("Shorts 330/360", "Shorts", "W", "RT", "T2", 1976, 1991, 300, 36, 39, 1100, 390, 400, 4000000, 4000, 2, 7, 20, ""),
+ ("Dornier 228", "Dornier", "W", "RT", "T2", 1982, 2030, 370, 19, 19, 1100, 400, 220, 2000000, 2500, 2, 6, 15, ""),
+ ("BAe Jetstream 31/32", "British Aerospace", "W", "RT", "T2", 1982, 1993, 386, 19, 19, 1200, 440, 280, 2500000, 5000, 2, 6, 15, ""),
+ ("Beechcraft 1900", "Beechcraft", "W", "RT", "T2", 1984, 2002, 695, 19, 19, 700, 500, 350, 3000000, 3800, 2, 7, 15, ""),
+ ("Saab 340", "Saab", "W", "RT", "T2", 1984, 1998, 459, 34, 37, 1700, 500, 500, 6000000, 4300, 2, 7, 20, ""),
+ ("de Havilland Canada Dash 8-100/200/300", "de Havilland Canada", "W", "RT", "T2", 1984, 2005, 670, 45, 56, 1500, 500, 600, 6000000, 3500, 2, 7, 20, ""),
+ ("Embraer EMB 120 Brasilia", "Embraer", "W", "RT", "T2", 1985, 2001, 352, 30, 30, 1500, 500, 450, 5000000, 5000, 2, 7, 20, ""),
+ ("ATR 42", "ATR", "W", "RT", "T2", 1985, 2030, 500, 48, 50, 1300, 500, 600, 7000000, 3700, 2, 7, 20, ""),
+ ("Fokker 50", "Fokker", "W", "RT", "T2", 1987, 1997, 213, 50, 58, 2000, 500, 750, 11000000, 4000, 2, 7, 20, ""),
+ ("ATR 72", "ATR", "W", "RT", "T2", 1989, 2030, 1600, 70, 78, 1500, 510, 750, 12000000, 4500, 2, 8, 20, ""),
+ ("Dornier 328", "Dornier", "W", "RT", "T2", 1993, 2000, 217, 32, 33, 1300, 600, 500, 10000000, 3800, 2, 7, 20, ""),
+ ("De Havilland Canada Dash 8 Q400", "de Havilland Canada", "W", "RT", "T2", 2000, 2022, 585, 76, 90, 2000, 650, 1000, 20000000, 4600, 2, 8, 25, ""),
+ # ---- First-generation jets ----
+ ("de Havilland Comet", "de Havilland", "W", "NB", "J1", 1952, 1964, 114, 60, 81, 4500, 790, 4500, 1500000, 7000, 3, 8, 60, "First jet airliner; early models had fatal structural flaws"),
+ ("Tupolev Tu-104", "Tupolev", "S", "NB", "J1", 1956, 1960, 201, 70, 115, 2700, 800, 5500, 3000000, 8000, 5, 8, 60, ""),
+ ("Boeing 707-120 / 720", "Boeing", "W", "NB", "J1", 1958, 1967, 300, 120, 179, 6000, 900, 6500, 5500000, 9000, 3, 10, 60, "Shorter-range early 707s and the 720"),
+ ("Boeing 707-320", "Boeing", "W", "NB", "J1", 1959, 1979, 600, 140, 189, 9200, 900, 7000, 6000000, 10000, 3, 10, 60, "Intercontinental 707"),
+ ("Douglas DC-8 (Series 10-50)", "Douglas", "W", "NB", "J1", 1959, 1968, 294, 130, 177, 7500, 880, 6800, 5500000, 9500, 3, 10, 60, ""),
+ ("Sud Aviation Caravelle", "Sud Aviation", "W", "NB", "J1", 1959, 1972, 282, 80, 99, 2300, 780, 3000, 2500000, 6500, 2, 8, 40, "First short-haul jet"),
+ ("Tupolev Tu-124", "Tupolev", "S", "NB", "J1", 1962, 1966, 164, 50, 56, 1200, 800, 2800, 2000000, 6000, 3, 8, 40, ""),
+ ("Hawker Siddeley Trident", "Hawker Siddeley", "W", "NB", "J2", 1964, 1978, 117, 110, 180, 3000, 900, 3800, 4500000, 7500, 3, 9, 45, ""),
+ # ---- Second-generation jets ----
+ ("Boeing 727-100", "Boeing", "W", "NB", "J2", 1964, 1972, 572, 106, 131, 4200, 900, 4000, 4400000, 7000, 3, 9, 40, ""),
+ ("BAC One-Eleven", "BAC", "W", "NB", "J2", 1965, 1982, 244, 80, 119, 2700, 800, 2500, 3000000, 6500, 2, 9, 35, ""),
+ ("McDonnell Douglas DC-9", "McDonnell Douglas", "W", "NB", "J2", 1965, 1982, 976, 105, 139, 2500, 820, 2800, 3200000, 6500, 2, 9, 35, ""),
+ ("Boeing 727-200", "Boeing", "W", "NB", "J2", 1967, 1984, 1260, 145, 189, 4000, 900, 4600, 6000000, 8500, 3, 9, 40, ""),
+ ("Douglas DC-8 Super 60", "Douglas", "W", "NB", "J2", 1967, 1972, 262, 200, 259, 8000, 880, 7800, 10000000, 10500, 3, 11, 60, "Stretched DC-8"),
+ ("Tupolev Tu-134", "Tupolev", "S", "NB", "J2", 1967, 1984, 852, 76, 84, 2000, 850, 3000, 3000000, 7000, 3, 9, 40, ""),
+ ("Ilyushin Il-62", "Ilyushin", "S", "NB", "J2", 1967, 1995, 292, 168, 186, 9200, 850, 7500, 10000000, 10000, 5, 11, 60, ""),
+ ("Boeing 737-100/200", "Boeing", "W", "NB", "J2", 1968, 1988, 1144, 115, 130, 3500, 800, 2800, 4000000, 6000, 2, 9, 30, "Original 737"),
+ ("Yakovlev Yak-40", "Yakovlev", "S", "RJ", "J2", 1968, 1981, 1011, 32, 32, 1450, 520, 1200, 1500000, 2300, 3, 7, 20, "Short rough fields"),
+ ("Fokker F28 Fellowship", "Fokker", "W", "RJ", "J2", 1969, 1987, 241, 65, 85, 1900, 780, 1900, 3500000, 5500, 2, 8, 30, ""),
+ ("Boeing 747-100/200", "Boeing", "W", "WB", "J2", 1970, 1991, 560, 400, 500, 10000, 900, 12500, 24000000, 10000, 3, 12, 90, "The jumbo jet; includes the 747-300"),
+ ("McDonnell Douglas DC-10", "McDonnell Douglas", "W", "WB", "J2", 1971, 1988, 446, 270, 380, 8500, 880, 8500, 16000000, 10000, 3, 12, 80, ""),
+ ("Lockheed L-1011 TriStar", "Lockheed", "W", "WB", "J2", 1972, 1984, 250, 260, 400, 7000, 880, 8200, 17000000, 9500, 3, 12, 80, ""),
+ ("Tupolev Tu-154", "Tupolev", "S", "NB", "J2", 1972, 2013, 1026, 164, 180, 3900, 900, 5800, 10000000, 8000, 3, 10, 45, ""),
+ ("Airbus A300", "Airbus", "W", "WB", "J2", 1974, 2007, 561, 250, 345, 6700, 850, 6000, 25000000, 8500, 3, 11, 70, "First twin-engine widebody"),
+ ("Ilyushin Il-86", "Ilyushin", "S", "WB", "J2", 1980, 1994, 106, 320, 350, 3600, 850, 10000, 30000000, 9500, 3, 11, 80, ""),
+ ("Yakovlev Yak-42", "Yakovlev", "S", "NB", "J2", 1980, 2003, 185, 120, 120, 2000, 750, 3000, 10000000, 7000, 3, 9, 35, ""),
+ ("McDonnell Douglas MD-80", "McDonnell Douglas", "W", "NB", "J3", 1980, 1999, 1191, 155, 172, 3800, 810, 3000, 22000000, 7500, 2, 10, 40, "MD-81/82/83/87/88"),
+ # ---- Glass-cockpit generation ----
+ ("Boeing 767-200", "Boeing", "W", "WB", "J3", 1982, 1999, 249, 215, 255, 9000, 850, 4800, 40000000, 6500, 2, 12, 70, "Includes 767-200ER"),
+ ("Boeing 757-200", "Boeing", "W", "NB", "J3", 1983, 2004, 995, 200, 239, 7200, 850, 3300, 40000000, 7000, 2, 11, 45, ""),
+ ("Airbus A310", "Airbus", "W", "WB", "J3", 1983, 1998, 255, 220, 280, 8000, 850, 5000, 40000000, 7500, 2, 12, 70, ""),
+ ("BAe 146 / Avro RJ", "British Aerospace", "W", "RJ", "J3", 1983, 2001, 387, 85, 112, 2400, 750, 1800, 15000000, 4500, 2, 9, 30, "Quiet, short-field jet"),
+ ("Boeing 737-300/500", "Boeing", "W", "NB", "J3", 1984, 2000, 1502, 130, 149, 4200, 800, 2500, 25000000, 7000, 2, 10, 35, "737 Classic"),
+ ("Boeing 767-300", "Boeing", "W", "WB", "J3", 1986, 2014, 690, 260, 351, 10000, 850, 5400, 55000000, 8000, 2, 13, 75, "Passenger versions, includes 767-300ER"),
+ ("Boeing 737-400", "Boeing", "W", "NB", "J3", 1988, 2000, 486, 150, 188, 4000, 800, 2700, 30000000, 8000, 2, 10, 35, "737 Classic"),
+ ("Fokker 100", "Fokker", "W", "RJ", "J3", 1988, 1997, 283, 100, 122, 2500, 780, 2200, 25000000, 6000, 2, 9, 30, ""),
+ ("Airbus A320ceo", "Airbus", "W", "NB", "J4", 1988, 2019, 4750, 160, 180, 5700, 830, 2500, 30000000, 7000, 2, 11, 40, "First fly-by-wire airliner"),
+ ("Boeing 747-400", "Boeing", "W", "WB", "J3", 1989, 2009, 694, 416, 660, 13400, 910, 11000, 140000000, 10500, 2, 14, 100, ""),
+ ("McDonnell Douglas MD-11", "McDonnell Douglas", "W", "WB", "J3", 1990, 2001, 200, 293, 410, 12600, 880, 8000, 100000000, 10000, 2, 13, 90, ""),
+ ("Bombardier CRJ100/200", "Bombardier", "W", "RJ", "J3", 1992, 2006, 1021, 50, 50, 3000, 790, 1100, 18000000, 6300, 2, 9, 25, ""),
+ ("Airbus A340-300", "Airbus", "W", "WB", "J4", 1993, 2008, 218, 295, 440, 13000, 870, 6500, 100000000, 10000, 2, 14, 90, ""),
+ ("Airbus A330-300", "Airbus", "W", "WB", "J4", 1994, 2021, 790, 295, 440, 11000, 870, 6000, 95000000, 9000, 2, 14, 90, ""),
+ ("Airbus A321ceo", "Airbus", "W", "NB", "J4", 1994, 2021, 1790, 190, 236, 5900, 830, 2900, 45000000, 7500, 2, 11, 45, ""),
+ ("Boeing 777-200", "Boeing", "W", "WB", "J4", 1995, 2013, 510, 305, 440, 12000, 900, 7000, 120000000, 9000, 2, 14, 100, "Includes 777-200ER"),
+ ("McDonnell Douglas MD-90", "McDonnell Douglas", "W", "NB", "J3", 1995, 2000, 116, 155, 172, 3800, 810, 2700, 35000000, 7000, 2, 10, 40, ""),
+ ("Airbus A319ceo", "Airbus", "W", "NB", "J4", 1996, 2019, 1480, 135, 160, 6800, 830, 2300, 35000000, 6000, 2, 11, 40, ""),
+ ("Embraer ERJ 135/140/145", "Embraer", "W", "RJ", "J3", 1997, 2020, 1230, 50, 50, 2900, 780, 1000, 15000000, 6500, 2, 9, 25, ""),
+ ("Airbus A330-200", "Airbus", "W", "WB", "J4", 1998, 2021, 670, 250, 406, 13400, 870, 5800, 90000000, 8500, 2, 14, 90, ""),
+ ("Boeing 737-700", "Boeing", "W", "NB", "J3", 1998, 2019, 1130, 140, 149, 6300, 830, 2300, 40000000, 6500, 2, 11, 35, "737 Next Generation"),
+ ("Boeing 737-800", "Boeing", "W", "NB", "J3", 1998, 2019, 4990, 175, 189, 5400, 830, 2550, 48000000, 7700, 2, 11, 40, "737 Next Generation"),
+ ("Boeing 717", "Boeing", "W", "NB", "J3", 1999, 2006, 156, 110, 134, 2600, 810, 2000, 30000000, 6000, 2, 10, 30, ""),
+ ("Bombardier CRJ700/900/1000", "Bombardier", "W", "RJ", "J3", 2001, 2020, 900, 76, 90, 2900, 810, 1500, 30000000, 6500, 2, 10, 30, ""),
+ ("Boeing 737-900", "Boeing", "W", "NB", "J3", 2001, 2019, 560, 180, 220, 5900, 830, 2700, 55000000, 8500, 2, 11, 45, "Includes 737-900ER"),
+ ("Airbus A340-500/600", "Airbus", "W", "WB", "J4", 2002, 2011, 131, 340, 475, 14500, 880, 8000, 160000000, 10500, 2, 15, 100, ""),
+ ("Embraer E170/E175", "Embraer", "W", "RJ", "J4", 2004, 2030, 1100, 76, 88, 3700, 800, 1550, 28000000, 6500, 2, 10, 30, ""),
+ ("Boeing 777-300ER", "Boeing", "W", "WB", "J4", 2004, 2023, 830, 365, 550, 13600, 900, 7500, 150000000, 10500, 2, 15, 110, ""),
+ ("Embraer E190/E195", "Embraer", "W", "RJ", "J4", 2005, 2020, 800, 100, 124, 4500, 810, 1900, 32000000, 6600, 2, 10, 30, ""),
+ ("Airbus A380", "Airbus", "W", "WB", "J4", 2007, 2021, 251, 525, 853, 15000, 900, 11500, 230000000, 10000, 2, 15, 120, "Needs upgraded gates; Level 5 airports only"),
+ ("Sukhoi Superjet 100", "Sukhoi", "S", "RJ", "J4", 2011, 2030, 230, 98, 108, 3000, 800, 1700, 30000000, 6600, 2, 9, 30, ""),
+ ("Boeing 787-8", "Boeing", "W", "WB", "J4", 2011, 2030, 400, 242, 359, 13500, 900, 4900, 120000000, 8500, 2, 15, 90, ""),
+ ("Boeing 787-9", "Boeing", "W", "WB", "J4", 2014, 2030, 750, 290, 420, 14000, 900, 5400, 150000000, 9000, 2, 15, 100, ""),
+ ("Airbus A350-900", "Airbus", "W", "WB", "J4", 2015, 2030, 550, 315, 440, 15000, 900, 5800, 160000000, 8800, 2, 15, 100, ""),
+ ("Airbus A320neo", "Airbus", "W", "NB", "J4", 2016, 2030, 3500, 170, 194, 6300, 830, 2100, 55000000, 6800, 2, 11, 40, ""),
+ ("Airbus A220", "Airbus", "W", "NB", "J4", 2016, 2030, 450, 135, 160, 6000, 820, 1650, 45000000, 6500, 2, 11, 35, "A220-100/-300 (ex-Bombardier CSeries)"),
+ ("Comac ARJ21 (C909)", "Comac", "C", "RJ", "J4", 2016, 2030, 160, 90, 98, 2200, 790, 1800, 30000000, 6000, 2, 9, 30, ""),
+ ("Airbus A321neo", "Airbus", "W", "NB", "J4", 2017, 2030, 2000, 200, 244, 7400, 830, 2400, 65000000, 7500, 2, 12, 45, "Includes LR and XLR long-range versions"),
+ ("Boeing 737 MAX 8", "Boeing", "W", "NB", "J3", 2017, 2030, 1700, 175, 210, 6500, 840, 2100, 55000000, 8200, 2, 11, 40, ""),
+ ("Boeing 737 MAX 9", "Boeing", "W", "NB", "J3", 2018, 2030, 200, 190, 220, 6500, 840, 2250, 60000000, 8500, 2, 11, 45, ""),
+ ("Airbus A350-1000", "Airbus", "W", "WB", "J4", 2018, 2030, 110, 360, 480, 16000, 900, 6800, 190000000, 9500, 2, 15, 110, ""),
+ ("Boeing 787-10", "Boeing", "W", "WB", "J4", 2018, 2030, 150, 330, 440, 11900, 900, 5800, 170000000, 9500, 2, 14, 100, ""),
+ ("Airbus A330-900neo", "Airbus", "W", "WB", "J4", 2018, 2030, 150, 290, 460, 13300, 870, 5300, 115000000, 9000, 2, 14, 90, ""),
+ ("Embraer E195-E2", "Embraer", "W", "RJ", "J4", 2019, 2030, 100, 125, 146, 4800, 820, 1800, 45000000, 6500, 2, 11, 35, ""),
+]
+
+if __name__ == "__main__":
+    A.sort(key=lambda r: (r[5], r[0]))
+    with open("/home/claude/data/aircraft.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f); w.writerow(COLS)
+        for r in A:
+            r = list(r)
+            if r[6] == 2030: r[6] = "In production"
+            w.writerow(r)
+    print(len(A), "types")

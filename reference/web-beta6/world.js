@@ -1,0 +1,238 @@
+/* World history data for the game: sovereignty, blocs, events, diaspora, tables. Plain data, no logic. */
+(function (root) {
+  const W = {};
+
+  // Price index (US CPI-U annual averages; 2026+ projected +2.5%/yr). Money is computed in 2025 dollars.
+  W.CPI = {1945:18.0,1946:19.5,1947:22.3,1948:24.1,1949:23.8,1950:24.1,1951:26.0,1952:26.5,1953:26.7,1954:26.9,1955:26.8,1956:27.2,
+    1957:28.1,1958:28.9,1959:29.1,1960:29.6,1961:29.9,1962:30.2,1963:30.6,1964:31.0,1965:31.5,1966:32.4,1967:33.4,1968:34.8,1969:36.7,
+    1970:38.8,1971:40.5,1972:41.8,1973:44.4,1974:49.3,1975:53.8,1976:56.9,1977:60.6,1978:65.2,1979:72.6,1980:82.4,1981:90.9,1982:96.5,
+    1983:99.6,1984:103.9,1985:107.6,1986:109.6,1987:113.6,1988:118.3,1989:124.0,1990:130.7,1991:136.2,1992:140.3,1993:144.5,1994:148.2,
+    1995:152.4,1996:156.9,1997:160.5,1998:163.0,1999:166.6,2000:172.2,2001:177.1,2002:179.9,2003:184.0,2004:188.9,2005:195.3,2006:201.6,
+    2007:207.3,2008:215.3,2009:214.5,2010:218.1,2011:224.9,2012:229.6,2013:233.0,2014:236.7,2015:237.0,2016:240.0,2017:245.1,2018:251.1,
+    2019:255.7,2020:258.8,2021:271.0,2022:292.7,2023:304.7,2024:313.7,2025:322.0};
+  for (let y = 2026; y <= 2031; y++) W.CPI[y] = W.CPI[y - 1] * 1.025;
+
+  // Aviation fuel, nominal $ per US gallon (approximate yearly averages)
+  W.FUEL = {1945:0.12,1950:0.13,1955:0.13,1960:0.11,1965:0.11,1970:0.11,1972:0.12,1973:0.15,1974:0.30,1975:0.33,1978:0.40,1979:0.60,
+    1980:0.89,1981:1.04,1982:0.97,1983:0.88,1984:0.83,1985:0.79,1986:0.53,1988:0.51,1989:0.59,1990:0.77,1991:0.65,1992:0.61,1994:0.54,
+    1996:0.65,1997:0.62,1998:0.46,1999:0.52,2000:0.80,2001:0.75,2002:0.71,2003:0.85,2004:1.15,2005:1.65,2006:1.96,2007:2.17,2008:3.05,
+    2009:1.70,2010:2.20,2011:3.00,2012:3.05,2013:2.90,2014:2.70,2015:1.65,2016:1.35,2017:1.60,2018:2.10,2019:1.95,2020:1.20,2021:1.80,
+    2022:3.30,2023:2.75,2024:2.40,2025:2.15,2026:2.60};
+  // US prime lending rate, % (approximate yearly averages)
+  W.PRIME = {1945:1.5,1950:2.1,1955:3.2,1960:4.8,1965:4.5,1970:7.9,1974:10.8,1977:6.8,1980:15.3,1981:18.9,1983:10.8,1985:9.9,1990:10.0,
+    1993:6.0,1995:8.8,2000:9.2,2003:4.1,2006:8.0,2009:3.25,2016:3.5,2019:5.3,2021:3.25,2023:8.2,2025:7.5,2030:7.5};
+  W.US_GDP_PC = {1945:15000,1950:15240,1960:18060,1970:23960,1980:29610,1990:36980,2000:45890,2010:49270,2020:55620,2025:60500,2030:64000};
+
+  // Sovereign before a given year: country -> [[untilYear, sovereign], ...] (first matching entry where year < untilYear)
+  const UK = "United Kingdom", FR = "France", SU = "Soviet Union", YU = "Yugoslavia", PT = "Portugal", BE = "Belgium", NL = "Netherlands";
+  W.SOVEREIGN = {
+    "India": [[1947, UK]], "Pakistan": [[1947, UK]], "Bangladesh": [[1947, UK], [1971, "Pakistan"]], "Sri Lanka": [[1948, UK]], "Myanmar": [[1948, UK]],
+    "Indonesia": [[1949, NL]], "Philippines": [[1946, "United States"]], "Malaysia": [[1957, UK]], "Singapore": [[1963, UK], [1965, "Malaysia"]],
+    "Brunei": [[1984, UK]], "Israel": [[1948, UK]], "Jordan": [[1946, UK]], "Syria": [[1946, FR]], "Libya": [[1951, UK]], "Morocco": [[1956, FR]],
+    "Tunisia": [[1956, FR]], "Algeria": [[1962, FR]], "Sudan": [[1956, UK]], "South Sudan": [[1956, UK], [2011, "Sudan"]], "Eritrea": [[1952, UK], [1993, "Ethiopia"]],
+    "Ghana": [[1957, UK]], "Nigeria": [[1960, UK]], "Sierra Leone": [[1961, UK]], "Gambia": [[1965, UK]], "Kenya": [[1963, UK]], "Tanzania": [[1961, UK]],
+    "Uganda": [[1962, UK]], "Malawi": [[1964, UK]], "Zambia": [[1964, UK]], "Zimbabwe": [[1980, UK]], "Botswana": [[1966, UK]], "Lesotho": [[1966, UK]],
+    "Eswatini": [[1968, UK]], "Mauritius": [[1968, UK]], "Seychelles": [[1976, UK]], "Senegal": [[1960, FR]], "Mali": [[1960, FR]], "Mauritania": [[1960, FR]],
+    "Niger": [[1960, FR]], "Burkina Faso": [[1960, FR]], "Côte d'Ivoire": [[1960, FR]], "Guinea": [[1958, FR]], "Benin": [[1960, FR]], "Togo": [[1960, FR]],
+    "Chad": [[1960, FR]], "Central African Republic": [[1960, FR]], "Gabon": [[1960, FR]], "Cameroon": [[1960, FR]], "Madagascar": [[1960, FR]],
+    "Djibouti": [[1977, FR]], "DR Congo": [[1960, BE]], "Rwanda": [[1962, BE]], "Burundi": [[1962, BE]], "Angola": [[1975, PT]], "Mozambique": [[1975, PT]],
+    "Guinea-Bissau": [[1974, PT]], "Cape Verde": [[1975, PT]], "São Tomé and Principe": [[1975, PT]], "Equatorial Guinea": [[1968, "Spain"]],
+    "Namibia": [[1990, "South Africa"]], "Somalia": [[1960, "Italy"]], "Cyprus": [[1960, UK]], "Malta": [[1964, UK]], "Jamaica": [[1962, UK]],
+    "Trinidad and Tobago": [[1962, UK]], "Barbados": [[1966, UK]], "Guyana": [[1966, UK]], "Bahamas": [[1973, UK]], "Grenada": [[1974, UK]],
+    "Saint Lucia": [[1979, UK]], "Saint Vincent and the Grenadines": [[1979, UK]], "Antigua and Barbuda": [[1981, UK]], "Belize": [[1981, UK]],
+    "Suriname": [[1975, NL]], "Kuwait": [[1961, UK]], "Bahrain": [[1971, UK]], "Qatar": [[1971, UK]], "United Arab Emirates": [[1971, UK]], "Yemen": [[1967, UK]],
+    "Fiji": [[1970, UK]], "Papua New Guinea": [[1975, "Australia"]], "Solomon Islands": [[1978, UK]], "Vanuatu": [[1980, FR]], "Samoa": [[1962, "New Zealand"]],
+    "Timor-Leste": [[1975, PT], [2002, "Indonesia"]], "Vietnam": [[1954, FR]], "Cambodia": [[1953, FR]], "Laos": [[1953, FR]],
+    "South Korea": [[1948, "United States"]], "North Korea": [[1948, SU]],
+    "Russia": [[1991, SU]], "Ukraine": [[1991, SU]], "Belarus": [[1991, SU]], "Estonia": [[1991, SU]], "Latvia": [[1991, SU]], "Lithuania": [[1991, SU]],
+    "Georgia": [[1991, SU]], "Armenia": [[1991, SU]], "Azerbaijan": [[1991, SU]], "Kazakhstan": [[1991, SU]], "Uzbekistan": [[1991, SU]],
+    "Kyrgyzstan": [[1991, SU]], "Tajikistan": [[1991, SU]], "Turkmenistan": [[1991, SU]], "Moldova": [[1991, SU]],
+    "Slovenia": [[1991, YU]], "Croatia": [[1991, YU]], "Bosnia and Herzegovina": [[1992, YU]], "North Macedonia": [[1991, YU]], "Serbia": [[1992, YU]],
+    "Montenegro": [[2006, YU]], "Czech Republic": [[1993, "Czechoslovakia"]], "Slovakia": [[1993, "Czechoslovakia"]],
+    "Germany": [[1949, "Allied-occupied Germany"], [1990, "West Germany"]],
+    "Jersey": [[2100, UK]], "Gibraltar": [[2100, UK]], "Cayman Islands": [[2100, UK]], "Turks and Caicos Islands": [[2100, UK]],
+    "U.S. Virgin Islands": [[2100, "United States"]], "Northern Mariana Islands": [[2100, "United States"]], "French Guiana": [[2100, FR]],
+    "Cocos (Keeling) Islands": [[2100, "Australia"]], "Sint Maarten (Netherlands)": [[2100, NL]],
+  };
+  // City-level exceptions: [untilYear, sovereign]
+  W.CITY_SOVEREIGN = {
+    "HKG": [[1997, UK]], "MFM": [[1999, PT]], "OKA": [[1972, "United States"]], "LXS": [],
+    "LEJ": [[1949, "Allied-occupied Germany"], [1990, "East Germany"]], "DRS": [[1949, "Allied-occupied Germany"], [1990, "East Germany"]],
+    "THF": [[1990, "Divided Berlin"]],
+    "HAN": [[1954, FR], [1976, "North Vietnam"]], "SGN": [[1954, FR], [1976, "South Vietnam"]], "DAD": [[1954, FR], [1976, "South Vietnam"]],
+    "ADE": [[1967, UK], [1990, "South Yemen"]],
+    "KHI": [[1947, UK]], "LHE": [[1947, UK]], "ISB": [[1947, UK]], "DAC": [[1947, UK], [1971, "Pakistan"]],
+  };
+
+  W.NONALIGNED = new Set(["India", "Indonesia", "Egypt", "Yugoslavia", "Syria", "Iraq", "Algeria", "Libya", "Sri Lanka", "Myanmar", "Ghana", "Guinea",
+    "Mali", "Tanzania", "Zambia", "Sudan", "Somalia", "Nepal", "Bangladesh", "Nigeria", "Uganda", "Kenya", "Senegal", "Ethiopia", "Afghanistan",
+    "Cambodia", "Laos", "Yemen", "North Yemen", "Lebanon", "Morocco", "Tunisia", "Madagascar", "Mauritania", "Niger", "Chad", "Burkina Faso", "Benin",
+    "Togo", "Cameroon", "Gabon", "DR Congo", "Rwanda", "Burundi", "Central African Republic", "Malawi", "Botswana", "Lesotho", "Eswatini", "Zimbabwe",
+    "Mauritius", "Seychelles", "Djibouti", "Eritrea", "Mozambique", "Angola", "Guinea-Bissau", "Cape Verde", "São Tomé and Principe", "Equatorial Guinea",
+    "Sierra Leone", "Gambia", "Liberia", "Côte d'Ivoire", "Namibia", "South Sudan", "Malaysia", "Singapore", "Jamaica", "Guyana", "Trinidad and Tobago",
+    "Cyprus", "Malta", "Panama", "Bolivia", "Peru", "Ecuador", "Venezuela", "Colombia", "Iran", "Jordan", "Kuwait", "Bahrain", "Qatar", "United Arab Emirates",
+    "Oman", "Saudi Arabia", "Pakistan", "Mongolia", "Vietnam"]);
+  // Soviet-bloc membership windows: [from, until)
+  W.SOVIET_BLOC = {"Soviet Union": [1945, 1991], "Poland": [1947, 1990], "Czechoslovakia": [1948, 1990], "Hungary": [1947, 1990], "Romania": [1947, 1990],
+    "Bulgaria": [1946, 1990], "East Germany": [1949, 1990], "Albania": [1946, 1961], "Mongolia": [1945, 1990], "North Korea": [1948, 1992],
+    "North Vietnam": [1954, 1976], "Vietnam": [1976, 1991], "Cuba": [1961, 1991], "Laos": [1975, 1991], "Cambodia": [1979, 1990],
+    "Afghanistan": [1978, 1990], "Ethiopia": [1977, 1991], "Angola": [1975, 1991], "Mozambique": [1975, 1990], "South Yemen": [1967, 1990],
+    "Nicaragua": [1979, 1990]};
+  W.ARAB_LEAGUE = ["Egypt", "Saudi Arabia", "Iraq", "Syria", "Lebanon", "Jordan", "Yemen", "Libya", "Sudan", "Morocco", "Tunisia", "Kuwait", "Algeria",
+    "United Arab Emirates", "Bahrain", "Qatar", "Oman", "Mauritania", "Somalia", "Djibouti"];
+  W.EU_EAST = ["Poland", "Czech Republic", "Slovakia", "Hungary", "Romania", "Bulgaria", "Lithuania", "Latvia", "Estonia", "Slovenia", "Croatia"];
+  W.WEST_2022 = ["United States", "Canada", "United Kingdom", "France", "Germany", "Italy", "Spain", "Portugal", "Netherlands", "Belgium", "Luxembourg",
+    "Ireland", "Denmark", "Sweden", "Norway", "Finland", "Iceland", "Austria", "Switzerland", "Poland", "Czech Republic", "Slovakia", "Hungary",
+    "Romania", "Bulgaria", "Greece", "Cyprus", "Malta", "Lithuania", "Latvia", "Estonia", "Slovenia", "Croatia", "Japan", "South Korea", "Australia",
+    "New Zealand", "Taiwan", "Singapore"];
+  // Share of population that is Muslim (for Hajj and Umrah demand)
+  W.MUSLIM = {"Afghanistan": 1, "Albania": .55, "Algeria": .99, "Azerbaijan": .95, "Bahrain": .8, "Bangladesh": .9, "Brunei": .8, "Burkina Faso": .6,
+    "Chad": .55, "Djibouti": .95, "Egypt": .9, "Gambia": .95, "Guinea": .85, "Indonesia": .87, "Iran": .99, "Iraq": .97, "Jordan": .95, "Kazakhstan": .7,
+    "Kuwait": .75, "Kyrgyzstan": .9, "Lebanon": .55, "Libya": .97, "Malaysia": .63, "Maldives": 1, "Mali": .93, "Mauritania": 1, "Morocco": .99, "Niger": .98,
+    "Nigeria": .5, "Oman": .9, "Pakistan": .96, "Qatar": .7, "Saudi Arabia": 1, "Senegal": .96, "Sierra Leone": .75, "Somalia": 1, "Sudan": .95,
+    "Syria": .9, "Tajikistan": .97, "Tunisia": .99, "Turkey": .98, "Turkmenistan": .93, "United Arab Emirates": .75, "Uzbekistan": .95, "Yemen": .99,
+    "Ethiopia": .34, "Tanzania": .35, "Eritrea": .4, "India": .14, "Russia": .1, "United Kingdom": .06, "France": .08, "Germany": .06, "Kenya": .11,
+    "Cameroon": .2, "Côte d'Ivoire": .42, "Ghana": .18, "Benin": .27, "Togo": .2, "Mozambique": .18, "Uganda": .14, "Philippines": .06, "Thailand": .05,
+    "Sri Lanka": .1, "Singapore": .15, "Netherlands": .05, "Belgium": .07, "Bosnia and Herzegovina": .5, "North Macedonia": .33, "Kosovo": .95,
+    "China": .02, "United States": .01, "Canada": .03, "South Africa": .02, "Mauritius": .17, "Guinea-Bissau": .45, "Comoros": .98};
+
+  // Diaspora / colonial links: [cityA, cityB, startYear, strength]  (demand multiplier 1 + strength x ramp)
+  W.DIASPORA = [
+    ["LHE","LHR",1955,2.5],["KHI","LHR",1955,1.5],["ISB","LHR",1965,2.5],["DAC","LHR",1960,2],["BOM","LHR",1950,1.2],["DEL","LHR",1950,1.2],["ATQ","LHR",1960,3],
+    ["ATQ","YYZ",1970,3],["ATQ","YVR",1970,3],["DEL","YYZ",1980,1.5],["KIN","LHR",1948,2],["KIN","LGA",1965,2],["KIN","YYZ",1965,2],["POS","LHR",1950,1.5],
+    ["POS","YYZ",1970,1.5],["POS","LGA",1970,1.5],["GEO","LGA",1970,2],["GEO","YYZ",1970,2],["LOS","LHR",1960,2],["ACC","LHR",1960,1.5],["NBO","LHR",1945,1.5],
+    ["JNB","LHR",1945,1.5],["CPT","LHR",1945,1],["SYD","LHR",1945,2],["MEL","LHR",1945,2],["AKL","LHR",1945,2],["YYZ","LHR",1945,1],["YUL","LBG",1945,1],
+    ["ALG","LBG",1950,2.5],["ALG","MRS",1950,2.5],["TUN","LBG",1956,2],["CMN","LBG",1956,2],["DKR","LBG",1945,1.5],["ABJ","LBG",1960,1.5],["BEY","LBG",1945,1.5],
+    ["SGN","LBG",1945,1.5],["HAN","LBG",1945,1],["LIS","LBG",1960,2],["LIS","SDU",1945,1.5],["LIS","CGH",1945,1],["LIS","LAD",1945,2],["LIS","MPM",1945,2],
+    ["FIH","BRU",1945,2],["CGK","AMS",1945,1.5],["PBM","AMS",1945,3],["CUR","AMS",1945,2],["MAD","EZE",1945,1],["MAD","MEX",1945,1],["MAD","HAV",1945,1.5],
+    ["MAD","BOG",1990,1.5],["MAD","LIM",1990,1.5],["MAD","UIO",1995,2],["MAD","SDQ",1990,1],["MAD","CCS",1950,1],["CIA","EZE",1945,1.5],["CIA","LGA",1945,1],
+    ["NAP","LGA",1945,1.5],["CIA","YYZ",1950,1],["CIA","MEL",1950,1],["DUB","LGA",1945,1.5],["DUB","BOS",1945,2],["ATH","LGA",1950,1],["ATH","MEL",1955,1.5],
+    ["TLV","LGA",1948,2],["SJU","LGA",1945,3],["HAV","MIA",1960,3],["SDQ","LGA",1965,3],["PAP","MIA",1970,2],["PAP","LGA",1970,2],["MEX","LAX",1965,2],
+    ["GDL","LAX",1965,3],["GDL","MDW",1970,2],["MEX","MDW",1970,1.5],["SAL","LAX",1980,3],["GUA","LAX",1985,2],["MNL","LAX",1965,2],["MNL","SFO",1965,2],
+    ["MNL","HNL",1945,2.5],["GMP","LAX",1970,2],["TSA","SFO",1970,1.5],["TSA","LAX",1970,1.5],["HKG","YVR",1985,2.5],["HKG","LHR",1960,1.5],
+    ["SGN","LAX",1980,2],["SGN","SFO",1980,1.5],["IST","FRA",1961,2],["IST","MUC",1961,2],["IST","DUS",1961,2],["IST","THF",1961,2.5],["ESB","FRA",1965,1],
+    ["BEG","FRA",1965,1.5],["BEG","MUC",1965,1.5],["WAW","LHR",2004,2],["KRK","LHR",2004,1.5],["WAW","DUB",2004,2],["WAW","MDW",1990,2],
+    ["OTP","CIA",2002,2],["OTP","MAD",2002,2],["COK","DXB",1973,3],["TRV","DXB",1973,3],["COK","DOH",1975,2.5],["COK","KWI",1973,2],["BOM","DXB",1973,2],
+    ["HYD","DXB",1975,1.5],["MAA","DXB",1975,1.5],["COK","RUH",1975,2],["KHI","DXB",1973,2.5],["LHE","DXB",1973,2],["ISB","DXB",1975,2],["KHI","JED",1973,1.5],
+    ["DAC","DXB",1978,2],["DAC","JED",1978,1.5],["DAC","KWI",1978,1.5],["MNL","DXB",1975,2.5],["MNL","RUH",1975,2],["MNL","JED",1975,1.5],["MNL","DOH",1980,2],
+    ["CMB","DXB",1980,1.5],["KTM","DOH",1990,2],["KTM","DXB",1990,1.5],["CAI","JED",1973,1.5],["CAI","RUH",1973,1],["CAI","KWI",1973,1.5],
+    ["VKO","EVN",1950,1.5],["VKO","GYD",1950,1],["VKO","TBS",1950,1.5],["VKO","TAS",1950,1],["VKO","ALA",1950,1],["VKO","KBP",1950,1],["EVN","LAX",1990,2],
+    ["HAV","MAD",1990,1],["CGH","HND",1990,1],["GMP","HND",1965,1],["TSA","HND",1950,1],["OKA","HND",1972,1.5],["HKG","SYD",1985,1],["PEK","YVR",1995,1],
+  ];
+
+  // Foreseeable traffic events (announced ~2 years ahead): [type, start, end, cities, mult, title]
+  W.SCHEDULED = [
+    ["Summer Olympics","1948-07-15","1948-08-25",["LHR"],1.5],["Summer Olympics","1952-07-10","1952-08-10",["HEL"],1.5],
+    ["Summer Olympics","1956-11-10","1956-12-15",["MEL"],1.5],["Summer Olympics","1960-08-15","1960-09-15",["CIA"],1.5],
+    ["Summer Olympics","1964-10-01","1964-10-30",["HND"],1.5],["Summer Olympics","1968-10-01","1968-10-30",["MEX"],1.5],
+    ["Summer Olympics","1972-08-15","1972-09-15",["MUC"],1.5],["Summer Olympics","1976-07-10","1976-08-05",["YUL"],1.5],
+    ["Summer Olympics","1980-07-10","1980-08-08",["VKO"],1.2],["Summer Olympics","1984-07-20","1984-08-15",["LAX"],1.5],
+    ["Summer Olympics","1988-09-10","1988-10-08",["GMP"],1.5],["Summer Olympics","1992-07-15","1992-08-12",["BCN"],1.5],
+    ["Summer Olympics","1996-07-10","1996-08-08",["ATL"],1.5],["Summer Olympics","2000-09-05","2000-10-05",["SYD"],1.5],
+    ["Summer Olympics","2004-08-05","2004-09-01",["ATH"],1.5],["Summer Olympics","2008-08-01","2008-08-28",["PEK"],1.5],
+    ["Summer Olympics","2012-07-20","2012-08-15",["LHR"],1.4],["Summer Olympics","2016-08-01","2016-08-25",["SDU"],1.5],
+    ["Summer Olympics","2024-07-20","2024-08-14",["LBG"],1.4],
+    ["Winter Olympics","1952-02-10","1952-02-28",["OSL"],1.25],["Winter Olympics","1956-01-20","1956-02-08",["VCE"],1.2],
+    ["Winter Olympics","1964-01-25","1964-02-12",["INN"],1.3],["Winter Olympics","1968-02-01","1968-02-20",["LYS"],1.2],
+    ["Winter Olympics","1972-02-01","1972-02-15",["CTS"],1.3],["Winter Olympics","1976-01-30","1976-02-17",["INN"],1.3],
+    ["Winter Olympics","1984-02-03","1984-02-21",["SJJ"],1.3],["Winter Olympics","1988-02-10","1988-03-01",["YYC"],1.3],
+    ["Winter Olympics","1994-02-08","1994-02-28",["OSL"],1.2],["Winter Olympics","1998-02-03","1998-02-24",["HND"],1.1],
+    ["Winter Olympics","2002-02-05","2002-02-26",["SLC"],1.3],["Winter Olympics","2006-02-06","2006-02-28",["TRN"],1.3],
+    ["Winter Olympics","2010-02-08","2010-03-01",["YVR"],1.3],["Winter Olympics","2014-02-03","2014-02-24",["AER"],1.4],
+    ["Winter Olympics","2018-02-05","2018-02-26",["GMP"],1.1],["Winter Olympics","2026-02-02","2026-02-24",["LIN"],1.2],
+    ["FIFA World Cup","1950-06-20","1950-07-18",["SDU","CGH"],1.3],["FIFA World Cup","1954-06-14","1954-07-06",["ZRH","GVA"],1.3],
+    ["FIFA World Cup","1958-06-06","1958-06-30",["ARN","GOT"],1.3],["FIFA World Cup","1962-05-28","1962-06-18",["SCL"],1.3],
+    ["FIFA World Cup","1966-07-09","1966-08-01",["LHR","MAN"],1.25],["FIFA World Cup","1970-05-29","1970-06-22",["MEX","GDL"],1.3],
+    ["FIFA World Cup","1974-06-11","1974-07-08",["MUC","FRA","HAM"],1.25],["FIFA World Cup","1978-05-30","1978-06-26",["EZE"],1.3],
+    ["FIFA World Cup","1982-06-11","1982-07-12",["MAD","BCN"],1.25],["FIFA World Cup","1986-05-29","1986-06-30",["MEX","GDL"],1.3],
+    ["FIFA World Cup","1990-06-06","1990-07-09",["CIA","LIN"],1.25],["FIFA World Cup","1994-06-15","1994-07-18",["LAX","LGA","DAL"],1.2],
+    ["FIFA World Cup","1998-06-08","1998-07-13",["LBG","MRS"],1.25],["FIFA World Cup","2002-05-29","2002-07-01",["GMP","HND"],1.2],
+    ["FIFA World Cup","2006-06-07","2006-07-10",["THF","MUC","FRA"],1.25],["FIFA World Cup","2010-06-09","2010-07-12",["JNB","CPT"],1.35],
+    ["FIFA World Cup","2014-06-10","2014-07-14",["SDU","CGH"],1.3],["FIFA World Cup","2018-06-12","2018-07-16",["VKO","LED"],1.3],
+    ["FIFA World Cup","2022-11-18","2022-12-19",["DOH"],1.6],["FIFA World Cup","2026-06-09","2026-07-20",["LGA","LAX","DAL","YYZ","MEX"],1.15],
+    ["World Expo","1958-04-17","1958-10-19",["BRU"],1.15],["World Expo","1962-04-21","1962-10-21",["SEA"],1.15],["World Expo","1964-04-22","1965-10-17",["LGA"],1.08],
+    ["World Expo","1967-04-27","1967-10-29",["YUL"],1.2],["World Expo","1970-03-15","1970-09-13",["ITM"],1.2],["World Expo","1992-04-20","1992-10-12",["SVQ"],1.2],
+    ["World Expo","1998-05-22","1998-09-30",["LIS"],1.12],["World Expo","2000-06-01","2000-10-31",["HAJ"],1.1],["World Expo","2005-03-25","2005-09-25",["NGO"],1.1],
+    ["World Expo","2010-05-01","2010-10-31",["SHA"],1.12],["World Expo","2015-05-01","2015-10-31",["LIN"],1.1],["World Expo","2021-10-01","2022-03-31",["DXB"],1.15],
+    ["World Expo","2025-04-13","2025-10-13",["ITM"],1.1],
+    ["Holy Year","1950-01-01","1950-12-24",["CIA"],1.15],["Holy Year","1975-01-01","1975-12-24",["CIA"],1.15],["Holy Year","2000-01-01","2000-12-24",["CIA"],1.12],
+    ["Holy Year","2025-01-01","2025-12-24",["CIA"],1.1],
+  ];
+
+  // Shocks and long-running conditions. Types:
+  //  demand: {cities|countries|regions|world, mult}; closed: {cities|countries}; ban: {a, b (country lists), nat (airline nationalities barred; omitted = all)};
+  //  pair: {pairs:[[id,id]], mult}; news: text only.
+  W.EVENTS = [
+    {start:"1945-01-01",end:"1956-01-01",type:"ramp",countries:["Germany","Japan","Austria"],from:0.3,to:1.0,title:"Post-war occupation",text:"Germany, Austria and Japan are occupied and rebuilding. Demand recovers through the 1950s.",silent:true},
+    {start:"1947-08-15",end:"1948-08-15",type:"pair",pairs:[["DEL","KHI"],["DEL","LHE"],["BOM","KHI"],["CCU","DAC"]],mult:3,title:"Partition of India",text:"British India is partitioned into India and Pakistan. Millions cross the new border; air travel between Delhi, Karachi and Lahore surges for a year."},
+    {start:"1948-08-15",end:"2031-01-01",type:"ban2",a:["India"],b:["Pakistan","Bangladesh"],mult:0.35,silent:true,title:"India-Pakistan rivalry",text:""},
+    {start:"1948-05-14",end:"1949-04-01",type:"closed",cities:["TLV"],title:"1948 Arab-Israeli war",text:"Tel Aviv's airport is closed during the war that follows Israel's founding."},
+    {start:"1948-05-14",end:"2031-01-01",type:"arabban",title:"Arab boycott of Israel",text:"Arab League states ban flights to and from Israel and refuse connections."},
+    {start:"1948-06-24",end:"1949-05-12",type:"demand",cities:["THF"],mult:2.5,title:"Berlin Blockade",text:"The Soviets cut road and rail links to West Berlin. Only the air corridors are open: demand to Berlin soars for Allied airlines."},
+    {start:"1949-10-01",end:"1979-01-01",type:"china",title:"China closes",text:"The Communist victory closes mainland China to Western-aligned airlines. Hong Kong and Taipei become the gateways."},
+    {start:"1950-06-25",end:"1953-07-27",type:"closed",cities:["GMP","PUS"],title:"Korean War",text:"War in Korea closes Seoul and Busan to civil flights."},
+    {start:"1950-06-25",end:"1953-07-27",type:"demand",cities:["HND"],mult:1.25,silent:true,title:"Korean War traffic",text:""},
+    {start:"1956-10-29",end:"1957-04-30",type:"demand",cities:["CAI","HBE","LXR","ASW"],mult:0.5,title:"Suez Crisis",text:"Britain, France and Israel invade Egypt. Travel to Egypt collapses for months."},
+    {start:"1959-01-01",end:"1962-02-07",type:"demand",cities:["HAV"],mult:0.4,title:"Cuban Revolution",text:"Castro takes power. Havana's casino and tourist trade with the US collapses."},
+    {start:"1962-02-07",end:"2016-08-31",type:"ban",a:["Cuba"],b:["United States"],title:"US embargo on Cuba",text:"The US embargo bans flights between the United States and Cuba."},
+    {start:"1964-10-01",end:"2031-01-01",type:"pair",pairs:[["HND","ITM"],["HND","NGO"]],mult:0.6,title:"Shinkansen opens",text:"Japan's bullet train links Tokyo and Osaka in 4 hours, cutting air demand on the route."},
+    {start:"1965-08-05",end:"1966-02-10",type:"ban",a:["India"],b:["Pakistan"],title:"Indo-Pakistani War",text:"War between India and Pakistan halts flights between them."},
+    {start:"1967-06-05",end:"1967-09-01",type:"demand",regions:["Middle East"],mult:0.7,title:"Six-Day War",text:"War in the Middle East depresses travel across the region."},
+    {start:"1971-03-26",end:"1972-04-01",type:"closed",cities:["DAC","CGP"],title:"Bangladesh Liberation War",text:"War in East Pakistan closes Dhaka. Bangladesh becomes independent."},
+    {start:"1971-12-03",end:"1976-07-17",type:"ban",a:["India"],b:["Pakistan"],title:"India-Pakistan flights suspended",text:"After the 1971 war, flights between India and Pakistan are suspended until 1976."},
+    {start:"1973-10-17",end:"1975-01-01",type:"demand",world:true,mult:0.9,title:"Oil crisis",text:"The Arab oil embargo quadruples fuel prices and pushes the world into recession."},
+    {start:"1974-07-20",end:"1975-02-01",type:"demand",countries:["Cyprus","Greece","Turkey"],mult:0.6,title:"Cyprus conflict",text:"Turkey invades Cyprus. Nicosia airport closes for good; Larnaca will replace it."},
+    {start:"1975-04-13",end:"1991-01-01",type:"demand",cities:["BEY"],mult:0.2,title:"Lebanese Civil War",text:"Civil war engulfs Beirut, until now one of the Middle East's great hubs."},
+    {start:"1975-04-30",end:"1990-01-01",type:"westclosed",cities:["SGN","DAD","HAN","PNH","VTE"],title:"Fall of Saigon",text:"Saigon falls. Vietnam, Laos and Cambodia close to Western airlines."},
+    {start:"1978-10-24",end:"2031-01-01",type:"news",title:"US airline deregulation",text:"The Airline Deregulation Act frees US fares and routes. Price-sensitive travel booms."},
+    {start:"1979-01-16",end:"1981-01-01",type:"demand",cities:["THR","MHD","ABD","SYZ","TBZ","IFN","AWZ"],mult:0.3,title:"Iranian Revolution",text:"The Shah falls. Travel to Iran collapses; fuel prices double."},
+    {start:"1979-11-04",end:"2031-01-01",type:"ban",a:["Iran"],b:["United States"],title:"US-Iran break",text:"The hostage crisis ends direct flights between the United States and Iran."},
+    {start:"1980-09-22",end:"1988-08-20",type:"demand",cities:["BGW","BSR","THR","ABD","AWZ"],mult:0.3,title:"Iran-Iraq War",text:"War between Iran and Iraq disrupts the Gulf."},
+    {start:"1981-09-27",end:"2031-01-01",type:"pair",pairs:[["LBG","LYS"]],mult:0.6,title:"TGV opens",text:"France's high-speed TGV links Paris and Lyon in 2 hours."},
+    {start:"1982-04-02",end:"1990-02-15",type:"ban",a:["United Kingdom"],b:["Argentina"],title:"Falklands War",text:"War over the Falklands ends flights between Britain and Argentina."},
+    {start:"1986-10-02",end:"1991-07-10",type:"ban",a:["South Africa"],b:["United States"],title:"US sanctions on South Africa",text:"US anti-apartheid sanctions ban South African flights to the United States."},
+    {start:"1989-11-09",end:"1989-12-31",type:"news",title:"Fall of the Berlin Wall",text:"The Berlin Wall falls. Eastern Europe opens up over the next two years."},
+    {start:"1990-08-02",end:"1991-03-01",type:"closed",cities:["KWI"],title:"Iraq invades Kuwait",text:"Iraq invades Kuwait. Kuwait City is closed; fuel prices spike and the world economy slows."},
+    {start:"1990-08-02",end:"2003-06-01",type:"closed",cities:["BGW","BSR"],title:"Sanctions on Iraq",text:"UN sanctions close Iraq to international flights.",silent:true},
+    {start:"1990-08-02",end:"1991-06-01",type:"demand",world:true,mult:0.9,title:"Gulf War slowdown",text:"",silent:true},
+    {start:"1991-06-25",end:"1996-01-01",type:"demand",cities:["SPU","DBV","ZAG","SJJ","BEG","LJU","SKP","TIV"],mult:0.1,title:"Yugoslav Wars",text:"Yugoslavia breaks apart in war. The Croatian coast's tourist trade vanishes for years."},
+    {start:"1992-04-15",end:"1999-04-05",type:"closed",cities:["TIP"],title:"UN air embargo on Libya",text:"After Lockerbie, the UN bans flights to Libya."},
+    {start:"1992-05-30",end:"1995-12-01",type:"closed",cities:["BEG"],title:"Sanctions on Yugoslavia",text:"UN sanctions close Belgrade."},
+    {start:"1992-04-21",end:"2031-01-01",type:"pair",pairs:[["MAD","SVQ"]],mult:0.6,title:"AVE opens",text:"Spain's AVE high-speed line links Madrid and Seville."},
+    {start:"1994-11-14",end:"2031-01-01",type:"pair",pairs:[["LHR","LBG"],["LHR","BRU"]],mult:0.5,title:"Eurostar opens",text:"Trains through the Channel Tunnel link London with Paris and Brussels."},
+    {start:"1997-07-02",end:"1999-01-01",type:"demand",regions:["Southeast Asia","East Asia"],mult:0.8,title:"Asian financial crisis",text:"Currencies collapse across Asia. Travel demand falls."},
+    {start:"1999-03-24",end:"1999-06-11",type:"closed",cities:["BEG"],title:"Kosovo War",text:"NATO air strikes close Belgrade."},
+    {start:"2001-09-11",end:"2001-09-25",type:"closed",countries:["United States"],title:"September 11 attacks",text:"Terror attacks on New York and Washington. US airspace is closed; air travel will be slow to recover."},
+    {start:"2001-09-25",end:"2003-09-01",type:"demand",world:true,mult:0.85,silent:true,title:"After September 11",text:""},
+    {start:"2001-09-25",end:"2003-09-01",type:"demand",countries:["United States"],mult:0.9,silent:true,title:"After September 11",text:""},
+    {start:"2003-03-20",end:"2003-06-01",type:"demand",regions:["Middle East"],mult:0.7,title:"Iraq War",text:"The US-led invasion of Iraq depresses Middle East travel."},
+    {start:"2003-03-15",end:"2003-07-15",type:"demand",cities:["HKG","SIN","PEK","YYZ","TSA","CAN"],mult:0.35,title:"SARS outbreak",text:"A new respiratory virus empties flights to Hong Kong, Singapore, Beijing and Toronto."},
+    {start:"2004-04-01",end:"2031-01-01",type:"pair",pairs:[["GMP","PUS"]],mult:0.6,title:"KTX opens",text:"Korea's KTX high-speed rail links Seoul and Busan."},
+    {start:"2007-01-05",end:"2031-01-01",type:"pair",pairs:[["TSA","KHH"]],mult:0.4,title:"Taiwan High Speed Rail",text:"High-speed rail links Taipei and Kaohsiung."},
+    {start:"2008-09-15",end:"2010-01-01",type:"demand",world:true,mult:0.9,title:"Global financial crisis",text:"Lehman Brothers collapses. Premium travel falls first."},
+    {start:"2010-04-15",end:"2010-04-22",type:"closed",regions:["Western Europe"],title:"Volcanic ash cloud",text:"Ash from Iceland's Eyjafjallajökull closes most of European airspace for a week."},
+    {start:"2011-01-25",end:"2013-01-01",type:"demand",cities:["CAI","HBE","LXR","ASW","HRG","SSH","TUN","MIR"],mult:0.6,title:"Arab Spring",text:"Uprisings in Tunisia and Egypt scare away tourists."},
+    {start:"2011-02-17",end:"2012-01-01",type:"closed",cities:["TIP"],title:"Libyan civil war",text:"War closes Tripoli."},
+    {start:"2011-06-30",end:"2031-01-01",type:"pair",pairs:[["PEK","SHA"]],mult:0.6,title:"Beijing-Shanghai high-speed rail",text:"China's high-speed line links Beijing and Shanghai in under 5 hours."},
+    {start:"2012-06-01",end:"2031-01-01",type:"closed",cities:["DAM"],title:"Syrian civil war",text:"Most airlines stop flying to Damascus."},
+    {start:"2014-03-18",end:"2031-01-01",type:"closed",cities:["SIP"],title:"Crimea annexed",text:"Russia annexes Crimea. Simferopol closes to international airlines."},
+    {start:"2014-08-01",end:"2015-11-01",type:"demand",cities:["FNA","ROB","CKY"],mult:0.35,title:"Ebola outbreak",text:"Ebola in West Africa: many airlines suspend flights to Freetown, Monrovia and Conakry."},
+    {start:"2015-03-26",end:"2031-01-01",type:"closed",cities:["SAH","ADE"],title:"War in Yemen",text:"War closes Yemen to most flights."},
+    {start:"2015-11-04",end:"2019-10-01",type:"ban",a:["United Kingdom","Russia"],b:["Egypt"],cityLimit:["SSH"],title:"Sharm el-Sheikh ban",text:"After a bomb downs a Russian jet, Britain and Russia stop flights to Sharm el-Sheikh."},
+    {start:"2016-08-31",end:"2031-01-01",type:"news",title:"US-Cuba flights resume",text:"Scheduled flights between the US and Cuba resume after 54 years."},
+    {start:"2017-06-05",end:"2021-01-05",type:"ban",a:["Qatar"],b:["Saudi Arabia","United Arab Emirates","Bahrain","Egypt"],title:"Gulf blockade of Qatar",text:"Saudi Arabia, the UAE, Bahrain and Egypt cut all flights with Qatar."},
+    {start:"2020-03-15",end:"2020-07-01",type:"demand",world:true,mult:0.08,title:"COVID-19 pandemic",text:"Borders close around the world. Air travel almost stops."},
+    {start:"2020-07-01",end:"2021-01-01",type:"demand",world:true,mult:0.35,silent:true,title:"COVID-19",text:""},
+    {start:"2021-01-01",end:"2022-01-01",type:"demand",world:true,mult:0.5,silent:true,title:"COVID-19",text:""},
+    {start:"2022-01-01",end:"2023-01-01",type:"demand",world:true,mult:0.8,silent:true,title:"COVID-19 recovery",text:""},
+    {start:"2023-01-01",end:"2024-01-01",type:"demand",world:true,mult:0.93,silent:true,title:"COVID-19 recovery",text:""},
+    {start:"2022-02-24",end:"2031-01-01",type:"closed",countries:["Ukraine"],title:"Russian invasion of Ukraine",text:"Russia invades Ukraine. Ukrainian airspace closes; Russia and the West ban each other's airlines."},
+    {start:"2022-02-27",end:"2031-01-01",type:"ban",a:["Russia","Belarus"],b:"WEST_2022",title:"Russia sanctions",text:"",silent:true},
+    {start:"2023-10-07",end:"2025-01-01",type:"demand",cities:["TLV","ETM","HFA"],mult:0.4,title:"Israel-Gaza war",text:"War in Gaza: many airlines suspend flights to Tel Aviv."},
+    {start:"2023-04-15",end:"2031-01-01",type:"closed",cities:["KRT"],title:"War in Sudan",text:"Fighting in Khartoum closes its airport."},
+    {start:"2025-04-24",end:"2031-01-01",type:"ban",a:["India"],b:["Pakistan"],title:"India-Pakistan airspace bans",text:"After the Pahalgam attack, India and Pakistan close their airspace to each other's airlines."},
+    {start:"2025-06-13",end:"2025-06-25",type:"closed",countries:["Israel","Iran","Iraq","Jordan"],title:"Israel-Iran war",text:"Twelve days of war close airspace across the Levant and Iran."},
+    {start:"2026-02-28",end:"2026-04-10",type:"closed",countries:["Iran","Iraq","Israel","Jordan","Kuwait","Bahrain","Qatar","United Arab Emirates"],title:"Strikes on Iran",text:"US and Israeli strikes on Iran close airspace across the Gulf. Dubai, Abu Dhabi and Doha shut down; the Strait of Hormuz closes and fuel prices jump."},
+  ];
+  root.WORLD = W;
+})(typeof window !== "undefined" ? window : globalThis);

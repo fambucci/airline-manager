@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3]
 
-[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/Main.cs" id="1_main"]
 
 [node name="Main" type="Control"]
 layout_mode = 3
@@ -11,33 +11,28 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_main")
 
-[node name="TopBar" type="HBoxContainer" parent="."]
+[node name="Box" type="VBoxContainer" parent="."]
 layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_left = 16.0
-offset_top = 12.0
-offset_right = -16.0
-offset_bottom = 48.0
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -400.0
+offset_top = -40.0
+offset_right = 400.0
+offset_bottom = 40.0
 grow_horizontal = 2
-theme_override_constants/separation = 24
+grow_vertical = 2
 
-[node name="Title" type="Label" parent="TopBar"]
+[node name="Title" type="Label" parent="Box"]
 layout_mode = 2
+theme_override_font_sizes/font_size = 32
 text = "Airline Manager"
+horizontal_alignment = 1
 
-[node name="DayLabel" type="Label" parent="TopBar"]
+[node name="Status" type="Label" parent="Box"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Day 1"
-
-[node name="MoneyLabel" type="Label" parent="TopBar"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Cash: $0"
-
-[node name="NextDayButton" type="Button" parent="TopBar"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Next Day"
+text = "Loading..."
+horizontal_alignment = 1

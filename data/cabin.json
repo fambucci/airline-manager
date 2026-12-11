@@ -1,0 +1,168 @@
+{
+ "_note": "Cabin products fixed when an aircraft is bought (seat pitch, premium seat, entertainment; costs per seat in 2025 $), on-board service levels chosen per route (cost per passenger-hour), and hub amenities (setup and per-turn running cost).",
+ "cabin": {
+  "pitch": [
+   {
+    "name": "Tight (more seats)",
+    "f": 1.08,
+    "c": -0.07
+   },
+   {
+    "name": "Standard",
+    "f": 1,
+    "c": 0
+   },
+   {
+    "name": "Roomy",
+    "f": 0.92,
+    "c": 0.07
+   }
+  ],
+  "seat": [
+   {
+    "name": "Standard premium seat",
+    "from": 1945,
+    "cost": 0
+   },
+   {
+    "name": "Sleeperette recliner",
+    "from": 1950,
+    "cost": 15000
+   },
+   {
+    "name": "Angled sleeper",
+    "from": 1985,
+    "cost": 70000
+   },
+   {
+    "name": "Lie-flat bed",
+    "from": 1998,
+    "cost": 160000
+   },
+   {
+    "name": "Private suite",
+    "from": 2007,
+    "cost": 400000
+   }
+  ],
+  "ife": [
+   {
+    "name": "None",
+    "from": 1945,
+    "cost": 0
+   },
+   {
+    "name": "Music and magazines",
+    "from": 1950,
+    "cost": 150
+   },
+   {
+    "name": "Projected movies",
+    "from": 1961,
+    "cost": 500
+   },
+   {
+    "name": "Overhead screens",
+    "from": 1980,
+    "cost": 900
+   },
+   {
+    "name": "Seatback screens",
+    "from": 1991,
+    "cost": 2500
+   },
+   {
+    "name": "On-demand entertainment",
+    "from": 2002,
+    "cost": 4000
+   },
+   {
+    "name": "On-demand and Wi-Fi",
+    "from": 2010,
+    "cost": 5500
+   }
+  ]
+ },
+ "service": {
+  "meal": [
+   {
+    "cost": 0
+   },
+   {
+    "cost": 3
+   },
+   {
+    "cost": 11
+   },
+   {
+    "cost": 28
+   }
+  ],
+  "drink": [
+   {
+    "cost": 0
+   },
+   {
+    "cost": 1.2
+   },
+   {
+    "cost": 5
+   }
+  ],
+  "extra": [
+   {
+    "cost": 0,
+    "from": 1945
+   },
+   {
+    "cost": 1,
+    "from": 1945
+   },
+   {
+    "cost": 4,
+    "from": 1965
+   },
+   {
+    "cost": 9,
+    "from": 1995
+   }
+  ]
+ },
+ "amenities": {
+  "lounge": {
+   "name": "Premium lounge",
+   "from": 1950,
+   "setup": 600000,
+   "run": 40000,
+   "desc": "First and business travellers prefer your flights from here"
+  },
+  "maintBase": {
+   "name": "Maintenance base",
+   "from": 1945,
+   "setup": 6000000,
+   "run": 180000,
+   "desc": "Maintenance 15% cheaper and slower wear for aircraft based here"
+  },
+  "catering": {
+   "name": "Catering kitchen",
+   "from": 1945,
+   "setup": 1200000,
+   "run": 50000,
+   "desc": "Passenger service 20% cheaper on flights from here"
+  },
+  "terminal": {
+   "name": "Own gates",
+   "from": 1945,
+   "setup": 3500000,
+   "run": 120000,
+   "desc": "3 more departures an hour for you here"
+  },
+  "ground": {
+   "name": "Own ground handling",
+   "from": 1945,
+   "setup": 900000,
+   "run": 70000,
+   "desc": "Airport costs 10% lower here and 10 minutes faster turnarounds"
+  }
+ }
+}

@@ -1,0 +1,1400 @@
+{
+ "_note": "Real airlines founded on their real dates (year = start of operations, size 1-5), how each kind of airline behaves (fare and pay factors, ad level, maintenance, catering, cash reserve), and words for naming random startups.",
+ "real": [
+  {
+   "name": "Pan American World Airways",
+   "code": "PA",
+   "year": 1927,
+   "home": "LGA",
+   "kind": "flag",
+   "size": 5,
+   "color": "#1f6fb7"
+  },
+  {
+   "name": "American Airlines",
+   "code": "AA",
+   "year": 1930,
+   "home": "LGA",
+   "kind": "legacy",
+   "size": 5,
+   "color": "#b8bec4"
+  },
+  {
+   "name": "United Air Lines",
+   "code": "UA",
+   "year": 1931,
+   "home": "MDW",
+   "kind": "legacy",
+   "size": 5,
+   "color": "#0b3d91"
+  },
+  {
+   "name": "Transcontinental & Western Air",
+   "code": "TW",
+   "year": 1930,
+   "home": "MCI",
+   "kind": "legacy",
+   "size": 4,
+   "color": "#b22234"
+  },
+  {
+   "name": "Eastern Air Lines",
+   "code": "EA",
+   "year": 1930,
+   "home": "MIA",
+   "kind": "legacy",
+   "size": 4,
+   "color": "#2b6cb0"
+  },
+  {
+   "name": "Delta Air Lines",
+   "code": "DL",
+   "year": 1929,
+   "home": "ATL",
+   "kind": "legacy",
+   "size": 3,
+   "color": "#c01933"
+  },
+  {
+   "name": "Northwest Airlines",
+   "code": "NW",
+   "year": 1926,
+   "home": "MSP",
+   "kind": "legacy",
+   "size": 3,
+   "color": "#d0202f"
+  },
+  {
+   "name": "Braniff Airways",
+   "code": "BN",
+   "year": 1930,
+   "home": "DAL",
+   "kind": "legacy",
+   "size": 2,
+   "color": "#1c7fbf"
+  },
+  {
+   "name": "Capital Airlines",
+   "code": "CA",
+   "year": 1936,
+   "home": "DCA",
+   "kind": "legacy",
+   "size": 2,
+   "color": "#355e3b"
+  },
+  {
+   "name": "National Airlines",
+   "code": "NA",
+   "year": 1934,
+   "home": "MIA",
+   "kind": "legacy",
+   "size": 2,
+   "color": "#e3a21a"
+  },
+  {
+   "name": "Western Air Lines",
+   "code": "WA",
+   "year": 1926,
+   "home": "LAX",
+   "kind": "legacy",
+   "size": 2,
+   "color": "#a4161a"
+  },
+  {
+   "name": "Continental Airlines",
+   "code": "CO",
+   "year": 1934,
+   "home": "DEN",
+   "kind": "legacy",
+   "size": 2,
+   "color": "#b8860b"
+  },
+  {
+   "name": "Alaska Airlines",
+   "code": "AS",
+   "year": 1932,
+   "home": "ANC",
+   "kind": "regional",
+   "size": 1,
+   "color": "#004b87"
+  },
+  {
+   "name": "Hawaiian Airlines",
+   "code": "HA",
+   "year": 1929,
+   "home": "HNL",
+   "kind": "regional",
+   "size": 1,
+   "color": "#5b2c86"
+  },
+  {
+   "name": "Trans-Canada Air Lines",
+   "code": "TC",
+   "year": 1937,
+   "home": "YUL",
+   "kind": "flag",
+   "size": 3,
+   "color": "#d52b1e"
+  },
+  {
+   "name": "Canadian Pacific Air Lines",
+   "code": "CP",
+   "year": 1942,
+   "home": "YVR",
+   "kind": "legacy",
+   "size": 2,
+   "color": "#e65c00"
+  },
+  {
+   "name": "Aeronaves de México",
+   "code": "AM",
+   "year": 1934,
+   "home": "MEX",
+   "kind": "legacy",
+   "size": 1,
+   "color": "#0b2343"
+  },
+  {
+   "name": "Mexicana",
+   "code": "MX",
+   "year": 1921,
+   "home": "MEX",
+   "kind": "flag",
+   "size": 2,
+   "color": "#00843d"
+  },
+  {
+   "name": "Cubana",
+   "code": "CU",
+   "year": 1929,
+   "home": "HAV",
+   "kind": "flag",
+   "size": 1,
+   "color": "#002a8f"
+  },
+  {
+   "name": "Avianca",
+   "code": "AV",
+   "year": 1919,
+   "home": "BOG",
+   "kind": "flag",
+   "size": 2,
+   "color": "#d71920"
+  },
+  {
+   "name": "Faucett",
+   "code": "CF",
+   "year": 1928,
+   "home": "LIM",
+   "kind": "flag",
+   "size": 1,
+   "color": "#1b5e20"
+  },
+  {
+   "name": "Varig",
+   "code": "RG",
+   "year": 1927,
+   "home": "POA",
+   "kind": "flag",
+   "size": 2,
+   "color": "#003da5"
+  },
+  {
+   "name": "Panair do Brasil",
+   "code": "PB",
+   "year": 1930,
+   "home": "SDU",
+   "kind": "flag",
+   "size": 2,
+   "color": "#2e7d32"
+  },
+  {
+   "name": "LAN Chile",
+   "code": "LA",
+   "year": 1929,
+   "home": "SCL",
+   "kind": "flag",
+   "size": 1,
+   "color": "#002d72"
+  },
+  {
+   "name": "Pluna",
+   "code": "PU",
+   "year": 1936,
+   "home": "MVD",
+   "kind": "flag",
+   "size": 1,
+   "color": "#1565c0"
+  },
+  {
+   "name": "British Overseas Airways Corporation",
+   "code": "BO",
+   "year": 1939,
+   "home": "LHR",
+   "kind": "flag",
+   "size": 5,
+   "color": "#003a70"
+  },
+  {
+   "name": "KLM",
+   "code": "KL",
+   "year": 1919,
+   "home": "AMS",
+   "kind": "flag",
+   "size": 4,
+   "color": "#00a1de"
+  },
+  {
+   "name": "Air France",
+   "code": "AF",
+   "year": 1933,
+   "home": "LBG",
+   "kind": "flag",
+   "size": 4,
+   "color": "#002157"
+  },
+  {
+   "name": "Sabena",
+   "code": "SN",
+   "year": 1923,
+   "home": "BRU",
+   "kind": "flag",
+   "size": 3,
+   "color": "#1d4f91"
+  },
+  {
+   "name": "Swissair",
+   "code": "SR",
+   "year": 1931,
+   "home": "ZRH",
+   "kind": "flag",
+   "size": 3,
+   "color": "#e30613"
+  },
+  {
+   "name": "Aer Lingus",
+   "code": "EI",
+   "year": 1936,
+   "home": "DUB",
+   "kind": "flag",
+   "size": 1,
+   "color": "#00843d"
+  },
+  {
+   "name": "Iberia",
+   "code": "IB",
+   "year": 1927,
+   "home": "MAD",
+   "kind": "flag",
+   "size": 2,
+   "color": "#d7192d"
+  },
+  {
+   "name": "TAP",
+   "code": "TP",
+   "year": 1945,
+   "home": "LIS",
+   "kind": "flag",
+   "size": 1,
+   "color": "#c8102e"
+  },
+  {
+   "name": "Aero O/Y",
+   "code": "AY",
+   "year": 1923,
+   "home": "HEL",
+   "kind": "flag",
+   "size": 1,
+   "color": "#0b1560"
+  },
+  {
+   "name": "Flugfélag Íslands",
+   "code": "FI",
+   "year": 1937,
+   "home": "KEF",
+   "kind": "flag",
+   "size": 1,
+   "color": "#002f6c"
+  },
+  {
+   "name": "LOT Polish Airlines",
+   "code": "LO",
+   "year": 1929,
+   "home": "WAW",
+   "kind": "flag",
+   "size": 1,
+   "color": "#11397e"
+  },
+  {
+   "name": "Czechoslovak Airlines",
+   "code": "OK",
+   "year": 1923,
+   "home": "PRG",
+   "kind": "flag",
+   "size": 1,
+   "color": "#d7141a"
+  },
+  {
+   "name": "Aeroflot",
+   "code": "SU",
+   "year": 1932,
+   "home": "VKO",
+   "kind": "flag",
+   "size": 5,
+   "color": "#0d3b8c"
+  },
+  {
+   "name": "Turkish State Airlines",
+   "code": "TK",
+   "year": 1933,
+   "home": "IST",
+   "kind": "flag",
+   "size": 1,
+   "color": "#c8102e"
+  },
+  {
+   "name": "Misr Airwork",
+   "code": "MS",
+   "year": 1932,
+   "home": "CAI",
+   "kind": "flag",
+   "size": 1,
+   "color": "#00205b"
+  },
+  {
+   "name": "Middle East Airlines",
+   "code": "ME",
+   "year": 1945,
+   "home": "BEY",
+   "kind": "flag",
+   "size": 1,
+   "color": "#00843d"
+  },
+  {
+   "name": "Iraqi Airways",
+   "code": "IA",
+   "year": 1945,
+   "home": "BGW",
+   "kind": "flag",
+   "size": 1,
+   "color": "#006747"
+  },
+  {
+   "name": "Ethiopian Air Lines",
+   "code": "ET",
+   "year": 1945.9,
+   "home": "ADD",
+   "kind": "flag",
+   "size": 1,
+   "color": "#078930"
+  },
+  {
+   "name": "South African Airways",
+   "code": "SA",
+   "year": 1934,
+   "home": "JNB",
+   "kind": "flag",
+   "size": 2,
+   "color": "#f37021"
+  },
+  {
+   "name": "Air India",
+   "code": "AI",
+   "year": 1932,
+   "home": "BOM",
+   "kind": "flag",
+   "size": 2,
+   "color": "#c8102e"
+  },
+  {
+   "name": "China National Aviation Corporation",
+   "code": "CN",
+   "year": 1929,
+   "home": "SHA",
+   "kind": "flag",
+   "size": 2,
+   "color": "#c8102e"
+  },
+  {
+   "name": "Philippine Air Lines",
+   "code": "PR",
+   "year": 1941,
+   "home": "MNL",
+   "kind": "flag",
+   "size": 1,
+   "color": "#0038a8"
+  },
+  {
+   "name": "Qantas Empire Airways",
+   "code": "QF",
+   "year": 1920,
+   "home": "SYD",
+   "kind": "flag",
+   "size": 3,
+   "color": "#e40000"
+  },
+  {
+   "name": "Australian National Airways",
+   "code": "AN",
+   "year": 1936,
+   "home": "MEL",
+   "kind": "legacy",
+   "size": 2,
+   "color": "#13294b"
+  },
+  {
+   "name": "Tasman Empire Airways",
+   "code": "TE",
+   "year": 1940,
+   "home": "AKL",
+   "kind": "flag",
+   "size": 1,
+   "color": "#00247d"
+  },
+  {
+   "name": "LACSA",
+   "code": "LR",
+   "year": 1945.9,
+   "home": "SJO",
+   "kind": "flag",
+   "size": 1,
+   "color": "#009639"
+  },
+  {
+   "name": "British European Airways",
+   "code": "BE",
+   "year": 1946,
+   "home": "LHR",
+   "kind": "flag",
+   "size": 3,
+   "color": "#c8102e"
+  },
+  {
+   "name": "Cathay Pacific",
+   "code": "CX",
+   "year": 1946.2,
+   "home": "HKG",
+   "kind": "legacy",
+   "size": 1,
+   "color": "#006564"
+  },
+  {
+   "name": "Maszovlet",
+   "code": "MA",
+   "year": 1946.3,
+   "home": "BUD",
+   "kind": "flag",
+   "size": 1,
+   "color": "#d71920"
+  },
+  {
+   "name": "Trans Australia Airlines",
+   "code": "TN",
+   "year": 1946.6,
+   "home": "MEL",
+   "kind": "flag",
+   "size": 2,
+   "color": "#e57200"
+  },
+  {
+   "name": "Scandinavian Airlines System",
+   "code": "SK",
+   "year": 1946.6,
+   "home": "CPH",
+   "kind": "flag",
+   "size": 3,
+   "color": "#000f9f"
+  },
+  {
+   "name": "Alitalia",
+   "code": "AZ",
+   "year": 1946.7,
+   "home": "CIA",
+   "kind": "flag",
+   "size": 2,
+   "color": "#006643"
+  },
+  {
+   "name": "Saudi Arabian Airlines",
+   "code": "SV",
+   "year": 1946.8,
+   "home": "JED",
+   "kind": "flag",
+   "size": 1,
+   "color": "#00684a"
+  },
+  {
+   "name": "East African Airways",
+   "code": "EC",
+   "year": 1946.1,
+   "home": "NBO",
+   "kind": "flag",
+   "size": 1,
+   "color": "#b71c1c"
+  },
+  {
+   "name": "Air Algérie",
+   "code": "AH",
+   "year": 1947,
+   "home": "ALG",
+   "kind": "flag",
+   "size": 1,
+   "color": "#d7192d"
+  },
+  {
+   "name": "Air Ceylon",
+   "code": "AE",
+   "year": 1947.8,
+   "home": "CMB",
+   "kind": "flag",
+   "size": 1,
+   "color": "#00205b"
+  },
+  {
+   "name": "JAT Yugoslav Airlines",
+   "code": "JU",
+   "year": 1947.4,
+   "home": "BEG",
+   "kind": "flag",
+   "size": 1,
+   "color": "#00205b"
+  },
+  {
+   "name": "TABSO",
+   "code": "LZ",
+   "year": 1947.5,
+   "home": "SOF",
+   "kind": "flag",
+   "size": 1,
+   "color": "#00966e"
+  },
+  {
+   "name": "Malayan Airways",
+   "code": "ML",
+   "year": 1947.4,
+   "home": "SIN",
+   "kind": "flag",
+   "size": 1,
+   "color": "#1a5fb4"
+  },
+  {
+   "name": "Copa",
+   "code": "CM",
+   "year": 1947.5,
+   "home": "PTY",
+   "kind": "flag",
+   "size": 1,
+   "color": "#00335b"
+  },
+  {
+   "name": "Piedmont Airlines",
+   "code": "PI",
+   "year": 1948.2,
+   "home": "CLT",
+   "kind": "regional",
+   "size": 1,
+   "color": "#1d3f73"
+  },
+  {
+   "name": "El Al",
+   "code": "LY",
+   "year": 1948.9,
+   "home": "TLV",
+   "kind": "flag",
+   "size": 1,
+   "color": "#003da5"
+  },
+  {
+   "name": "Korean National Airlines",
+   "code": "KN",
+   "year": 1948.8,
+   "home": "GMP",
+   "kind": "flag",
+   "size": 1,
+   "color": "#00256c"
+  },
+  {
+   "name": "Pacific Southwest Airlines",
+   "code": "PS",
+   "year": 1949.4,
+   "home": "SAN",
+   "kind": "lcc",
+   "size": 1,
+   "color": "#ff5a1f"
+  },
+  {
+   "name": "Allegheny Airlines",
+   "code": "AL",
+   "year": 1949,
+   "home": "PIT",
+   "kind": "regional",
+   "size": 1,
+   "color": "#14315f"
+  },
+  {
+   "name": "Garuda Indonesian Airways",
+   "code": "GA",
+   "year": 1949.9,
+   "home": "CGK",
+   "kind": "flag",
+   "size": 1,
+   "color": "#00598e"
+  },
+  {
+   "name": "CAAC",
+   "code": "CJ",
+   "year": 1949.9,
+   "home": "PEK",
+   "kind": "flag",
+   "size": 2,
+   "color": "#c8102e"
+  },
+  {
+   "name": "Aerolíneas Argentinas",
+   "code": "AR",
+   "year": 1950.4,
+   "home": "EZE",
+   "kind": "flag",
+   "size": 2,
+   "color": "#1b75bb"
+  },
+  {
+   "name": "Gulf Aviation",
+   "code": "GF",
+   "year": 1950.3,
+   "home": "BAH",
+   "kind": "flag",
+   "size": 1,
+   "color": "#a6192e"
+  },
+  {
+   "name": "Ozark Air Lines",
+   "code": "OZ",
+   "year": 1950.7,
+   "home": "STL",
+   "kind": "regional",
+   "size": 1,
+   "color": "#0e7c3a"
+  },
+  {
+   "name": "Frontier Airlines",
+   "code": "FL",
+   "year": 1950.5,
+   "home": "DEN",
+   "kind": "regional",
+   "size": 1,
+   "color": "#00563f"
+  },
+  {
+   "name": "Japan Air Lines",
+   "code": "JL",
+   "year": 1951.6,
+   "home": "HND",
+   "kind": "flag",
+   "size": 2,
+   "color": "#c8102e"
+  },
+  {
+   "name": "All Nippon Airways",
+   "code": "NH",
+   "year": 1952.9,
+   "home": "HND",
+   "kind": "legacy",
+   "size": 1,
+   "color": "#13448f"
+  },
+  {
+   "name": "Indian Airlines",
+   "code": "IC",
+   "year": 1953.6,
+   "home": "DEL",
+   "kind": "flag",
+   "size": 2,
+   "color": "#e35205"
+  },
+  {
+   "name": "Dan-Air",
+   "code": "DA",
+   "year": 1953.5,
+   "home": "LHR",
+   "kind": "leisure",
+   "size": 1,
+   "color": "#1f3c88"
+  },
+  {
+   "name": "Kuwait Airways",
+   "code": "KU",
+   "year": 1954.3,
+   "home": "KWI",
+   "kind": "flag",
+   "size": 1,
+   "color": "#004c97"
+  },
+  {
+   "name": "Pakistan International Airlines",
+   "code": "PK",
+   "year": 1955.2,
+   "home": "KHI",
+   "kind": "flag",
+   "size": 2,
+   "color": "#006a4e"
+  },
+  {
+   "name": "Lufthansa",
+   "code": "LH",
+   "year": 1955.3,
+   "home": "FRA",
+   "kind": "flag",
+   "size": 3,
+   "color": "#05164d"
+  },
+  {
+   "name": "Condor",
+   "code": "DF",
+   "year": 1955.9,
+   "home": "FRA",
+   "kind": "leisure",
+   "size": 1,
+   "color": "#f2a900"
+  },
+  {
+   "name": "LTU",
+   "code": "LT",
+   "year": 1955.6,
+   "home": "DUS",
+   "kind": "leisure",
+   "size": 1,
+   "color": "#c8102e"
+  },
+  {
+   "name": "Austrian Airlines",
+   "code": "OS",
+   "year": 1957.4,
+   "home": "VIE",
+   "kind": "flag",
+   "size": 1,
+   "color": "#d71920"
+  },
+  {
+   "name": "Royal Air Maroc",
+   "code": "AT",
+   "year": 1957.5,
+   "home": "CMN",
+   "kind": "flag",
+   "size": 1,
+   "color": "#c8102e"
+  },
+  {
+   "name": "Olympic Airways",
+   "code": "OA",
+   "year": 1957.1,
+   "home": "ATH",
+   "kind": "flag",
+   "size": 2,
+   "color": "#003f87"
+  },
+  {
+   "name": "Ghana Airways",
+   "code": "GH",
+   "year": 1958.6,
+   "home": "ACC",
+   "kind": "flag",
+   "size": 1,
+   "color": "#e8112d"
+  },
+  {
+   "name": "Air Inter",
+   "code": "IT",
+   "year": 1958.5,
+   "home": "LBG",
+   "kind": "legacy",
+   "size": 2,
+   "color": "#1e3f8a"
+  },
+  {
+   "name": "Nigeria Airways",
+   "code": "WT",
+   "year": 1958.8,
+   "home": "LOS",
+   "kind": "flag",
+   "size": 1,
+   "color": "#008751"
+  },
+  {
+   "name": "Interflug",
+   "code": "IF",
+   "year": 1958.9,
+   "home": "LEJ",
+   "kind": "flag",
+   "size": 1,
+   "color": "#00508f"
+  },
+  {
+   "name": "China Airlines",
+   "code": "CI",
+   "year": 1959.9,
+   "home": "TSA",
+   "kind": "flag",
+   "size": 1,
+   "color": "#c8102e"
+  },
+  {
+   "name": "Thai Airways",
+   "code": "TG",
+   "year": 1960.3,
+   "home": "DMK",
+   "kind": "flag",
+   "size": 2,
+   "color": "#5c2d91"
+  },
+  {
+   "name": "VIASA",
+   "code": "VA",
+   "year": 1960.9,
+   "home": "CCS",
+   "kind": "flag",
+   "size": 1,
+   "color": "#f47920"
+  },
+  {
+   "name": "Air Afrique",
+   "code": "RK",
+   "year": 1961.3,
+   "home": "ABJ",
+   "kind": "flag",
+   "size": 1,
+   "color": "#00843d"
+  },
+  {
+   "name": "Britannia Airways",
+   "code": "BY",
+   "year": 1962,
+   "home": "LHR",
+   "kind": "leisure",
+   "size": 1,
+   "color": "#003a70"
+  },
+  {
+   "name": "Iran Air",
+   "code": "IR",
+   "year": 1962.2,
+   "home": "THR",
+   "kind": "flag",
+   "size": 1,
+   "color": "#0059a6"
+  },
+  {
+   "name": "Royal Jordanian",
+   "code": "RJ",
+   "year": 1963.8,
+   "home": "AMM",
+   "kind": "flag",
+   "size": 1,
+   "color": "#a77f2d"
+  },
+  {
+   "name": "Laker Airways",
+   "code": "GK",
+   "year": 1966.2,
+   "home": "LHR",
+   "kind": "leisure",
+   "size": 1,
+   "color": "#c8102e"
+  },
+  {
+   "name": "Korean Air",
+   "code": "KE",
+   "year": 1969.2,
+   "home": "GMP",
+   "kind": "flag",
+   "size": 2,
+   "color": "#00a9e0"
+  },
+  {
+   "name": "British Caledonian",
+   "code": "BR",
+   "year": 1970.9,
+   "home": "LHR",
+   "kind": "legacy",
+   "size": 2,
+   "color": "#0b2a5b"
+  },
+  {
+   "name": "Southwest Airlines",
+   "code": "WN",
+   "year": 1971.5,
+   "home": "DAL",
+   "kind": "lcc",
+   "size": 1,
+   "color": "#304cb2"
+  },
+  {
+   "name": "Singapore Airlines",
+   "code": "SQ",
+   "year": 1972.8,
+   "home": "SIN",
+   "kind": "flag",
+   "size": 3,
+   "color": "#f0aa00"
+  },
+  {
+   "name": "Malaysian Airline System",
+   "code": "MH",
+   "year": 1972.8,
+   "home": "KUL",
+   "kind": "flag",
+   "size": 2,
+   "color": "#c8102e"
+  },
+  {
+   "name": "TAM",
+   "code": "JJ",
+   "year": 1976,
+   "home": "CGH",
+   "kind": "regional",
+   "size": 1,
+   "color": "#d71920"
+  },
+  {
+   "name": "Kenya Airways",
+   "code": "KQ",
+   "year": 1977.1,
+   "home": "NBO",
+   "kind": "flag",
+   "size": 1,
+   "color": "#b71c1c"
+  },
+  {
+   "name": "Air Florida",
+   "code": "QH",
+   "year": 1977,
+   "home": "MIA",
+   "kind": "lcc",
+   "size": 1,
+   "color": "#00a3e0"
+  },
+  {
+   "name": "Midway Airlines",
+   "code": "ML",
+   "year": 1979.8,
+   "home": "MDW",
+   "kind": "lcc",
+   "size": 1,
+   "color": "#d62828"
+  },
+  {
+   "name": "People Express",
+   "code": "PE",
+   "year": 1981.3,
+   "home": "LGA",
+   "kind": "lcc",
+   "size": 1,
+   "color": "#6a1b9a"
+  },
+  {
+   "name": "America West Airlines",
+   "code": "HP",
+   "year": 1983.6,
+   "home": "PHX",
+   "kind": "legacy",
+   "size": 1,
+   "color": "#1e5aa8"
+  },
+  {
+   "name": "Virgin Atlantic",
+   "code": "VS",
+   "year": 1984.5,
+   "home": "LHR",
+   "kind": "legacy",
+   "size": 1,
+   "color": "#da0530"
+  },
+  {
+   "name": "Ryanair",
+   "code": "FR",
+   "year": 1985.5,
+   "home": "DUB",
+   "kind": "lcc",
+   "size": 1,
+   "color": "#073590",
+   "multi": "EU"
+  },
+  {
+   "name": "Emirates",
+   "code": "EK",
+   "year": 1985.8,
+   "home": "DXB",
+   "kind": "flag",
+   "size": 1,
+   "color": "#d71921"
+  },
+  {
+   "name": "Air China",
+   "code": "CA",
+   "year": 1988.7,
+   "home": "PEK",
+   "kind": "flag",
+   "size": 3,
+   "color": "#e60012"
+  },
+  {
+   "name": "China Eastern Airlines",
+   "code": "MU",
+   "year": 1988.6,
+   "home": "SHA",
+   "kind": "legacy",
+   "size": 2,
+   "color": "#003a8c"
+  },
+  {
+   "name": "China Southern Airlines",
+   "code": "CZ",
+   "year": 1988.9,
+   "home": "CAN",
+   "kind": "legacy",
+   "size": 2,
+   "color": "#008ccf"
+  },
+  {
+   "name": "Asiana Airlines",
+   "code": "OZ",
+   "year": 1988.9,
+   "home": "GMP",
+   "kind": "legacy",
+   "size": 1,
+   "color": "#a2a9ad"
+  },
+  {
+   "name": "EVA Air",
+   "code": "BR",
+   "year": 1991.6,
+   "home": "TSA",
+   "kind": "legacy",
+   "size": 1,
+   "color": "#1f6f3d"
+  },
+  {
+   "name": "Transaero",
+   "code": "UN",
+   "year": 1991.1,
+   "home": "VKO",
+   "kind": "legacy",
+   "size": 1,
+   "color": "#002f6c"
+  },
+  {
+   "name": "Spirit Airlines",
+   "code": "NK",
+   "year": 1992.3,
+   "home": "DTW",
+   "kind": "lcc",
+   "size": 1,
+   "color": "#ffec00"
+  },
+  {
+   "name": "Jet Airways",
+   "code": "9W",
+   "year": 1993.4,
+   "home": "BOM",
+   "kind": "legacy",
+   "size": 1,
+   "color": "#002f6c"
+  },
+  {
+   "name": "Hainan Airlines",
+   "code": "HU",
+   "year": 1993.5,
+   "home": "SYX",
+   "kind": "legacy",
+   "size": 1,
+   "color": "#c8102e"
+  },
+  {
+   "name": "ValuJet",
+   "code": "J7",
+   "year": 1993.9,
+   "home": "ATL",
+   "kind": "lcc",
+   "size": 1,
+   "color": "#2e7d32"
+  },
+  {
+   "name": "Qatar Airways",
+   "code": "QR",
+   "year": 1994.1,
+   "home": "DOH",
+   "kind": "flag",
+   "size": 1,
+   "color": "#5c0632"
+  },
+  {
+   "name": "easyJet",
+   "code": "U2",
+   "year": 1995.9,
+   "home": "LHR",
+   "kind": "lcc",
+   "size": 1,
+   "color": "#ff6600",
+   "multi": "EU"
+  },
+  {
+   "name": "WestJet",
+   "code": "WS",
+   "year": 1996.1,
+   "home": "YYC",
+   "kind": "lcc",
+   "size": 1,
+   "color": "#00a1af"
+  },
+  {
+   "name": "Cebu Pacific",
+   "code": "5J",
+   "year": 1996.2,
+   "home": "MNL",
+   "kind": "lcc",
+   "size": 1,
+   "color": "#ffc20e"
+  },
+  {
+   "name": "JetBlue Airways",
+   "code": "B6",
+   "year": 2000.1,
+   "home": "LGA",
+   "kind": "lcc",
+   "size": 1,
+   "color": "#003876"
+  },
+  {
+   "name": "Virgin Blue",
+   "code": "DJ",
+   "year": 2000.7,
+   "home": "BNE",
+   "kind": "lcc",
+   "size": 1,
+   "color": "#cc0000"
+  },
+  {
+   "name": "Gol",
+   "code": "G3",
+   "year": 2001.1,
+   "home": "CGH",
+   "kind": "lcc",
+   "size": 1,
+   "color": "#ff6600"
+  },
+  {
+   "name": "AirAsia",
+   "code": "AK",
+   "year": 2001.9,
+   "home": "KUL",
+   "kind": "lcc",
+   "size": 1,
+   "color": "#e31f26",
+   "multi": "SEA"
+  },
+  {
+   "name": "Norwegian Air Shuttle",
+   "code": "DY",
+   "year": 2002.7,
+   "home": "OSL",
+   "kind": "lcc",
+   "size": 1,
+   "color": "#d81939",
+   "multi": "EU"
+  },
+  {
+   "name": "Air Berlin",
+   "code": "AB",
+   "year": 2002,
+   "home": "THF",
+   "kind": "lcc",
+   "size": 1,
+   "color": "#d71920"
+  },
+  {
+   "name": "Air Arabia",
+   "code": "G9",
+   "year": 2003.8,
+   "home": "SHJ",
+   "kind": "lcc",
+   "size": 1,
+   "color": "#e0001b"
+  },
+  {
+   "name": "Etihad Airways",
+   "code": "EY",
+   "year": 2003.9,
+   "home": "AUH",
+   "kind": "flag",
+   "size": 1,
+   "color": "#bd8b13"
+  },
+  {
+   "name": "Wizz Air",
+   "code": "W6",
+   "year": 2004.3,
+   "home": "BUD",
+   "kind": "lcc",
+   "size": 1,
+   "color": "#c6007e",
+   "multi": "EU"
+  },
+  {
+   "name": "Jetstar",
+   "code": "JQ",
+   "year": 2004.4,
+   "home": "MEL",
+   "kind": "lcc",
+   "size": 1,
+   "color": "#ff5115"
+  },
+  {
+   "name": "Vueling",
+   "code": "VY",
+   "year": 2004.5,
+   "home": "BCN",
+   "kind": "lcc",
+   "size": 1,
+   "color": "#ffcc00"
+  },
+  {
+   "name": "Pegasus Airlines",
+   "code": "PC",
+   "year": 2005,
+   "home": "IST",
+   "kind": "lcc",
+   "size": 1,
+   "color": "#fdc300"
+  },
+  {
+   "name": "Spring Airlines",
+   "code": "9C",
+   "year": 2005.6,
+   "home": "SHA",
+   "kind": "lcc",
+   "size": 1,
+   "color": "#00a650"
+  },
+  {
+   "name": "IndiGo",
+   "code": "6E",
+   "year": 2006.6,
+   "home": "DEL",
+   "kind": "lcc",
+   "size": 1,
+   "color": "#001b94"
+  },
+  {
+   "name": "Azul",
+   "code": "AD",
+   "year": 2008.9,
+   "home": "VCP",
+   "kind": "lcc",
+   "size": 1,
+   "color": "#003399"
+  },
+  {
+   "name": "flydubai",
+   "code": "FZ",
+   "year": 2009.5,
+   "home": "DXB",
+   "kind": "lcc",
+   "size": 1,
+   "color": "#f26522"
+  }
+ ],
+ "kinds": {
+  "flag": {
+   "fare": 1.08,
+   "pay": 1.05,
+   "ads": 3,
+   "maint": 1.05,
+   "catering": 2,
+   "reserve": 0.25
+  },
+  "legacy": {
+   "fare": 1,
+   "pay": 1,
+   "ads": 3,
+   "maint": 1,
+   "catering": 2,
+   "reserve": 0.2
+  },
+  "regional": {
+   "fare": 1.02,
+   "pay": 0.95,
+   "ads": 1,
+   "maint": 1,
+   "catering": 1,
+   "reserve": 0.2
+  },
+  "lcc": {
+   "fare": 0.74,
+   "pay": 0.9,
+   "ads": 2,
+   "maint": 0.95,
+   "catering": 1,
+   "reserve": 0.15
+  },
+  "leisure": {
+   "fare": 0.82,
+   "pay": 0.92,
+   "ads": 1,
+   "maint": 0.95,
+   "catering": 1,
+   "reserve": 0.15
+  }
+ },
+ "multiRegion": {
+  "EU": [
+   "Western Europe",
+   "Northern Europe",
+   "Southern Europe",
+   "Eastern Europe",
+   "Europe"
+  ],
+  "SEA": [
+   "Southeast Asia"
+  ]
+ },
+ "maxActive": 150,
+ "startupWords": [
+  "Atlantic",
+  "Pacific",
+  "Continental",
+  "Coastal",
+  "Sky",
+  "Blue",
+  "Star",
+  "Sun",
+  "Northern",
+  "Southern",
+  "Eastern",
+  "Western",
+  "Global",
+  "Royal",
+  "Air",
+  "Jet",
+  "Trans",
+  "Inter",
+  "Metro",
+  "Horizon",
+  "Summit",
+  "Orion",
+  "Falcon",
+  "Eagle",
+  "Comet",
+  "Crown",
+  "Silver",
+  "Golden"
+ ],
+ "startupSuffixes": [
+  "Airways",
+  "Airlines",
+  "Air",
+  "Express",
+  "Aviation",
+  "Air Lines",
+  "Jet"
+ ]
+}

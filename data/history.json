@@ -1,0 +1,1415 @@
+{
+ "_note": "Economic history (CPI, fuel $/gal nominal, US prime rate %, US GDP per head) and politics: who ruled each country when (sovereign: [untilYear, ruler] pairs), Cold War blocs, the Arab League, sanctions lists, Muslim share of population, and when each country deregulated its airlines.",
+ "cpi": {
+  "1945": 18,
+  "1946": 19.5,
+  "1947": 22.3,
+  "1948": 24.1,
+  "1949": 23.8,
+  "1950": 24.1,
+  "1951": 26,
+  "1952": 26.5,
+  "1953": 26.7,
+  "1954": 26.9,
+  "1955": 26.8,
+  "1956": 27.2,
+  "1957": 28.1,
+  "1958": 28.9,
+  "1959": 29.1,
+  "1960": 29.6,
+  "1961": 29.9,
+  "1962": 30.2,
+  "1963": 30.6,
+  "1964": 31,
+  "1965": 31.5,
+  "1966": 32.4,
+  "1967": 33.4,
+  "1968": 34.8,
+  "1969": 36.7,
+  "1970": 38.8,
+  "1971": 40.5,
+  "1972": 41.8,
+  "1973": 44.4,
+  "1974": 49.3,
+  "1975": 53.8,
+  "1976": 56.9,
+  "1977": 60.6,
+  "1978": 65.2,
+  "1979": 72.6,
+  "1980": 82.4,
+  "1981": 90.9,
+  "1982": 96.5,
+  "1983": 99.6,
+  "1984": 103.9,
+  "1985": 107.6,
+  "1986": 109.6,
+  "1987": 113.6,
+  "1988": 118.3,
+  "1989": 124,
+  "1990": 130.7,
+  "1991": 136.2,
+  "1992": 140.3,
+  "1993": 144.5,
+  "1994": 148.2,
+  "1995": 152.4,
+  "1996": 156.9,
+  "1997": 160.5,
+  "1998": 163,
+  "1999": 166.6,
+  "2000": 172.2,
+  "2001": 177.1,
+  "2002": 179.9,
+  "2003": 184,
+  "2004": 188.9,
+  "2005": 195.3,
+  "2006": 201.6,
+  "2007": 207.3,
+  "2008": 215.3,
+  "2009": 214.5,
+  "2010": 218.1,
+  "2011": 224.9,
+  "2012": 229.6,
+  "2013": 233,
+  "2014": 236.7,
+  "2015": 237,
+  "2016": 240,
+  "2017": 245.1,
+  "2018": 251.1,
+  "2019": 255.7,
+  "2020": 258.8,
+  "2021": 271,
+  "2022": 292.7,
+  "2023": 304.7,
+  "2024": 313.7,
+  "2025": 322,
+  "2026": 330.04999999999995,
+  "2027": 338.3012499999999,
+  "2028": 346.7587812499999,
+  "2029": 355.42775078124987,
+  "2030": 364.31344455078107,
+  "2031": 373.4212806645506
+ },
+ "fuel": {
+  "1945": 0.12,
+  "1950": 0.13,
+  "1955": 0.13,
+  "1960": 0.11,
+  "1965": 0.11,
+  "1970": 0.11,
+  "1972": 0.12,
+  "1973": 0.15,
+  "1974": 0.3,
+  "1975": 0.33,
+  "1978": 0.4,
+  "1979": 0.6,
+  "1980": 0.89,
+  "1981": 1.04,
+  "1982": 0.97,
+  "1983": 0.88,
+  "1984": 0.83,
+  "1985": 0.79,
+  "1986": 0.53,
+  "1988": 0.51,
+  "1989": 0.59,
+  "1990": 0.77,
+  "1991": 0.65,
+  "1992": 0.61,
+  "1994": 0.54,
+  "1996": 0.65,
+  "1997": 0.62,
+  "1998": 0.46,
+  "1999": 0.52,
+  "2000": 0.8,
+  "2001": 0.75,
+  "2002": 0.71,
+  "2003": 0.85,
+  "2004": 1.15,
+  "2005": 1.65,
+  "2006": 1.96,
+  "2007": 2.17,
+  "2008": 3.05,
+  "2009": 1.7,
+  "2010": 2.2,
+  "2011": 3,
+  "2012": 3.05,
+  "2013": 2.9,
+  "2014": 2.7,
+  "2015": 1.65,
+  "2016": 1.35,
+  "2017": 1.6,
+  "2018": 2.1,
+  "2019": 1.95,
+  "2020": 1.2,
+  "2021": 1.8,
+  "2022": 3.3,
+  "2023": 2.75,
+  "2024": 2.4,
+  "2025": 2.15,
+  "2026": 2.6
+ },
+ "prime": {
+  "1945": 1.5,
+  "1950": 2.1,
+  "1955": 3.2,
+  "1960": 4.8,
+  "1965": 4.5,
+  "1970": 7.9,
+  "1974": 10.8,
+  "1977": 6.8,
+  "1980": 15.3,
+  "1981": 18.9,
+  "1983": 10.8,
+  "1985": 9.9,
+  "1990": 10,
+  "1993": 6,
+  "1995": 8.8,
+  "2000": 9.2,
+  "2003": 4.1,
+  "2006": 8,
+  "2009": 3.25,
+  "2016": 3.5,
+  "2019": 5.3,
+  "2021": 3.25,
+  "2023": 8.2,
+  "2025": 7.5,
+  "2030": 7.5
+ },
+ "usGdpPerCapita": {
+  "1945": 15000,
+  "1950": 15240,
+  "1960": 18060,
+  "1970": 23960,
+  "1980": 29610,
+  "1990": 36980,
+  "2000": 45890,
+  "2010": 49270,
+  "2020": 55620,
+  "2025": 60500,
+  "2030": 64000
+ },
+ "sovereign": {
+  "India": [
+   [
+    1947,
+    "United Kingdom"
+   ]
+  ],
+  "Pakistan": [
+   [
+    1947,
+    "United Kingdom"
+   ]
+  ],
+  "Bangladesh": [
+   [
+    1947,
+    "United Kingdom"
+   ],
+   [
+    1971,
+    "Pakistan"
+   ]
+  ],
+  "Sri Lanka": [
+   [
+    1948,
+    "United Kingdom"
+   ]
+  ],
+  "Myanmar": [
+   [
+    1948,
+    "United Kingdom"
+   ]
+  ],
+  "Indonesia": [
+   [
+    1949,
+    "Netherlands"
+   ]
+  ],
+  "Philippines": [
+   [
+    1946,
+    "United States"
+   ]
+  ],
+  "Malaysia": [
+   [
+    1957,
+    "United Kingdom"
+   ]
+  ],
+  "Singapore": [
+   [
+    1963,
+    "United Kingdom"
+   ],
+   [
+    1965,
+    "Malaysia"
+   ]
+  ],
+  "Brunei": [
+   [
+    1984,
+    "United Kingdom"
+   ]
+  ],
+  "Israel": [
+   [
+    1948,
+    "United Kingdom"
+   ]
+  ],
+  "Jordan": [
+   [
+    1946,
+    "United Kingdom"
+   ]
+  ],
+  "Syria": [
+   [
+    1946,
+    "France"
+   ]
+  ],
+  "Libya": [
+   [
+    1951,
+    "United Kingdom"
+   ]
+  ],
+  "Morocco": [
+   [
+    1956,
+    "France"
+   ]
+  ],
+  "Tunisia": [
+   [
+    1956,
+    "France"
+   ]
+  ],
+  "Algeria": [
+   [
+    1962,
+    "France"
+   ]
+  ],
+  "Sudan": [
+   [
+    1956,
+    "United Kingdom"
+   ]
+  ],
+  "South Sudan": [
+   [
+    1956,
+    "United Kingdom"
+   ],
+   [
+    2011,
+    "Sudan"
+   ]
+  ],
+  "Eritrea": [
+   [
+    1952,
+    "United Kingdom"
+   ],
+   [
+    1993,
+    "Ethiopia"
+   ]
+  ],
+  "Ghana": [
+   [
+    1957,
+    "United Kingdom"
+   ]
+  ],
+  "Nigeria": [
+   [
+    1960,
+    "United Kingdom"
+   ]
+  ],
+  "Sierra Leone": [
+   [
+    1961,
+    "United Kingdom"
+   ]
+  ],
+  "Gambia": [
+   [
+    1965,
+    "United Kingdom"
+   ]
+  ],
+  "Kenya": [
+   [
+    1963,
+    "United Kingdom"
+   ]
+  ],
+  "Tanzania": [
+   [
+    1961,
+    "United Kingdom"
+   ]
+  ],
+  "Uganda": [
+   [
+    1962,
+    "United Kingdom"
+   ]
+  ],
+  "Malawi": [
+   [
+    1964,
+    "United Kingdom"
+   ]
+  ],
+  "Zambia": [
+   [
+    1964,
+    "United Kingdom"
+   ]
+  ],
+  "Zimbabwe": [
+   [
+    1980,
+    "United Kingdom"
+   ]
+  ],
+  "Botswana": [
+   [
+    1966,
+    "United Kingdom"
+   ]
+  ],
+  "Lesotho": [
+   [
+    1966,
+    "United Kingdom"
+   ]
+  ],
+  "Eswatini": [
+   [
+    1968,
+    "United Kingdom"
+   ]
+  ],
+  "Mauritius": [
+   [
+    1968,
+    "United Kingdom"
+   ]
+  ],
+  "Seychelles": [
+   [
+    1976,
+    "United Kingdom"
+   ]
+  ],
+  "Senegal": [
+   [
+    1960,
+    "France"
+   ]
+  ],
+  "Mali": [
+   [
+    1960,
+    "France"
+   ]
+  ],
+  "Mauritania": [
+   [
+    1960,
+    "France"
+   ]
+  ],
+  "Niger": [
+   [
+    1960,
+    "France"
+   ]
+  ],
+  "Burkina Faso": [
+   [
+    1960,
+    "France"
+   ]
+  ],
+  "Côte d'Ivoire": [
+   [
+    1960,
+    "France"
+   ]
+  ],
+  "Guinea": [
+   [
+    1958,
+    "France"
+   ]
+  ],
+  "Benin": [
+   [
+    1960,
+    "France"
+   ]
+  ],
+  "Togo": [
+   [
+    1960,
+    "France"
+   ]
+  ],
+  "Chad": [
+   [
+    1960,
+    "France"
+   ]
+  ],
+  "Central African Republic": [
+   [
+    1960,
+    "France"
+   ]
+  ],
+  "Gabon": [
+   [
+    1960,
+    "France"
+   ]
+  ],
+  "Cameroon": [
+   [
+    1960,
+    "France"
+   ]
+  ],
+  "Madagascar": [
+   [
+    1960,
+    "France"
+   ]
+  ],
+  "Djibouti": [
+   [
+    1977,
+    "France"
+   ]
+  ],
+  "DR Congo": [
+   [
+    1960,
+    "Belgium"
+   ]
+  ],
+  "Rwanda": [
+   [
+    1962,
+    "Belgium"
+   ]
+  ],
+  "Burundi": [
+   [
+    1962,
+    "Belgium"
+   ]
+  ],
+  "Angola": [
+   [
+    1975,
+    "Portugal"
+   ]
+  ],
+  "Mozambique": [
+   [
+    1975,
+    "Portugal"
+   ]
+  ],
+  "Guinea-Bissau": [
+   [
+    1974,
+    "Portugal"
+   ]
+  ],
+  "Cape Verde": [
+   [
+    1975,
+    "Portugal"
+   ]
+  ],
+  "São Tomé and Principe": [
+   [
+    1975,
+    "Portugal"
+   ]
+  ],
+  "Equatorial Guinea": [
+   [
+    1968,
+    "Spain"
+   ]
+  ],
+  "Namibia": [
+   [
+    1990,
+    "South Africa"
+   ]
+  ],
+  "Somalia": [
+   [
+    1960,
+    "Italy"
+   ]
+  ],
+  "Cyprus": [
+   [
+    1960,
+    "United Kingdom"
+   ]
+  ],
+  "Malta": [
+   [
+    1964,
+    "United Kingdom"
+   ]
+  ],
+  "Jamaica": [
+   [
+    1962,
+    "United Kingdom"
+   ]
+  ],
+  "Trinidad and Tobago": [
+   [
+    1962,
+    "United Kingdom"
+   ]
+  ],
+  "Barbados": [
+   [
+    1966,
+    "United Kingdom"
+   ]
+  ],
+  "Guyana": [
+   [
+    1966,
+    "United Kingdom"
+   ]
+  ],
+  "Bahamas": [
+   [
+    1973,
+    "United Kingdom"
+   ]
+  ],
+  "Grenada": [
+   [
+    1974,
+    "United Kingdom"
+   ]
+  ],
+  "Saint Lucia": [
+   [
+    1979,
+    "United Kingdom"
+   ]
+  ],
+  "Saint Vincent and the Grenadines": [
+   [
+    1979,
+    "United Kingdom"
+   ]
+  ],
+  "Antigua and Barbuda": [
+   [
+    1981,
+    "United Kingdom"
+   ]
+  ],
+  "Belize": [
+   [
+    1981,
+    "United Kingdom"
+   ]
+  ],
+  "Suriname": [
+   [
+    1975,
+    "Netherlands"
+   ]
+  ],
+  "Kuwait": [
+   [
+    1961,
+    "United Kingdom"
+   ]
+  ],
+  "Bahrain": [
+   [
+    1971,
+    "United Kingdom"
+   ]
+  ],
+  "Qatar": [
+   [
+    1971,
+    "United Kingdom"
+   ]
+  ],
+  "United Arab Emirates": [
+   [
+    1971,
+    "United Kingdom"
+   ]
+  ],
+  "Yemen": [
+   [
+    1967,
+    "United Kingdom"
+   ]
+  ],
+  "Fiji": [
+   [
+    1970,
+    "United Kingdom"
+   ]
+  ],
+  "Papua New Guinea": [
+   [
+    1975,
+    "Australia"
+   ]
+  ],
+  "Solomon Islands": [
+   [
+    1978,
+    "United Kingdom"
+   ]
+  ],
+  "Vanuatu": [
+   [
+    1980,
+    "France"
+   ]
+  ],
+  "Samoa": [
+   [
+    1962,
+    "New Zealand"
+   ]
+  ],
+  "Timor-Leste": [
+   [
+    1975,
+    "Portugal"
+   ],
+   [
+    2002,
+    "Indonesia"
+   ]
+  ],
+  "Vietnam": [
+   [
+    1954,
+    "France"
+   ]
+  ],
+  "Cambodia": [
+   [
+    1953,
+    "France"
+   ]
+  ],
+  "Laos": [
+   [
+    1953,
+    "France"
+   ]
+  ],
+  "South Korea": [
+   [
+    1948,
+    "United States"
+   ]
+  ],
+  "North Korea": [
+   [
+    1948,
+    "Soviet Union"
+   ]
+  ],
+  "Russia": [
+   [
+    1991,
+    "Soviet Union"
+   ]
+  ],
+  "Ukraine": [
+   [
+    1991,
+    "Soviet Union"
+   ]
+  ],
+  "Belarus": [
+   [
+    1991,
+    "Soviet Union"
+   ]
+  ],
+  "Estonia": [
+   [
+    1991,
+    "Soviet Union"
+   ]
+  ],
+  "Latvia": [
+   [
+    1991,
+    "Soviet Union"
+   ]
+  ],
+  "Lithuania": [
+   [
+    1991,
+    "Soviet Union"
+   ]
+  ],
+  "Georgia": [
+   [
+    1991,
+    "Soviet Union"
+   ]
+  ],
+  "Armenia": [
+   [
+    1991,
+    "Soviet Union"
+   ]
+  ],
+  "Azerbaijan": [
+   [
+    1991,
+    "Soviet Union"
+   ]
+  ],
+  "Kazakhstan": [
+   [
+    1991,
+    "Soviet Union"
+   ]
+  ],
+  "Uzbekistan": [
+   [
+    1991,
+    "Soviet Union"
+   ]
+  ],
+  "Kyrgyzstan": [
+   [
+    1991,
+    "Soviet Union"
+   ]
+  ],
+  "Tajikistan": [
+   [
+    1991,
+    "Soviet Union"
+   ]
+  ],
+  "Turkmenistan": [
+   [
+    1991,
+    "Soviet Union"
+   ]
+  ],
+  "Moldova": [
+   [
+    1991,
+    "Soviet Union"
+   ]
+  ],
+  "Slovenia": [
+   [
+    1991,
+    "Yugoslavia"
+   ]
+  ],
+  "Croatia": [
+   [
+    1991,
+    "Yugoslavia"
+   ]
+  ],
+  "Bosnia and Herzegovina": [
+   [
+    1992,
+    "Yugoslavia"
+   ]
+  ],
+  "North Macedonia": [
+   [
+    1991,
+    "Yugoslavia"
+   ]
+  ],
+  "Serbia": [
+   [
+    1992,
+    "Yugoslavia"
+   ]
+  ],
+  "Montenegro": [
+   [
+    2006,
+    "Yugoslavia"
+   ]
+  ],
+  "Czech Republic": [
+   [
+    1993,
+    "Czechoslovakia"
+   ]
+  ],
+  "Slovakia": [
+   [
+    1993,
+    "Czechoslovakia"
+   ]
+  ],
+  "Germany": [
+   [
+    1949,
+    "Allied-occupied Germany"
+   ],
+   [
+    1990,
+    "West Germany"
+   ]
+  ],
+  "Jersey": [
+   [
+    2100,
+    "United Kingdom"
+   ]
+  ],
+  "Gibraltar": [
+   [
+    2100,
+    "United Kingdom"
+   ]
+  ],
+  "Cayman Islands": [
+   [
+    2100,
+    "United Kingdom"
+   ]
+  ],
+  "Turks and Caicos Islands": [
+   [
+    2100,
+    "United Kingdom"
+   ]
+  ],
+  "U.S. Virgin Islands": [
+   [
+    2100,
+    "United States"
+   ]
+  ],
+  "Northern Mariana Islands": [
+   [
+    2100,
+    "United States"
+   ]
+  ],
+  "French Guiana": [
+   [
+    2100,
+    "France"
+   ]
+  ],
+  "Cocos (Keeling) Islands": [
+   [
+    2100,
+    "Australia"
+   ]
+  ],
+  "Sint Maarten (Netherlands)": [
+   [
+    2100,
+    "Netherlands"
+   ]
+  ]
+ },
+ "citySovereign": {
+  "HKG": [
+   [
+    1997,
+    "United Kingdom"
+   ]
+  ],
+  "MFM": [
+   [
+    1999,
+    "Portugal"
+   ]
+  ],
+  "OKA": [
+   [
+    1972,
+    "United States"
+   ]
+  ],
+  "LXS": [],
+  "LEJ": [
+   [
+    1949,
+    "Allied-occupied Germany"
+   ],
+   [
+    1990,
+    "East Germany"
+   ]
+  ],
+  "DRS": [
+   [
+    1949,
+    "Allied-occupied Germany"
+   ],
+   [
+    1990,
+    "East Germany"
+   ]
+  ],
+  "THF": [
+   [
+    1990,
+    "Divided Berlin"
+   ]
+  ],
+  "HAN": [
+   [
+    1954,
+    "France"
+   ],
+   [
+    1976,
+    "North Vietnam"
+   ]
+  ],
+  "SGN": [
+   [
+    1954,
+    "France"
+   ],
+   [
+    1976,
+    "South Vietnam"
+   ]
+  ],
+  "DAD": [
+   [
+    1954,
+    "France"
+   ],
+   [
+    1976,
+    "South Vietnam"
+   ]
+  ],
+  "ADE": [
+   [
+    1967,
+    "United Kingdom"
+   ],
+   [
+    1990,
+    "South Yemen"
+   ]
+  ],
+  "KHI": [
+   [
+    1947,
+    "United Kingdom"
+   ]
+  ],
+  "LHE": [
+   [
+    1947,
+    "United Kingdom"
+   ]
+  ],
+  "ISB": [
+   [
+    1947,
+    "United Kingdom"
+   ]
+  ],
+  "DAC": [
+   [
+    1947,
+    "United Kingdom"
+   ],
+   [
+    1971,
+    "Pakistan"
+   ]
+  ]
+ },
+ "nonAligned": [
+  "India",
+  "Indonesia",
+  "Egypt",
+  "Yugoslavia",
+  "Syria",
+  "Iraq",
+  "Algeria",
+  "Libya",
+  "Sri Lanka",
+  "Myanmar",
+  "Ghana",
+  "Guinea",
+  "Mali",
+  "Tanzania",
+  "Zambia",
+  "Sudan",
+  "Somalia",
+  "Nepal",
+  "Bangladesh",
+  "Nigeria",
+  "Uganda",
+  "Kenya",
+  "Senegal",
+  "Ethiopia",
+  "Afghanistan",
+  "Cambodia",
+  "Laos",
+  "Yemen",
+  "North Yemen",
+  "Lebanon",
+  "Morocco",
+  "Tunisia",
+  "Madagascar",
+  "Mauritania",
+  "Niger",
+  "Chad",
+  "Burkina Faso",
+  "Benin",
+  "Togo",
+  "Cameroon",
+  "Gabon",
+  "DR Congo",
+  "Rwanda",
+  "Burundi",
+  "Central African Republic",
+  "Malawi",
+  "Botswana",
+  "Lesotho",
+  "Eswatini",
+  "Zimbabwe",
+  "Mauritius",
+  "Seychelles",
+  "Djibouti",
+  "Eritrea",
+  "Mozambique",
+  "Angola",
+  "Guinea-Bissau",
+  "Cape Verde",
+  "São Tomé and Principe",
+  "Equatorial Guinea",
+  "Sierra Leone",
+  "Gambia",
+  "Liberia",
+  "Côte d'Ivoire",
+  "Namibia",
+  "South Sudan",
+  "Malaysia",
+  "Singapore",
+  "Jamaica",
+  "Guyana",
+  "Trinidad and Tobago",
+  "Cyprus",
+  "Malta",
+  "Panama",
+  "Bolivia",
+  "Peru",
+  "Ecuador",
+  "Venezuela",
+  "Colombia",
+  "Iran",
+  "Jordan",
+  "Kuwait",
+  "Bahrain",
+  "Qatar",
+  "United Arab Emirates",
+  "Oman",
+  "Saudi Arabia",
+  "Pakistan",
+  "Mongolia",
+  "Vietnam"
+ ],
+ "sovietBloc": {
+  "Soviet Union": [
+   1945,
+   1991
+  ],
+  "Poland": [
+   1947,
+   1990
+  ],
+  "Czechoslovakia": [
+   1948,
+   1990
+  ],
+  "Hungary": [
+   1947,
+   1990
+  ],
+  "Romania": [
+   1947,
+   1990
+  ],
+  "Bulgaria": [
+   1946,
+   1990
+  ],
+  "East Germany": [
+   1949,
+   1990
+  ],
+  "Albania": [
+   1946,
+   1961
+  ],
+  "Mongolia": [
+   1945,
+   1990
+  ],
+  "North Korea": [
+   1948,
+   1992
+  ],
+  "North Vietnam": [
+   1954,
+   1976
+  ],
+  "Vietnam": [
+   1976,
+   1991
+  ],
+  "Cuba": [
+   1961,
+   1991
+  ],
+  "Laos": [
+   1975,
+   1991
+  ],
+  "Cambodia": [
+   1979,
+   1990
+  ],
+  "Afghanistan": [
+   1978,
+   1990
+  ],
+  "Ethiopia": [
+   1977,
+   1991
+  ],
+  "Angola": [
+   1975,
+   1991
+  ],
+  "Mozambique": [
+   1975,
+   1990
+  ],
+  "South Yemen": [
+   1967,
+   1990
+  ],
+  "Nicaragua": [
+   1979,
+   1990
+  ]
+ },
+ "arabLeague": [
+  "Egypt",
+  "Saudi Arabia",
+  "Iraq",
+  "Syria",
+  "Lebanon",
+  "Jordan",
+  "Yemen",
+  "Libya",
+  "Sudan",
+  "Morocco",
+  "Tunisia",
+  "Kuwait",
+  "Algeria",
+  "United Arab Emirates",
+  "Bahrain",
+  "Qatar",
+  "Oman",
+  "Mauritania",
+  "Somalia",
+  "Djibouti"
+ ],
+ "euEast": [
+  "Poland",
+  "Czech Republic",
+  "Slovakia",
+  "Hungary",
+  "Romania",
+  "Bulgaria",
+  "Lithuania",
+  "Latvia",
+  "Estonia",
+  "Slovenia",
+  "Croatia"
+ ],
+ "west2022": [
+  "United States",
+  "Canada",
+  "United Kingdom",
+  "France",
+  "Germany",
+  "Italy",
+  "Spain",
+  "Portugal",
+  "Netherlands",
+  "Belgium",
+  "Luxembourg",
+  "Ireland",
+  "Denmark",
+  "Sweden",
+  "Norway",
+  "Finland",
+  "Iceland",
+  "Austria",
+  "Switzerland",
+  "Poland",
+  "Czech Republic",
+  "Slovakia",
+  "Hungary",
+  "Romania",
+  "Bulgaria",
+  "Greece",
+  "Cyprus",
+  "Malta",
+  "Lithuania",
+  "Latvia",
+  "Estonia",
+  "Slovenia",
+  "Croatia",
+  "Japan",
+  "South Korea",
+  "Australia",
+  "New Zealand",
+  "Taiwan",
+  "Singapore"
+ ],
+ "muslimShare": {
+  "Afghanistan": 1,
+  "Albania": 0.55,
+  "Algeria": 0.99,
+  "Azerbaijan": 0.95,
+  "Bahrain": 0.8,
+  "Bangladesh": 0.9,
+  "Brunei": 0.8,
+  "Burkina Faso": 0.6,
+  "Chad": 0.55,
+  "Djibouti": 0.95,
+  "Egypt": 0.9,
+  "Gambia": 0.95,
+  "Guinea": 0.85,
+  "Indonesia": 0.87,
+  "Iran": 0.99,
+  "Iraq": 0.97,
+  "Jordan": 0.95,
+  "Kazakhstan": 0.7,
+  "Kuwait": 0.75,
+  "Kyrgyzstan": 0.9,
+  "Lebanon": 0.55,
+  "Libya": 0.97,
+  "Malaysia": 0.63,
+  "Maldives": 1,
+  "Mali": 0.93,
+  "Mauritania": 1,
+  "Morocco": 0.99,
+  "Niger": 0.98,
+  "Nigeria": 0.5,
+  "Oman": 0.9,
+  "Pakistan": 0.96,
+  "Qatar": 0.7,
+  "Saudi Arabia": 1,
+  "Senegal": 0.96,
+  "Sierra Leone": 0.75,
+  "Somalia": 1,
+  "Sudan": 0.95,
+  "Syria": 0.9,
+  "Tajikistan": 0.97,
+  "Tunisia": 0.99,
+  "Turkey": 0.98,
+  "Turkmenistan": 0.93,
+  "United Arab Emirates": 0.75,
+  "Uzbekistan": 0.95,
+  "Yemen": 0.99,
+  "Ethiopia": 0.34,
+  "Tanzania": 0.35,
+  "Eritrea": 0.4,
+  "India": 0.14,
+  "Russia": 0.1,
+  "United Kingdom": 0.06,
+  "France": 0.08,
+  "Germany": 0.06,
+  "Kenya": 0.11,
+  "Cameroon": 0.2,
+  "Côte d'Ivoire": 0.42,
+  "Ghana": 0.18,
+  "Benin": 0.27,
+  "Togo": 0.2,
+  "Mozambique": 0.18,
+  "Uganda": 0.14,
+  "Philippines": 0.06,
+  "Thailand": 0.05,
+  "Sri Lanka": 0.1,
+  "Singapore": 0.15,
+  "Netherlands": 0.05,
+  "Belgium": 0.07,
+  "Bosnia and Herzegovina": 0.5,
+  "North Macedonia": 0.33,
+  "Kosovo": 0.95,
+  "China": 0.02,
+  "United States": 0.01,
+  "Canada": 0.03,
+  "South Africa": 0.02,
+  "Mauritius": 0.17,
+  "Guinea-Bissau": 0.45,
+  "Comoros": 0.98
+ },
+ "deregulation": {
+  "United States": 1978.8,
+  "Canada": 1988,
+  "Australia": 1990.8,
+  "United Kingdom": 1993,
+  "New Zealand": 1983,
+  "Chile": 1979,
+  "Japan": 2000,
+  "India": 1994,
+  "Brazil": 2001,
+  "China": 2005,
+  "Mexico": 1991
+ }
+}

@@ -33,7 +33,3 @@ window/stretch/mode="canvas_items"
 [dotnet]
 
 project/assembly_name="AirlineManager"
-
-[rendering]
-
-renderer/rendering_method="forward_plus"

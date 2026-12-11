@@ -1,0 +1,2361 @@
+{
+ "_note": "World events. events: shocks and long-running conditions (types: demand, closed, westclosed, ban, ban2, arabban, china, pair, ramp, news). scheduled: Olympics, World Cups, Expos (announced ahead). diaspora: city-pair links that raise demand.",
+ "events": [
+  {
+   "start": "1945-01-01",
+   "end": "1956-01-01",
+   "type": "ramp",
+   "countries": [
+    "Germany",
+    "Japan",
+    "Austria"
+   ],
+   "from": 0.3,
+   "to": 1,
+   "title": "Post-war occupation",
+   "text": "Germany, Austria and Japan are occupied and rebuilding. Demand recovers through the 1950s.",
+   "silent": true
+  },
+  {
+   "start": "1947-08-15",
+   "end": "1948-08-15",
+   "type": "pair",
+   "pairs": [
+    [
+     "DEL",
+     "KHI"
+    ],
+    [
+     "DEL",
+     "LHE"
+    ],
+    [
+     "BOM",
+     "KHI"
+    ],
+    [
+     "CCU",
+     "DAC"
+    ]
+   ],
+   "mult": 3,
+   "title": "Partition of India",
+   "text": "British India is partitioned into India and Pakistan. Millions cross the new border; air travel between Delhi, Karachi and Lahore surges for a year."
+  },
+  {
+   "start": "1948-08-15",
+   "end": "2031-01-01",
+   "type": "ban2",
+   "a": [
+    "India"
+   ],
+   "b": [
+    "Pakistan",
+    "Bangladesh"
+   ],
+   "mult": 0.35,
+   "silent": true,
+   "title": "India-Pakistan rivalry",
+   "text": ""
+  },
+  {
+   "start": "1948-05-14",
+   "end": "1949-04-01",
+   "type": "closed",
+   "cities": [
+    "TLV"
+   ],
+   "title": "1948 Arab-Israeli war",
+   "text": "Tel Aviv's airport is closed during the war that follows Israel's founding."
+  },
+  {
+   "start": "1948-05-14",
+   "end": "2031-01-01",
+   "type": "arabban",
+   "title": "Arab boycott of Israel",
+   "text": "Arab League states ban flights to and from Israel and refuse connections."
+  },
+  {
+   "start": "1948-06-24",
+   "end": "1949-05-12",
+   "type": "demand",
+   "cities": [
+    "THF"
+   ],
+   "mult": 2.5,
+   "title": "Berlin Blockade",
+   "text": "The Soviets cut road and rail links to West Berlin. Only the air corridors are open: demand to Berlin soars for Allied airlines."
+  },
+  {
+   "start": "1949-10-01",
+   "end": "1979-01-01",
+   "type": "china",
+   "title": "China closes",
+   "text": "The Communist victory closes mainland China to Western-aligned airlines. Hong Kong and Taipei become the gateways."
+  },
+  {
+   "start": "1950-06-25",
+   "end": "1953-07-27",
+   "type": "closed",
+   "cities": [
+    "GMP",
+    "PUS"
+   ],
+   "title": "Korean War",
+   "text": "War in Korea closes Seoul and Busan to civil flights."
+  },
+  {
+   "start": "1950-06-25",
+   "end": "1953-07-27",
+   "type": "demand",
+   "cities": [
+    "HND"
+   ],
+   "mult": 1.25,
+   "silent": true,
+   "title": "Korean War traffic",
+   "text": ""
+  },
+  {
+   "start": "1956-10-29",
+   "end": "1957-04-30",
+   "type": "demand",
+   "cities": [
+    "CAI",
+    "HBE",
+    "LXR",
+    "ASW"
+   ],
+   "mult": 0.5,
+   "title": "Suez Crisis",
+   "text": "Britain, France and Israel invade Egypt. Travel to Egypt collapses for months."
+  },
+  {
+   "start": "1959-01-01",
+   "end": "1962-02-07",
+   "type": "demand",
+   "cities": [
+    "HAV"
+   ],
+   "mult": 0.4,
+   "title": "Cuban Revolution",
+   "text": "Castro takes power. Havana's casino and tourist trade with the US collapses."
+  },
+  {
+   "start": "1962-02-07",
+   "end": "2016-08-31",
+   "type": "ban",
+   "a": [
+    "Cuba"
+   ],
+   "b": [
+    "United States"
+   ],
+   "title": "US embargo on Cuba",
+   "text": "The US embargo bans flights between the United States and Cuba."
+  },
+  {
+   "start": "1964-10-01",
+   "end": "2031-01-01",
+   "type": "pair",
+   "pairs": [
+    [
+     "HND",
+     "ITM"
+    ],
+    [
+     "HND",
+     "NGO"
+    ]
+   ],
+   "mult": 0.6,
+   "title": "Shinkansen opens",
+   "text": "Japan's bullet train links Tokyo and Osaka in 4 hours, cutting air demand on the route."
+  },
+  {
+   "start": "1965-08-05",
+   "end": "1966-02-10",
+   "type": "ban",
+   "a": [
+    "India"
+   ],
+   "b": [
+    "Pakistan"
+   ],
+   "title": "Indo-Pakistani War",
+   "text": "War between India and Pakistan halts flights between them."
+  },
+  {
+   "start": "1967-06-05",
+   "end": "1967-09-01",
+   "type": "demand",
+   "regions": [
+    "Middle East"
+   ],
+   "mult": 0.7,
+   "title": "Six-Day War",
+   "text": "War in the Middle East depresses travel across the region."
+  },
+  {
+   "start": "1971-03-26",
+   "end": "1972-04-01",
+   "type": "closed",
+   "cities": [
+    "DAC",
+    "CGP"
+   ],
+   "title": "Bangladesh Liberation War",
+   "text": "War in East Pakistan closes Dhaka. Bangladesh becomes independent."
+  },
+  {
+   "start": "1971-12-03",
+   "end": "1976-07-17",
+   "type": "ban",
+   "a": [
+    "India"
+   ],
+   "b": [
+    "Pakistan"
+   ],
+   "title": "India-Pakistan flights suspended",
+   "text": "After the 1971 war, flights between India and Pakistan are suspended until 1976."
+  },
+  {
+   "start": "1973-10-17",
+   "end": "1975-01-01",
+   "type": "demand",
+   "world": true,
+   "mult": 0.9,
+   "title": "Oil crisis",
+   "text": "The Arab oil embargo quadruples fuel prices and pushes the world into recession."
+  },
+  {
+   "start": "1974-07-20",
+   "end": "1975-02-01",
+   "type": "demand",
+   "countries": [
+    "Cyprus",
+    "Greece",
+    "Turkey"
+   ],
+   "mult": 0.6,
+   "title": "Cyprus conflict",
+   "text": "Turkey invades Cyprus. Nicosia airport closes for good; Larnaca will replace it."
+  },
+  {
+   "start": "1975-04-13",
+   "end": "1991-01-01",
+   "type": "demand",
+   "cities": [
+    "BEY"
+   ],
+   "mult": 0.2,
+   "title": "Lebanese Civil War",
+   "text": "Civil war engulfs Beirut, until now one of the Middle East's great hubs."
+  },
+  {
+   "start": "1975-04-30",
+   "end": "1990-01-01",
+   "type": "westclosed",
+   "cities": [
+    "SGN",
+    "DAD",
+    "HAN",
+    "PNH",
+    "VTE"
+   ],
+   "title": "Fall of Saigon",
+   "text": "Saigon falls. Vietnam, Laos and Cambodia close to Western airlines."
+  },
+  {
+   "start": "1978-10-24",
+   "end": "2031-01-01",
+   "type": "news",
+   "title": "US airline deregulation",
+   "text": "The Airline Deregulation Act frees US fares and routes. Price-sensitive travel booms."
+  },
+  {
+   "start": "1979-01-16",
+   "end": "1981-01-01",
+   "type": "demand",
+   "cities": [
+    "THR",
+    "MHD",
+    "ABD",
+    "SYZ",
+    "TBZ",
+    "IFN",
+    "AWZ"
+   ],
+   "mult": 0.3,
+   "title": "Iranian Revolution",
+   "text": "The Shah falls. Travel to Iran collapses; fuel prices double."
+  },
+  {
+   "start": "1979-11-04",
+   "end": "2031-01-01",
+   "type": "ban",
+   "a": [
+    "Iran"
+   ],
+   "b": [
+    "United States"
+   ],
+   "title": "US-Iran break",
+   "text": "The hostage crisis ends direct flights between the United States and Iran."
+  },
+  {
+   "start": "1980-09-22",
+   "end": "1988-08-20",
+   "type": "demand",
+   "cities": [
+    "BGW",
+    "BSR",
+    "THR",
+    "ABD",
+    "AWZ"
+   ],
+   "mult": 0.3,
+   "title": "Iran-Iraq War",
+   "text": "War between Iran and Iraq disrupts the Gulf."
+  },
+  {
+   "start": "1981-09-27",
+   "end": "2031-01-01",
+   "type": "pair",
+   "pairs": [
+    [
+     "LBG",
+     "LYS"
+    ]
+   ],
+   "mult": 0.6,
+   "title": "TGV opens",
+   "text": "France's high-speed TGV links Paris and Lyon in 2 hours."
+  },
+  {
+   "start": "1982-04-02",
+   "end": "1990-02-15",
+   "type": "ban",
+   "a": [
+    "United Kingdom"
+   ],
+   "b": [
+    "Argentina"
+   ],
+   "title": "Falklands War",
+   "text": "War over the Falklands ends flights between Britain and Argentina."
+  },
+  {
+   "start": "1986-10-02",
+   "end": "1991-07-10",
+   "type": "ban",
+   "a": [
+    "South Africa"
+   ],
+   "b": [
+    "United States"
+   ],
+   "title": "US sanctions on South Africa",
+   "text": "US anti-apartheid sanctions ban South African flights to the United States."
+  },
+  {
+   "start": "1989-11-09",
+   "end": "1989-12-31",
+   "type": "news",
+   "title": "Fall of the Berlin Wall",
+   "text": "The Berlin Wall falls. Eastern Europe opens up over the next two years."
+  },
+  {
+   "start": "1990-08-02",
+   "end": "1991-03-01",
+   "type": "closed",
+   "cities": [
+    "KWI"
+   ],
+   "title": "Iraq invades Kuwait",
+   "text": "Iraq invades Kuwait. Kuwait City is closed; fuel prices spike and the world economy slows."
+  },
+  {
+   "start": "1990-08-02",
+   "end": "2003-06-01",
+   "type": "closed",
+   "cities": [
+    "BGW",
+    "BSR"
+   ],
+   "title": "Sanctions on Iraq",
+   "text": "UN sanctions close Iraq to international flights.",
+   "silent": true
+  },
+  {
+   "start": "1990-08-02",
+   "end": "1991-06-01",
+   "type": "demand",
+   "world": true,
+   "mult": 0.9,
+   "title": "Gulf War slowdown",
+   "text": "",
+   "silent": true
+  },
+  {
+   "start": "1991-06-25",
+   "end": "1996-01-01",
+   "type": "demand",
+   "cities": [
+    "SPU",
+    "DBV",
+    "ZAG",
+    "SJJ",
+    "BEG",
+    "LJU",
+    "SKP",
+    "TIV"
+   ],
+   "mult": 0.1,
+   "title": "Yugoslav Wars",
+   "text": "Yugoslavia breaks apart in war. The Croatian coast's tourist trade vanishes for years."
+  },
+  {
+   "start": "1992-04-15",
+   "end": "1999-04-05",
+   "type": "closed",
+   "cities": [
+    "TIP"
+   ],
+   "title": "UN air embargo on Libya",
+   "text": "After Lockerbie, the UN bans flights to Libya."
+  },
+  {
+   "start": "1992-05-30",
+   "end": "1995-12-01",
+   "type": "closed",
+   "cities": [
+    "BEG"
+   ],
+   "title": "Sanctions on Yugoslavia",
+   "text": "UN sanctions close Belgrade."
+  },
+  {
+   "start": "1992-04-21",
+   "end": "2031-01-01",
+   "type": "pair",
+   "pairs": [
+    [
+     "MAD",
+     "SVQ"
+    ]
+   ],
+   "mult": 0.6,
+   "title": "AVE opens",
+   "text": "Spain's AVE high-speed line links Madrid and Seville."
+  },
+  {
+   "start": "1994-11-14",
+   "end": "2031-01-01",
+   "type": "pair",
+   "pairs": [
+    [
+     "LHR",
+     "LBG"
+    ],
+    [
+     "LHR",
+     "BRU"
+    ]
+   ],
+   "mult": 0.5,
+   "title": "Eurostar opens",
+   "text": "Trains through the Channel Tunnel link London with Paris and Brussels."
+  },
+  {
+   "start": "1997-07-02",
+   "end": "1999-01-01",
+   "type": "demand",
+   "regions": [
+    "Southeast Asia",
+    "East Asia"
+   ],
+   "mult": 0.8,
+   "title": "Asian financial crisis",
+   "text": "Currencies collapse across Asia. Travel demand falls."
+  },
+  {
+   "start": "1999-03-24",
+   "end": "1999-06-11",
+   "type": "closed",
+   "cities": [
+    "BEG"
+   ],
+   "title": "Kosovo War",
+   "text": "NATO air strikes close Belgrade."
+  },
+  {
+   "start": "2001-09-11",
+   "end": "2001-09-25",
+   "type": "closed",
+   "countries": [
+    "United States"
+   ],
+   "title": "September 11 attacks",
+   "text": "Terror attacks on New York and Washington. US airspace is closed; air travel will be slow to recover."
+  },
+  {
+   "start": "2001-09-25",
+   "end": "2003-09-01",
+   "type": "demand",
+   "world": true,
+   "mult": 0.85,
+   "silent": true,
+   "title": "After September 11",
+   "text": ""
+  },
+  {
+   "start": "2001-09-25",
+   "end": "2003-09-01",
+   "type": "demand",
+   "countries": [
+    "United States"
+   ],
+   "mult": 0.9,
+   "silent": true,
+   "title": "After September 11",
+   "text": ""
+  },
+  {
+   "start": "2003-03-20",
+   "end": "2003-06-01",
+   "type": "demand",
+   "regions": [
+    "Middle East"
+   ],
+   "mult": 0.7,
+   "title": "Iraq War",
+   "text": "The US-led invasion of Iraq depresses Middle East travel."
+  },
+  {
+   "start": "2003-03-15",
+   "end": "2003-07-15",
+   "type": "demand",
+   "cities": [
+    "HKG",
+    "SIN",
+    "PEK",
+    "YYZ",
+    "TSA",
+    "CAN"
+   ],
+   "mult": 0.35,
+   "title": "SARS outbreak",
+   "text": "A new respiratory virus empties flights to Hong Kong, Singapore, Beijing and Toronto."
+  },
+  {
+   "start": "2004-04-01",
+   "end": "2031-01-01",
+   "type": "pair",
+   "pairs": [
+    [
+     "GMP",
+     "PUS"
+    ]
+   ],
+   "mult": 0.6,
+   "title": "KTX opens",
+   "text": "Korea's KTX high-speed rail links Seoul and Busan."
+  },
+  {
+   "start": "2007-01-05",
+   "end": "2031-01-01",
+   "type": "pair",
+   "pairs": [
+    [
+     "TSA",
+     "KHH"
+    ]
+   ],
+   "mult": 0.4,
+   "title": "Taiwan High Speed Rail",
+   "text": "High-speed rail links Taipei and Kaohsiung."
+  },
+  {
+   "start": "2008-09-15",
+   "end": "2010-01-01",
+   "type": "demand",
+   "world": true,
+   "mult": 0.9,
+   "title": "Global financial crisis",
+   "text": "Lehman Brothers collapses. Premium travel falls first."
+  },
+  {
+   "start": "2010-04-15",
+   "end": "2010-04-22",
+   "type": "closed",
+   "regions": [
+    "Western Europe"
+   ],
+   "title": "Volcanic ash cloud",
+   "text": "Ash from Iceland's Eyjafjallajökull closes most of European airspace for a week."
+  },
+  {
+   "start": "2011-01-25",
+   "end": "2013-01-01",
+   "type": "demand",
+   "cities": [
+    "CAI",
+    "HBE",
+    "LXR",
+    "ASW",
+    "HRG",
+    "SSH",
+    "TUN",
+    "MIR"
+   ],
+   "mult": 0.6,
+   "title": "Arab Spring",
+   "text": "Uprisings in Tunisia and Egypt scare away tourists."
+  },
+  {
+   "start": "2011-02-17",
+   "end": "2012-01-01",
+   "type": "closed",
+   "cities": [
+    "TIP"
+   ],
+   "title": "Libyan civil war",
+   "text": "War closes Tripoli."
+  },
+  {
+   "start": "2011-06-30",
+   "end": "2031-01-01",
+   "type": "pair",
+   "pairs": [
+    [
+     "PEK",
+     "SHA"
+    ]
+   ],
+   "mult": 0.6,
+   "title": "Beijing-Shanghai high-speed rail",
+   "text": "China's high-speed line links Beijing and Shanghai in under 5 hours."
+  },
+  {
+   "start": "2012-06-01",
+   "end": "2031-01-01",
+   "type": "closed",
+   "cities": [
+    "DAM"
+   ],
+   "title": "Syrian civil war",
+   "text": "Most airlines stop flying to Damascus."
+  },
+  {
+   "start": "2014-03-18",
+   "end": "2031-01-01",
+   "type": "closed",
+   "cities": [
+    "SIP"
+   ],
+   "title": "Crimea annexed",
+   "text": "Russia annexes Crimea. Simferopol closes to international airlines."
+  },
+  {
+   "start": "2014-08-01",
+   "end": "2015-11-01",
+   "type": "demand",
+   "cities": [
+    "FNA",
+    "ROB",
+    "CKY"
+   ],
+   "mult": 0.35,
+   "title": "Ebola outbreak",
+   "text": "Ebola in West Africa: many airlines suspend flights to Freetown, Monrovia and Conakry."
+  },
+  {
+   "start": "2015-03-26",
+   "end": "2031-01-01",
+   "type": "closed",
+   "cities": [
+    "SAH",
+    "ADE"
+   ],
+   "title": "War in Yemen",
+   "text": "War closes Yemen to most flights."
+  },
+  {
+   "start": "2015-11-04",
+   "end": "2019-10-01",
+   "type": "ban",
+   "a": [
+    "United Kingdom",
+    "Russia"
+   ],
+   "b": [
+    "Egypt"
+   ],
+   "cityLimit": [
+    "SSH"
+   ],
+   "title": "Sharm el-Sheikh ban",
+   "text": "After a bomb downs a Russian jet, Britain and Russia stop flights to Sharm el-Sheikh."
+  },
+  {
+   "start": "2016-08-31",
+   "end": "2031-01-01",
+   "type": "news",
+   "title": "US-Cuba flights resume",
+   "text": "Scheduled flights between the US and Cuba resume after 54 years."
+  },
+  {
+   "start": "2017-06-05",
+   "end": "2021-01-05",
+   "type": "ban",
+   "a": [
+    "Qatar"
+   ],
+   "b": [
+    "Saudi Arabia",
+    "United Arab Emirates",
+    "Bahrain",
+    "Egypt"
+   ],
+   "title": "Gulf blockade of Qatar",
+   "text": "Saudi Arabia, the UAE, Bahrain and Egypt cut all flights with Qatar."
+  },
+  {
+   "start": "2020-03-15",
+   "end": "2020-07-01",
+   "type": "demand",
+   "world": true,
+   "mult": 0.08,
+   "title": "COVID-19 pandemic",
+   "text": "Borders close around the world. Air travel almost stops."
+  },
+  {
+   "start": "2020-07-01",
+   "end": "2021-01-01",
+   "type": "demand",
+   "world": true,
+   "mult": 0.35,
+   "silent": true,
+   "title": "COVID-19",
+   "text": ""
+  },
+  {
+   "start": "2021-01-01",
+   "end": "2022-01-01",
+   "type": "demand",
+   "world": true,
+   "mult": 0.5,
+   "silent": true,
+   "title": "COVID-19",
+   "text": ""
+  },
+  {
+   "start": "2022-01-01",
+   "end": "2023-01-01",
+   "type": "demand",
+   "world": true,
+   "mult": 0.8,
+   "silent": true,
+   "title": "COVID-19 recovery",
+   "text": ""
+  },
+  {
+   "start": "2023-01-01",
+   "end": "2024-01-01",
+   "type": "demand",
+   "world": true,
+   "mult": 0.93,
+   "silent": true,
+   "title": "COVID-19 recovery",
+   "text": ""
+  },
+  {
+   "start": "2022-02-24",
+   "end": "2031-01-01",
+   "type": "closed",
+   "countries": [
+    "Ukraine"
+   ],
+   "title": "Russian invasion of Ukraine",
+   "text": "Russia invades Ukraine. Ukrainian airspace closes; Russia and the West ban each other's airlines."
+  },
+  {
+   "start": "2022-02-27",
+   "end": "2031-01-01",
+   "type": "ban",
+   "a": [
+    "Russia",
+    "Belarus"
+   ],
+   "b": "WEST_2022",
+   "title": "Russia sanctions",
+   "text": "",
+   "silent": true
+  },
+  {
+   "start": "2023-10-07",
+   "end": "2025-01-01",
+   "type": "demand",
+   "cities": [
+    "TLV",
+    "ETM",
+    "HFA"
+   ],
+   "mult": 0.4,
+   "title": "Israel-Gaza war",
+   "text": "War in Gaza: many airlines suspend flights to Tel Aviv."
+  },
+  {
+   "start": "2023-04-15",
+   "end": "2031-01-01",
+   "type": "closed",
+   "cities": [
+    "KRT"
+   ],
+   "title": "War in Sudan",
+   "text": "Fighting in Khartoum closes its airport."
+  },
+  {
+   "start": "2025-04-24",
+   "end": "2031-01-01",
+   "type": "ban",
+   "a": [
+    "India"
+   ],
+   "b": [
+    "Pakistan"
+   ],
+   "title": "India-Pakistan airspace bans",
+   "text": "After the Pahalgam attack, India and Pakistan close their airspace to each other's airlines."
+  },
+  {
+   "start": "2025-06-13",
+   "end": "2025-06-25",
+   "type": "closed",
+   "countries": [
+    "Israel",
+    "Iran",
+    "Iraq",
+    "Jordan"
+   ],
+   "title": "Israel-Iran war",
+   "text": "Twelve days of war close airspace across the Levant and Iran."
+  },
+  {
+   "start": "2026-02-28",
+   "end": "2026-04-10",
+   "type": "closed",
+   "countries": [
+    "Iran",
+    "Iraq",
+    "Israel",
+    "Jordan",
+    "Kuwait",
+    "Bahrain",
+    "Qatar",
+    "United Arab Emirates"
+   ],
+   "title": "Strikes on Iran",
+   "text": "US and Israeli strikes on Iran close airspace across the Gulf. Dubai, Abu Dhabi and Doha shut down; the Strait of Hormuz closes and fuel prices jump."
+  }
+ ],
+ "scheduled": [
+  {
+   "title": "Summer Olympics",
+   "start": "1948-07-15",
+   "end": "1948-08-25",
+   "cities": [
+    "LHR"
+   ],
+   "mult": 1.5
+  },
+  {
+   "title": "Summer Olympics",
+   "start": "1952-07-10",
+   "end": "1952-08-10",
+   "cities": [
+    "HEL"
+   ],
+   "mult": 1.5
+  },
+  {
+   "title": "Summer Olympics",
+   "start": "1956-11-10",
+   "end": "1956-12-15",
+   "cities": [
+    "MEL"
+   ],
+   "mult": 1.5
+  },
+  {
+   "title": "Summer Olympics",
+   "start": "1960-08-15",
+   "end": "1960-09-15",
+   "cities": [
+    "CIA"
+   ],
+   "mult": 1.5
+  },
+  {
+   "title": "Summer Olympics",
+   "start": "1964-10-01",
+   "end": "1964-10-30",
+   "cities": [
+    "HND"
+   ],
+   "mult": 1.5
+  },
+  {
+   "title": "Summer Olympics",
+   "start": "1968-10-01",
+   "end": "1968-10-30",
+   "cities": [
+    "MEX"
+   ],
+   "mult": 1.5
+  },
+  {
+   "title": "Summer Olympics",
+   "start": "1972-08-15",
+   "end": "1972-09-15",
+   "cities": [
+    "MUC"
+   ],
+   "mult": 1.5
+  },
+  {
+   "title": "Summer Olympics",
+   "start": "1976-07-10",
+   "end": "1976-08-05",
+   "cities": [
+    "YUL"
+   ],
+   "mult": 1.5
+  },
+  {
+   "title": "Summer Olympics",
+   "start": "1980-07-10",
+   "end": "1980-08-08",
+   "cities": [
+    "VKO"
+   ],
+   "mult": 1.2
+  },
+  {
+   "title": "Summer Olympics",
+   "start": "1984-07-20",
+   "end": "1984-08-15",
+   "cities": [
+    "LAX"
+   ],
+   "mult": 1.5
+  },
+  {
+   "title": "Summer Olympics",
+   "start": "1988-09-10",
+   "end": "1988-10-08",
+   "cities": [
+    "GMP"
+   ],
+   "mult": 1.5
+  },
+  {
+   "title": "Summer Olympics",
+   "start": "1992-07-15",
+   "end": "1992-08-12",
+   "cities": [
+    "BCN"
+   ],
+   "mult": 1.5
+  },
+  {
+   "title": "Summer Olympics",
+   "start": "1996-07-10",
+   "end": "1996-08-08",
+   "cities": [
+    "ATL"
+   ],
+   "mult": 1.5
+  },
+  {
+   "title": "Summer Olympics",
+   "start": "2000-09-05",
+   "end": "2000-10-05",
+   "cities": [
+    "SYD"
+   ],
+   "mult": 1.5
+  },
+  {
+   "title": "Summer Olympics",
+   "start": "2004-08-05",
+   "end": "2004-09-01",
+   "cities": [
+    "ATH"
+   ],
+   "mult": 1.5
+  },
+  {
+   "title": "Summer Olympics",
+   "start": "2008-08-01",
+   "end": "2008-08-28",
+   "cities": [
+    "PEK"
+   ],
+   "mult": 1.5
+  },
+  {
+   "title": "Summer Olympics",
+   "start": "2012-07-20",
+   "end": "2012-08-15",
+   "cities": [
+    "LHR"
+   ],
+   "mult": 1.4
+  },
+  {
+   "title": "Summer Olympics",
+   "start": "2016-08-01",
+   "end": "2016-08-25",
+   "cities": [
+    "SDU"
+   ],
+   "mult": 1.5
+  },
+  {
+   "title": "Summer Olympics",
+   "start": "2024-07-20",
+   "end": "2024-08-14",
+   "cities": [
+    "LBG"
+   ],
+   "mult": 1.4
+  },
+  {
+   "title": "Winter Olympics",
+   "start": "1952-02-10",
+   "end": "1952-02-28",
+   "cities": [
+    "OSL"
+   ],
+   "mult": 1.25
+  },
+  {
+   "title": "Winter Olympics",
+   "start": "1956-01-20",
+   "end": "1956-02-08",
+   "cities": [
+    "VCE"
+   ],
+   "mult": 1.2
+  },
+  {
+   "title": "Winter Olympics",
+   "start": "1964-01-25",
+   "end": "1964-02-12",
+   "cities": [
+    "INN"
+   ],
+   "mult": 1.3
+  },
+  {
+   "title": "Winter Olympics",
+   "start": "1968-02-01",
+   "end": "1968-02-20",
+   "cities": [
+    "LYS"
+   ],
+   "mult": 1.2
+  },
+  {
+   "title": "Winter Olympics",
+   "start": "1972-02-01",
+   "end": "1972-02-15",
+   "cities": [
+    "CTS"
+   ],
+   "mult": 1.3
+  },
+  {
+   "title": "Winter Olympics",
+   "start": "1976-01-30",
+   "end": "1976-02-17",
+   "cities": [
+    "INN"
+   ],
+   "mult": 1.3
+  },
+  {
+   "title": "Winter Olympics",
+   "start": "1984-02-03",
+   "end": "1984-02-21",
+   "cities": [
+    "SJJ"
+   ],
+   "mult": 1.3
+  },
+  {
+   "title": "Winter Olympics",
+   "start": "1988-02-10",
+   "end": "1988-03-01",
+   "cities": [
+    "YYC"
+   ],
+   "mult": 1.3
+  },
+  {
+   "title": "Winter Olympics",
+   "start": "1994-02-08",
+   "end": "1994-02-28",
+   "cities": [
+    "OSL"
+   ],
+   "mult": 1.2
+  },
+  {
+   "title": "Winter Olympics",
+   "start": "1998-02-03",
+   "end": "1998-02-24",
+   "cities": [
+    "HND"
+   ],
+   "mult": 1.1
+  },
+  {
+   "title": "Winter Olympics",
+   "start": "2002-02-05",
+   "end": "2002-02-26",
+   "cities": [
+    "SLC"
+   ],
+   "mult": 1.3
+  },
+  {
+   "title": "Winter Olympics",
+   "start": "2006-02-06",
+   "end": "2006-02-28",
+   "cities": [
+    "TRN"
+   ],
+   "mult": 1.3
+  },
+  {
+   "title": "Winter Olympics",
+   "start": "2010-02-08",
+   "end": "2010-03-01",
+   "cities": [
+    "YVR"
+   ],
+   "mult": 1.3
+  },
+  {
+   "title": "Winter Olympics",
+   "start": "2014-02-03",
+   "end": "2014-02-24",
+   "cities": [
+    "AER"
+   ],
+   "mult": 1.4
+  },
+  {
+   "title": "Winter Olympics",
+   "start": "2018-02-05",
+   "end": "2018-02-26",
+   "cities": [
+    "GMP"
+   ],
+   "mult": 1.1
+  },
+  {
+   "title": "Winter Olympics",
+   "start": "2026-02-02",
+   "end": "2026-02-24",
+   "cities": [
+    "LIN"
+   ],
+   "mult": 1.2
+  },
+  {
+   "title": "FIFA World Cup",
+   "start": "1950-06-20",
+   "end": "1950-07-18",
+   "cities": [
+    "SDU",
+    "CGH"
+   ],
+   "mult": 1.3
+  },
+  {
+   "title": "FIFA World Cup",
+   "start": "1954-06-14",
+   "end": "1954-07-06",
+   "cities": [
+    "ZRH",
+    "GVA"
+   ],
+   "mult": 1.3
+  },
+  {
+   "title": "FIFA World Cup",
+   "start": "1958-06-06",
+   "end": "1958-06-30",
+   "cities": [
+    "ARN",
+    "GOT"
+   ],
+   "mult": 1.3
+  },
+  {
+   "title": "FIFA World Cup",
+   "start": "1962-05-28",
+   "end": "1962-06-18",
+   "cities": [
+    "SCL"
+   ],
+   "mult": 1.3
+  },
+  {
+   "title": "FIFA World Cup",
+   "start": "1966-07-09",
+   "end": "1966-08-01",
+   "cities": [
+    "LHR",
+    "MAN"
+   ],
+   "mult": 1.25
+  },
+  {
+   "title": "FIFA World Cup",
+   "start": "1970-05-29",
+   "end": "1970-06-22",
+   "cities": [
+    "MEX",
+    "GDL"
+   ],
+   "mult": 1.3
+  },
+  {
+   "title": "FIFA World Cup",
+   "start": "1974-06-11",
+   "end": "1974-07-08",
+   "cities": [
+    "MUC",
+    "FRA",
+    "HAM"
+   ],
+   "mult": 1.25
+  },
+  {
+   "title": "FIFA World Cup",
+   "start": "1978-05-30",
+   "end": "1978-06-26",
+   "cities": [
+    "EZE"
+   ],
+   "mult": 1.3
+  },
+  {
+   "title": "FIFA World Cup",
+   "start": "1982-06-11",
+   "end": "1982-07-12",
+   "cities": [
+    "MAD",
+    "BCN"
+   ],
+   "mult": 1.25
+  },
+  {
+   "title": "FIFA World Cup",
+   "start": "1986-05-29",
+   "end": "1986-06-30",
+   "cities": [
+    "MEX",
+    "GDL"
+   ],
+   "mult": 1.3
+  },
+  {
+   "title": "FIFA World Cup",
+   "start": "1990-06-06",
+   "end": "1990-07-09",
+   "cities": [
+    "CIA",
+    "LIN"
+   ],
+   "mult": 1.25
+  },
+  {
+   "title": "FIFA World Cup",
+   "start": "1994-06-15",
+   "end": "1994-07-18",
+   "cities": [
+    "LAX",
+    "LGA",
+    "DAL"
+   ],
+   "mult": 1.2
+  },
+  {
+   "title": "FIFA World Cup",
+   "start": "1998-06-08",
+   "end": "1998-07-13",
+   "cities": [
+    "LBG",
+    "MRS"
+   ],
+   "mult": 1.25
+  },
+  {
+   "title": "FIFA World Cup",
+   "start": "2002-05-29",
+   "end": "2002-07-01",
+   "cities": [
+    "GMP",
+    "HND"
+   ],
+   "mult": 1.2
+  },
+  {
+   "title": "FIFA World Cup",
+   "start": "2006-06-07",
+   "end": "2006-07-10",
+   "cities": [
+    "THF",
+    "MUC",
+    "FRA"
+   ],
+   "mult": 1.25
+  },
+  {
+   "title": "FIFA World Cup",
+   "start": "2010-06-09",
+   "end": "2010-07-12",
+   "cities": [
+    "JNB",
+    "CPT"
+   ],
+   "mult": 1.35
+  },
+  {
+   "title": "FIFA World Cup",
+   "start": "2014-06-10",
+   "end": "2014-07-14",
+   "cities": [
+    "SDU",
+    "CGH"
+   ],
+   "mult": 1.3
+  },
+  {
+   "title": "FIFA World Cup",
+   "start": "2018-06-12",
+   "end": "2018-07-16",
+   "cities": [
+    "VKO",
+    "LED"
+   ],
+   "mult": 1.3
+  },
+  {
+   "title": "FIFA World Cup",
+   "start": "2022-11-18",
+   "end": "2022-12-19",
+   "cities": [
+    "DOH"
+   ],
+   "mult": 1.6
+  },
+  {
+   "title": "FIFA World Cup",
+   "start": "2026-06-09",
+   "end": "2026-07-20",
+   "cities": [
+    "LGA",
+    "LAX",
+    "DAL",
+    "YYZ",
+    "MEX"
+   ],
+   "mult": 1.15
+  },
+  {
+   "title": "World Expo",
+   "start": "1958-04-17",
+   "end": "1958-10-19",
+   "cities": [
+    "BRU"
+   ],
+   "mult": 1.15
+  },
+  {
+   "title": "World Expo",
+   "start": "1962-04-21",
+   "end": "1962-10-21",
+   "cities": [
+    "SEA"
+   ],
+   "mult": 1.15
+  },
+  {
+   "title": "World Expo",
+   "start": "1964-04-22",
+   "end": "1965-10-17",
+   "cities": [
+    "LGA"
+   ],
+   "mult": 1.08
+  },
+  {
+   "title": "World Expo",
+   "start": "1967-04-27",
+   "end": "1967-10-29",
+   "cities": [
+    "YUL"
+   ],
+   "mult": 1.2
+  },
+  {
+   "title": "World Expo",
+   "start": "1970-03-15",
+   "end": "1970-09-13",
+   "cities": [
+    "ITM"
+   ],
+   "mult": 1.2
+  },
+  {
+   "title": "World Expo",
+   "start": "1992-04-20",
+   "end": "1992-10-12",
+   "cities": [
+    "SVQ"
+   ],
+   "mult": 1.2
+  },
+  {
+   "title": "World Expo",
+   "start": "1998-05-22",
+   "end": "1998-09-30",
+   "cities": [
+    "LIS"
+   ],
+   "mult": 1.12
+  },
+  {
+   "title": "World Expo",
+   "start": "2000-06-01",
+   "end": "2000-10-31",
+   "cities": [
+    "HAJ"
+   ],
+   "mult": 1.1
+  },
+  {
+   "title": "World Expo",
+   "start": "2005-03-25",
+   "end": "2005-09-25",
+   "cities": [
+    "NGO"
+   ],
+   "mult": 1.1
+  },
+  {
+   "title": "World Expo",
+   "start": "2010-05-01",
+   "end": "2010-10-31",
+   "cities": [
+    "SHA"
+   ],
+   "mult": 1.12
+  },
+  {
+   "title": "World Expo",
+   "start": "2015-05-01",
+   "end": "2015-10-31",
+   "cities": [
+    "LIN"
+   ],
+   "mult": 1.1
+  },
+  {
+   "title": "World Expo",
+   "start": "2021-10-01",
+   "end": "2022-03-31",
+   "cities": [
+    "DXB"
+   ],
+   "mult": 1.15
+  },
+  {
+   "title": "World Expo",
+   "start": "2025-04-13",
+   "end": "2025-10-13",
+   "cities": [
+    "ITM"
+   ],
+   "mult": 1.1
+  },
+  {
+   "title": "Holy Year",
+   "start": "1950-01-01",
+   "end": "1950-12-24",
+   "cities": [
+    "CIA"
+   ],
+   "mult": 1.15
+  },
+  {
+   "title": "Holy Year",
+   "start": "1975-01-01",
+   "end": "1975-12-24",
+   "cities": [
+    "CIA"
+   ],
+   "mult": 1.15
+  },
+  {
+   "title": "Holy Year",
+   "start": "2000-01-01",
+   "end": "2000-12-24",
+   "cities": [
+    "CIA"
+   ],
+   "mult": 1.12
+  },
+  {
+   "title": "Holy Year",
+   "start": "2025-01-01",
+   "end": "2025-12-24",
+   "cities": [
+    "CIA"
+   ],
+   "mult": 1.1
+  }
+ ],
+ "diaspora": [
+  {
+   "a": "LHE",
+   "b": "LHR",
+   "from": 1955,
+   "strength": 2.5
+  },
+  {
+   "a": "KHI",
+   "b": "LHR",
+   "from": 1955,
+   "strength": 1.5
+  },
+  {
+   "a": "ISB",
+   "b": "LHR",
+   "from": 1965,
+   "strength": 2.5
+  },
+  {
+   "a": "DAC",
+   "b": "LHR",
+   "from": 1960,
+   "strength": 2
+  },
+  {
+   "a": "BOM",
+   "b": "LHR",
+   "from": 1950,
+   "strength": 1.2
+  },
+  {
+   "a": "DEL",
+   "b": "LHR",
+   "from": 1950,
+   "strength": 1.2
+  },
+  {
+   "a": "ATQ",
+   "b": "LHR",
+   "from": 1960,
+   "strength": 3
+  },
+  {
+   "a": "ATQ",
+   "b": "YYZ",
+   "from": 1970,
+   "strength": 3
+  },
+  {
+   "a": "ATQ",
+   "b": "YVR",
+   "from": 1970,
+   "strength": 3
+  },
+  {
+   "a": "DEL",
+   "b": "YYZ",
+   "from": 1980,
+   "strength": 1.5
+  },
+  {
+   "a": "KIN",
+   "b": "LHR",
+   "from": 1948,
+   "strength": 2
+  },
+  {
+   "a": "KIN",
+   "b": "LGA",
+   "from": 1965,
+   "strength": 2
+  },
+  {
+   "a": "KIN",
+   "b": "YYZ",
+   "from": 1965,
+   "strength": 2
+  },
+  {
+   "a": "POS",
+   "b": "LHR",
+   "from": 1950,
+   "strength": 1.5
+  },
+  {
+   "a": "POS",
+   "b": "YYZ",
+   "from": 1970,
+   "strength": 1.5
+  },
+  {
+   "a": "POS",
+   "b": "LGA",
+   "from": 1970,
+   "strength": 1.5
+  },
+  {
+   "a": "GEO",
+   "b": "LGA",
+   "from": 1970,
+   "strength": 2
+  },
+  {
+   "a": "GEO",
+   "b": "YYZ",
+   "from": 1970,
+   "strength": 2
+  },
+  {
+   "a": "LOS",
+   "b": "LHR",
+   "from": 1960,
+   "strength": 2
+  },
+  {
+   "a": "ACC",
+   "b": "LHR",
+   "from": 1960,
+   "strength": 1.5
+  },
+  {
+   "a": "NBO",
+   "b": "LHR",
+   "from": 1945,
+   "strength": 1.5
+  },
+  {
+   "a": "JNB",
+   "b": "LHR",
+   "from": 1945,
+   "strength": 1.5
+  },
+  {
+   "a": "CPT",
+   "b": "LHR",
+   "from": 1945,
+   "strength": 1
+  },
+  {
+   "a": "SYD",
+   "b": "LHR",
+   "from": 1945,
+   "strength": 2
+  },
+  {
+   "a": "MEL",
+   "b": "LHR",
+   "from": 1945,
+   "strength": 2
+  },
+  {
+   "a": "AKL",
+   "b": "LHR",
+   "from": 1945,
+   "strength": 2
+  },
+  {
+   "a": "YYZ",
+   "b": "LHR",
+   "from": 1945,
+   "strength": 1
+  },
+  {
+   "a": "YUL",
+   "b": "LBG",
+   "from": 1945,
+   "strength": 1
+  },
+  {
+   "a": "ALG",
+   "b": "LBG",
+   "from": 1950,
+   "strength": 2.5
+  },
+  {
+   "a": "ALG",
+   "b": "MRS",
+   "from": 1950,
+   "strength": 2.5
+  },
+  {
+   "a": "TUN",
+   "b": "LBG",
+   "from": 1956,
+   "strength": 2
+  },
+  {
+   "a": "CMN",
+   "b": "LBG",
+   "from": 1956,
+   "strength": 2
+  },
+  {
+   "a": "DKR",
+   "b": "LBG",
+   "from": 1945,
+   "strength": 1.5
+  },
+  {
+   "a": "ABJ",
+   "b": "LBG",
+   "from": 1960,
+   "strength": 1.5
+  },
+  {
+   "a": "BEY",
+   "b": "LBG",
+   "from": 1945,
+   "strength": 1.5
+  },
+  {
+   "a": "SGN",
+   "b": "LBG",
+   "from": 1945,
+   "strength": 1.5
+  },
+  {
+   "a": "HAN",
+   "b": "LBG",
+   "from": 1945,
+   "strength": 1
+  },
+  {
+   "a": "LIS",
+   "b": "LBG",
+   "from": 1960,
+   "strength": 2
+  },
+  {
+   "a": "LIS",
+   "b": "SDU",
+   "from": 1945,
+   "strength": 1.5
+  },
+  {
+   "a": "LIS",
+   "b": "CGH",
+   "from": 1945,
+   "strength": 1
+  },
+  {
+   "a": "LIS",
+   "b": "LAD",
+   "from": 1945,
+   "strength": 2
+  },
+  {
+   "a": "LIS",
+   "b": "MPM",
+   "from": 1945,
+   "strength": 2
+  },
+  {
+   "a": "FIH",
+   "b": "BRU",
+   "from": 1945,
+   "strength": 2
+  },
+  {
+   "a": "CGK",
+   "b": "AMS",
+   "from": 1945,
+   "strength": 1.5
+  },
+  {
+   "a": "PBM",
+   "b": "AMS",
+   "from": 1945,
+   "strength": 3
+  },
+  {
+   "a": "CUR",
+   "b": "AMS",
+   "from": 1945,
+   "strength": 2
+  },
+  {
+   "a": "MAD",
+   "b": "EZE",
+   "from": 1945,
+   "strength": 1
+  },
+  {
+   "a": "MAD",
+   "b": "MEX",
+   "from": 1945,
+   "strength": 1
+  },
+  {
+   "a": "MAD",
+   "b": "HAV",
+   "from": 1945,
+   "strength": 1.5
+  },
+  {
+   "a": "MAD",
+   "b": "BOG",
+   "from": 1990,
+   "strength": 1.5
+  },
+  {
+   "a": "MAD",
+   "b": "LIM",
+   "from": 1990,
+   "strength": 1.5
+  },
+  {
+   "a": "MAD",
+   "b": "UIO",
+   "from": 1995,
+   "strength": 2
+  },
+  {
+   "a": "MAD",
+   "b": "SDQ",
+   "from": 1990,
+   "strength": 1
+  },
+  {
+   "a": "MAD",
+   "b": "CCS",
+   "from": 1950,
+   "strength": 1
+  },
+  {
+   "a": "CIA",
+   "b": "EZE",
+   "from": 1945,
+   "strength": 1.5
+  },
+  {
+   "a": "CIA",
+   "b": "LGA",
+   "from": 1945,
+   "strength": 1
+  },
+  {
+   "a": "NAP",
+   "b": "LGA",
+   "from": 1945,
+   "strength": 1.5
+  },
+  {
+   "a": "CIA",
+   "b": "YYZ",
+   "from": 1950,
+   "strength": 1
+  },
+  {
+   "a": "CIA",
+   "b": "MEL",
+   "from": 1950,
+   "strength": 1
+  },
+  {
+   "a": "DUB",
+   "b": "LGA",
+   "from": 1945,
+   "strength": 1.5
+  },
+  {
+   "a": "DUB",
+   "b": "BOS",
+   "from": 1945,
+   "strength": 2
+  },
+  {
+   "a": "ATH",
+   "b": "LGA",
+   "from": 1950,
+   "strength": 1
+  },
+  {
+   "a": "ATH",
+   "b": "MEL",
+   "from": 1955,
+   "strength": 1.5
+  },
+  {
+   "a": "TLV",
+   "b": "LGA",
+   "from": 1948,
+   "strength": 2
+  },
+  {
+   "a": "SJU",
+   "b": "LGA",
+   "from": 1945,
+   "strength": 3
+  },
+  {
+   "a": "HAV",
+   "b": "MIA",
+   "from": 1960,
+   "strength": 3
+  },
+  {
+   "a": "SDQ",
+   "b": "LGA",
+   "from": 1965,
+   "strength": 3
+  },
+  {
+   "a": "PAP",
+   "b": "MIA",
+   "from": 1970,
+   "strength": 2
+  },
+  {
+   "a": "PAP",
+   "b": "LGA",
+   "from": 1970,
+   "strength": 2
+  },
+  {
+   "a": "MEX",
+   "b": "LAX",
+   "from": 1965,
+   "strength": 2
+  },
+  {
+   "a": "GDL",
+   "b": "LAX",
+   "from": 1965,
+   "strength": 3
+  },
+  {
+   "a": "GDL",
+   "b": "MDW",
+   "from": 1970,
+   "strength": 2
+  },
+  {
+   "a": "MEX",
+   "b": "MDW",
+   "from": 1970,
+   "strength": 1.5
+  },
+  {
+   "a": "SAL",
+   "b": "LAX",
+   "from": 1980,
+   "strength": 3
+  },
+  {
+   "a": "GUA",
+   "b": "LAX",
+   "from": 1985,
+   "strength": 2
+  },
+  {
+   "a": "MNL",
+   "b": "LAX",
+   "from": 1965,
+   "strength": 2
+  },
+  {
+   "a": "MNL",
+   "b": "SFO",
+   "from": 1965,
+   "strength": 2
+  },
+  {
+   "a": "MNL",
+   "b": "HNL",
+   "from": 1945,
+   "strength": 2.5
+  },
+  {
+   "a": "GMP",
+   "b": "LAX",
+   "from": 1970,
+   "strength": 2
+  },
+  {
+   "a": "TSA",
+   "b": "SFO",
+   "from": 1970,
+   "strength": 1.5
+  },
+  {
+   "a": "TSA",
+   "b": "LAX",
+   "from": 1970,
+   "strength": 1.5
+  },
+  {
+   "a": "HKG",
+   "b": "YVR",
+   "from": 1985,
+   "strength": 2.5
+  },
+  {
+   "a": "HKG",
+   "b": "LHR",
+   "from": 1960,
+   "strength": 1.5
+  },
+  {
+   "a": "SGN",
+   "b": "LAX",
+   "from": 1980,
+   "strength": 2
+  },
+  {
+   "a": "SGN",
+   "b": "SFO",
+   "from": 1980,
+   "strength": 1.5
+  },
+  {
+   "a": "IST",
+   "b": "FRA",
+   "from": 1961,
+   "strength": 2
+  },
+  {
+   "a": "IST",
+   "b": "MUC",
+   "from": 1961,
+   "strength": 2
+  },
+  {
+   "a": "IST",
+   "b": "DUS",
+   "from": 1961,
+   "strength": 2
+  },
+  {
+   "a": "IST",
+   "b": "THF",
+   "from": 1961,
+   "strength": 2.5
+  },
+  {
+   "a": "ESB",
+   "b": "FRA",
+   "from": 1965,
+   "strength": 1
+  },
+  {
+   "a": "BEG",
+   "b": "FRA",
+   "from": 1965,
+   "strength": 1.5
+  },
+  {
+   "a": "BEG",
+   "b": "MUC",
+   "from": 1965,
+   "strength": 1.5
+  },
+  {
+   "a": "WAW",
+   "b": "LHR",
+   "from": 2004,
+   "strength": 2
+  },
+  {
+   "a": "KRK",
+   "b": "LHR",
+   "from": 2004,
+   "strength": 1.5
+  },
+  {
+   "a": "WAW",
+   "b": "DUB",
+   "from": 2004,
+   "strength": 2
+  },
+  {
+   "a": "WAW",
+   "b": "MDW",
+   "from": 1990,
+   "strength": 2
+  },
+  {
+   "a": "OTP",
+   "b": "CIA",
+   "from": 2002,
+   "strength": 2
+  },
+  {
+   "a": "OTP",
+   "b": "MAD",
+   "from": 2002,
+   "strength": 2
+  },
+  {
+   "a": "COK",
+   "b": "DXB",
+   "from": 1973,
+   "strength": 3
+  },
+  {
+   "a": "TRV",
+   "b": "DXB",
+   "from": 1973,
+   "strength": 3
+  },
+  {
+   "a": "COK",
+   "b": "DOH",
+   "from": 1975,
+   "strength": 2.5
+  },
+  {
+   "a": "COK",
+   "b": "KWI",
+   "from": 1973,
+   "strength": 2
+  },
+  {
+   "a": "BOM",
+   "b": "DXB",
+   "from": 1973,
+   "strength": 2
+  },
+  {
+   "a": "HYD",
+   "b": "DXB",
+   "from": 1975,
+   "strength": 1.5
+  },
+  {
+   "a": "MAA",
+   "b": "DXB",
+   "from": 1975,
+   "strength": 1.5
+  },
+  {
+   "a": "COK",
+   "b": "RUH",
+   "from": 1975,
+   "strength": 2
+  },
+  {
+   "a": "KHI",
+   "b": "DXB",
+   "from": 1973,
+   "strength": 2.5
+  },
+  {
+   "a": "LHE",
+   "b": "DXB",
+   "from": 1973,
+   "strength": 2
+  },
+  {
+   "a": "ISB",
+   "b": "DXB",
+   "from": 1975,
+   "strength": 2
+  },
+  {
+   "a": "KHI",
+   "b": "JED",
+   "from": 1973,
+   "strength": 1.5
+  },
+  {
+   "a": "DAC",
+   "b": "DXB",
+   "from": 1978,
+   "strength": 2
+  },
+  {
+   "a": "DAC",
+   "b": "JED",
+   "from": 1978,
+   "strength": 1.5
+  },
+  {
+   "a": "DAC",
+   "b": "KWI",
+   "from": 1978,
+   "strength": 1.5
+  },
+  {
+   "a": "MNL",
+   "b": "DXB",
+   "from": 1975,
+   "strength": 2.5
+  },
+  {
+   "a": "MNL",
+   "b": "RUH",
+   "from": 1975,
+   "strength": 2
+  },
+  {
+   "a": "MNL",
+   "b": "JED",
+   "from": 1975,
+   "strength": 1.5
+  },
+  {
+   "a": "MNL",
+   "b": "DOH",
+   "from": 1980,
+   "strength": 2
+  },
+  {
+   "a": "CMB",
+   "b": "DXB",
+   "from": 1980,
+   "strength": 1.5
+  },
+  {
+   "a": "KTM",
+   "b": "DOH",
+   "from": 1990,
+   "strength": 2
+  },
+  {
+   "a": "KTM",
+   "b": "DXB",
+   "from": 1990,
+   "strength": 1.5
+  },
+  {
+   "a": "CAI",
+   "b": "JED",
+   "from": 1973,
+   "strength": 1.5
+  },
+  {
+   "a": "CAI",
+   "b": "RUH",
+   "from": 1973,
+   "strength": 1
+  },
+  {
+   "a": "CAI",
+   "b": "KWI",
+   "from": 1973,
+   "strength": 1.5
+  },
+  {
+   "a": "VKO",
+   "b": "EVN",
+   "from": 1950,
+   "strength": 1.5
+  },
+  {
+   "a": "VKO",
+   "b": "GYD",
+   "from": 1950,
+   "strength": 1
+  },
+  {
+   "a": "VKO",
+   "b": "TBS",
+   "from": 1950,
+   "strength": 1.5
+  },
+  {
+   "a": "VKO",
+   "b": "TAS",
+   "from": 1950,
+   "strength": 1
+  },
+  {
+   "a": "VKO",
+   "b": "ALA",
+   "from": 1950,
+   "strength": 1
+  },
+  {
+   "a": "VKO",
+   "b": "KBP",
+   "from": 1950,
+   "strength": 1
+  },
+  {
+   "a": "EVN",
+   "b": "LAX",
+   "from": 1990,
+   "strength": 2
+  },
+  {
+   "a": "HAV",
+   "b": "MAD",
+   "from": 1990,
+   "strength": 1
+  },
+  {
+   "a": "CGH",
+   "b": "HND",
+   "from": 1990,
+   "strength": 1
+  },
+  {
+   "a": "GMP",
+   "b": "HND",
+   "from": 1965,
+   "strength": 1
+  },
+  {
+   "a": "TSA",
+   "b": "HND",
+   "from": 1950,
+   "strength": 1
+  },
+  {
+   "a": "OKA",
+   "b": "HND",
+   "from": 1972,
+   "strength": 1.5
+  },
+  {
+   "a": "HKG",
+   "b": "SYD",
+   "from": 1985,
+   "strength": 1
+  },
+  {
+   "a": "PEK",
+   "b": "YVR",
+   "from": 1995,
+   "strength": 1
+  }
+ ]
+}

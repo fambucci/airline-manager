@@ -81,7 +81,7 @@ public partial class FleetScreen : Screen
             t.AddRow(() => { _ship = id; Refresh(); }, _ship == p.Id, Ui.L(p.Name, 14, Ui.Text, Ui.SemiBold), Ui.L(Short(p.Type), 13, Ui.Text2), Ui.L(RouteOf(p) ?? "–", 13, Ui.Text2),
                 Ui.L(st, 13, st == "Flying" ? Ui.Good : st == "Lease due" ? Ui.Bad : Ui.Accent));
         }
-        if (me.Fleet.Count == 0) t.AddNote("No aircraft yet. Buy one used, order new ones, or lease.");
+        if (me.Fleet.Count == 0) t.AddNote("None.");
         left.AddChild(t);
         var right = Ui.Col(0); right.SizeFlagsHorizontal = SizeFlags.ExpandFill; right.SizeFlagsStretchRatio = 1f;
         cols.AddChild(new ColorRect { Color = Ui.Border, CustomMinimumSize = new Vector2(1, 0) });
@@ -183,7 +183,7 @@ public partial class FleetScreen : Screen
             t.AddRow(() => { _order = id; Refresh(); }, _order == o.Id, Ui.L($"#{k}", 13, Ui.Muted), Ui.Col(1, Ui.L($"{o.Qty - o.Delivered}× {Short(o.Type)}", 14, Ui.Text, Ui.SemiBold), Ui.L(CfgLabel(o.Cfg), 12, Ui.Muted)),
                 Ui.L(nx != null ? Ui.MonthYear(nx.Value) : "–"), Ui.L(Ui.Money(left(o))));
         }
-        if (me.Orders.Count == 0) t.AddNote("No aircraft on order. See Order new.");
+        if (me.Orders.Count == 0) t.AddNote("None.");
         cols.AddChild(new ColorRect { Color = Ui.Border, CustomMinimumSize = new Vector2(1, 0) });
         var right = Ui.Col(0); right.SizeFlagsHorizontal = SizeFlags.ExpandFill; cols.AddChild(right);
         var sel = me.Orders.FirstOrDefault(o => o.Id == _order);
@@ -218,7 +218,7 @@ public partial class FleetScreen : Screen
             var ls = ok.Where(L => L.Type == ty).ToList(); string tt = ty;
             t.AddRow(() => { _usedType = tt; Refresh(); }, ty == _usedType, Ui.L(Short(ty), 13, Ui.Text, Ui.SemiBold), Ui.L($"{ls.Count} · from {Ui.Money(ls.Min(L => L.Price))}", 12, Ui.Text2));
         }
-        if (types.Count == 0) t.AddNote("Nothing for sale right now. New listings appear over time.");
+        if (types.Count == 0) t.AddNote("Nothing for sale.");
         t.SizeFlagsStretchRatio = 0.7f;
         cols.AddChild(t);
         cols.AddChild(new ColorRect { Color = Ui.Border, CustomMinimumSize = new Vector2(1, 0) });
@@ -318,7 +318,7 @@ public partial class FleetScreen : Screen
         }
         CabSel("pitch", "Legroom", G.Data.CabinPitch); CabSel("seat", "Premium seats", G.Data.CabinSeat, _cfg.F + _cfg.J > 0); CabSel("ife", "Entertainment", G.Data.CabinIfe);
         col.AddChild(cabRow);
-        col.AddChild(Ui.P($"Better seats and entertainment win comfort-minded and business travellers, more so on long flights. Adds {Ui.Money(E.CabinCost(_cfg, _cab))} an aircraft.", 12, Ui.Muted));
+        col.AddChild(Ui.L($"Cabin: +{Ui.Money(E.CabinCost(_cfg, _cab))} an aircraft", 12, Ui.Muted));
         string bad = E.ValidCfg(sel.Id, _cfg, y0, _cab);
 
         var qty = new SpinBox { MinValue = 1, MaxValue = isNew ? 300 : 50, Value = _qty, Step = 1, CustomMinimumSize = new Vector2(90, 0) };

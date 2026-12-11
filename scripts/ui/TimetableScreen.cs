@@ -49,7 +49,7 @@ public partial class TimetableScreen : Screen
         foreach (var c in cities) ob.AddItem($"Leaving {Ui.CityName(c)} ({rows.Count(x => x.from == c)})");
         ob.Selected = _city == "" ? 0 : cities.IndexOf(_city) + 1;
         ob.ItemSelected += i => { _city = i == 0 ? "" : cities[(int)i - 1]; Refresh(); };
-        root.AddChild(Ui.Pad(Ui.Row(8, ob, Ui.Spacer(), Ui.L("Local times at each airport", 12, Ui.Muted)), 20, 0, 20, 6));
+        root.AddChild(Ui.Pad(Ui.Row(8, ob, Ui.Spacer(), Ui.L("Local times", 12, Ui.Muted)), 20, 0, 20, 6));
 
         var list = rows.Where(x => _city == "" || x.from == _city).ToList();
         Func<(string fn, Route r, string from, string to, double dep, double arr, int[] days, string ac, int nfn), IComparable> key = _sort switch
@@ -67,8 +67,7 @@ public partial class TimetableScreen : Screen
             t.AddRow(() => H.Open(new RouteEditor(r, null)), false, Ui.L(x.fn, 14, Ui.Accent, Ui.SemiBold), Ui.L($"{Ui.CityName(x.from)} – {Ui.CityName(x.to)}", 14),
                 Ui.L(Engine.FmtTime(x.dep), 14, Ui.Text, Ui.SemiBold), Ui.L(Engine.FmtTime(x.arr) + (x.arr < x.dep ? " +1" : ""), 14, Ui.Text2), days, Ui.L(x.ac, 13, Ui.Text2));
         }
-        if (list.Count == 0) t.AddNote("No flights yet. Open a route and add departures to it.");
-        else t.AddNote("Click a flight to change its route's timetable.");
+        if (list.Count == 0) t.AddNote("No flights.");
         root.AddChild(t);
     }
 

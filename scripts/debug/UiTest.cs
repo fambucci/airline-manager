@@ -94,6 +94,26 @@ public partial class UiTest : Node
         Check(me.Routes.Count == routes + 1, $"route opened ({routes} -> {me.Routes.Count})");
         if (hud.Current?.Msg is { } m) GD.Print("  message: " + m.text);
 
+        // every menu and tab draws without an error
+        foreach (var (key, _, make) in Hud.Menus)
+        {
+            hud.Open(make()); await Frames(2);
+            Check(!HasError(hud), $"{key} draws");
+        }
+        for (int tab = 0; tab < 4; tab++) { hud.Open(new CompanyScreen { Tab = tab }); await Frames(2); Check(!HasError(hud), $"company tab {tab} draws"); }
+        for (int tab = 0; tab < 4; tab++) { hud.Open(new FinanceScreen { Tab = tab }); await Frames(2); Check(!HasError(hud), $"finance tab {tab} draws"); }
+        for (int tab = 0; tab < 4; tab++) { hud.Open(new FleetScreen { Tab = tab }); await Frames(2); Check(!HasError(hud), $"fleet tab {tab} draws"); }
+        for (int tab = 0; tab < 3; tab++) { var cs = new CityScreen(me.Home) { Tab = tab }; hud.Open(cs); await Frames(2); Check(!HasError(hud), $"city tab {tab} draws"); }
+
+        // advertising: add a campaign by clicking
+        hud.Open(new CompanyScreen { Tab = 1 }); await Frames(2);
+        await ClickText(hud, "Add");
+        Check(me.Ads.Count == 1, $"campaign added ({me.Ads.Count})");
+        // staffing changes cost: just check the field is used
+        double before0 = G.Engine.Ops(G.State, me, true).Punctuality; me.Staffing = 1.15;
+        Check(G.Engine.Ops(G.State, me, true).Punctuality > before0, "more staff, better punctuality");
+        me.Staffing = 1;
+
         // Esc menu, save and load (into a temporary folder)
         Game.SaveDirOverride = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "airline-uitest-saves");
         if (System.IO.Directory.Exists(Game.SaveDirOverride)) System.IO.Directory.Delete(Game.SaveDirOverride, true);
@@ -140,6 +160,8 @@ public partial class UiTest : Node
         GetViewport().PushInput(new InputEventKey { Keycode = k, PhysicalKeycode = k, Pressed = false }, true);
         await Frames(3);
     }
+
+    static bool HasError(Node root) => root.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text.StartsWith("Something went wrong"));
 
     static int CountText(Node root, string t) => root.FindChildren("*", "Button", true, false).OfType<Button>().Count(b => b.IsVisibleInTree() && b.Text.Trim() == t);
 }

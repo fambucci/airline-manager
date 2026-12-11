@@ -50,7 +50,7 @@ public partial class AirlinesScreen : Screen
             t.AddRow(() => { Selected = Selected == id ? null : id; H.FocusAirline = Selected; H.Refresh(); }, Selected == a.Id,
                 name, Ui.L(Ui.CityName(a.Home), 13, Ui.Text2), Ui.L(a.Fleet.Count.ToString()), Ui.L(a.Routes.Count.ToString()), Ui.L(Ui.Num(a.Last?.Pax ?? 0)));
         }
-        t.AddNote($"{list.Count} airlines flying. Click one to see what it publishes, and its routes on the globe.");
+        t.AddNote($"{list.Count} airlines");
         cols.AddChild(t);
         var sel = Selected != null ? E.Al(St, Selected.Value) : null;
         if (sel != null)

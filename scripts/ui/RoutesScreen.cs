@@ -77,8 +77,7 @@ public partial class RoutesScreen : Screen
             t.AddRow(() => { Selected = Selected == id ? null : id; H.SelectedRouteKey = Selected != null ? $"{Me.Id}:{Selected}" : null; Refresh(); H.Scene?.RedrawRoutes(); },
                 Selected == r.Id || match, name, Ui.L(Engine.RouteFreq(r).ToString()), Ui.L(has ? Ui.Pct(x.Lf) : "–"), profit);
         }
-        if (list.Count == 0) t.AddNote(_hub != "" ? "No routes from this hub yet." : "No routes yet. Press New route, or click a city on the globe.");
-        else t.AddNote("Last turn, both directions. Click a route to see its money.");
+        if (list.Count == 0) t.AddNote("No routes.");
 
         if (Selected != null)
         {
@@ -110,7 +109,7 @@ public partial class RoutesScreen : Screen
         string riv = rivals.Count == 0 ? "No other airline flies it" : $"{rivals.Count} other airline{(rivals.Count > 1 ? "s" : "")}" + (x != null && !double.IsNaN(x.Share) ? $" · your share {Ui.Pct(x.Share)}" : "");
         col.AddChild(Ui.Row(8, Ui.L(Ui.RouteName(r).ToUpperInvariant() + " · LAST TURN", 12, Ui.Muted, Ui.SemiBold), Ui.Spacer(), Ui.L(riv, 12, Ui.Muted)));
         if (x == null || double.IsNaN(x.Profit) || x.Costs == null)
-            col.AddChild(Ui.P(r.Suspended != null ? "Suspended: " + r.Suspended : "No figures yet: this route hasn't flown a full turn.", 13, Ui.Muted));
+            col.AddChild(Ui.P(r.Suspended != null ? "Suspended: " + r.Suspended : "No figures yet.", 13, Ui.Muted));
         else
         {
             var g = new GridContainer { Columns = 2, SizeFlagsHorizontal = SizeFlags.ExpandFill };

@@ -100,7 +100,7 @@ public partial class RouteEditor : Screen
         ob.ItemSelected += i => { _r.A = hubs[(int)i]; Refresh(); };
         _search = new LineEdit { Text = _q, PlaceholderText = "Search cities", ClearButtonEnabled = true, SizeFlagsHorizontal = SizeFlags.ExpandFill };
         _search.TextChanged += t => { _q = t; Refresh(); _search.GrabFocus(); _search.CaretColumn = _q.Length; };
-        var pick = Ui.Btn("Pick on the globe", () => { H.Scene.PickCity = id => { if (id != _r.A) { _r.B = id; ResetFares(); } Refresh(); }; Msg = ("Click a city on the globe.", true); Refresh(); });
+        var pick = Ui.Btn("Pick on the globe", () => { H.Scene.PickCity = id => { if (id != _r.A) { _r.B = id; ResetFares(); } Refresh(); }; Refresh(); });
         root.AddChild(Ui.Pad(Ui.Row(10, Ui.L("From", 13, Ui.Muted), ob, _search, pick), 20, 0, 20, 10));
         if (_q != "") CallDeferred(MethodName.FocusSearch);
 
@@ -129,7 +129,7 @@ public partial class RouteEditor : Screen
                 Ui.Col(1, Ui.L(Ui.CityName(id), 14, Ui.Text, Ui.SemiBold), Ui.L(Ui.City(id).Country, 12, Ui.Muted)),
                 Ui.L(Ui.Miles(d), 13, maxRange > 0 && d > maxRange ? Ui.Bad : Ui.Text2), Ui.L(Ui.Num(qq)), b);
         }
-        t.AddNote(q == "" ? $"The biggest travel markets from {Ui.CityName(_r.A)}. Demand counts all airlines and other transport. Red distances are beyond the range of your aircraft (add fuel stops later)." : "Search by city, country or airport code.");
+        if (list.Count == 0) t.AddNote("No matches.");
         root.AddChild(t);
     }
     void FocusSearch() { if (IsInstanceValid(_search)) { _search.GrabFocus(); _search.CaretColumn = _q.Length; } }
@@ -221,8 +221,7 @@ public partial class RouteEditor : Screen
         }
         col.AddChild(svcRow);
         var ex = E.SvcExpect(blk, yf); double sv = E.SvcValue(_r.Svc, blk, yf);
-        col.AddChild(Ui.P($"On a {Ui.Hm(blk)} flight in {(int)yf} passengers expect about: {E.SvcName("meal", (int)Math.Round(ex.meal - 0.2), yf).ToLowerInvariant()}, {E.SvcName("drink", (int)Math.Round(ex.drink - 0.2), yf).ToLowerInvariant()}. " +
-            (sv < -0.02 ? "You're offering less, which costs passengers." : sv > 0.02 ? "You're offering more, which wins passengers who care about comfort." : "You're about level with that."), 12, sv < -0.02 ? Ui.Bad : sv > 0.02 ? Ui.Good : Ui.Muted));
+        col.AddChild(Ui.L($"Expected on a {Ui.Hm(blk)} flight: {E.SvcName("meal", (int)Math.Round(ex.meal - 0.2), yf).ToLowerInvariant()}, {E.SvcName("drink", (int)Math.Round(ex.drink - 0.2), yf).ToLowerInvariant()}", 12, sv < -0.02 ? Ui.Bad : sv > 0.02 ? Ui.Good : Ui.Muted));
 
         // competition
         col.AddChild(Ui.Caps("Competition"));
@@ -268,7 +267,6 @@ public partial class RouteEditor : Screen
         var me = Me; var yf = Ui.Yf; var r = _r;
         var col = Ui.Col(10);
         col.AddChild(Ui.Row(8, Ui.Caps("Timetable"), Ui.Spacer(), Ui.Btn("+ Add a departure", AddDeparture, "Soft")));
-        col.AddChild(Ui.P("Set when flights leave each end, in local time. Put more than one aircraft on a departure when one can't make every day: each day goes to the first aircraft in the list that's free.", 12, Ui.Muted));
         var elig = me.Fleet.Where(p => E.RangeOk(p.Type, r) && (p.Base == null || p.Base == r.A) && Engine.RoutePoints(r).All(id => E.CanUseAirport(St, id, p.Type).Ok)).ToList();
         double dtz = (E.Tz(r.B) - E.Tz(r.A)) * 60;
         var others = me.Routes.Where(x => x.Id != r.Id).ToList();
@@ -335,15 +333,14 @@ public partial class RouteEditor : Screen
             else if (pool.Count == 0) ac.AddChild(Ui.L("No free aircraft can fly this route.", 12, Ui.Bad));
             c.AddChild(ac);
             var miss = comp.Missing.Where(x => x.svc == si).ToList();
-            if (miss.Count > 0) c.AddChild(Ui.P($"Not covered: {string.Join(", ", miss.Select(x => Engine.DAYS[x.day]))}. {miss[0].why}. Add another aircraft or change the times.", 12, Ui.Bad));
+            if (miss.Count > 0) c.AddChild(Ui.P($"Not covered: {string.Join(", ", miss.Select(x => Engine.DAYS[x.day]))}. {miss[0].why}.", 12, Ui.Bad));
             else if (s.Planes.Count > 0) c.AddChild(Ui.L($"All {s.Days.Sum()} departures covered.", 12, Ui.Good));
             col.AddChild(Ui.Boxed(c, Ui.Inset, Ui.Border, 10, 12));
         }
-        if (r.Sched.Count == 0) col.AddChild(Ui.P("No departures yet. Add one to put aircraft on this route.", 13, Ui.Muted));
-        if (elig.Count == 0) col.AddChild(Ui.P("None of your aircraft can fly this route (range, runways, or based elsewhere). Buy or lease one in Fleet, or add a fuel stop.", 12, Ui.Bad));
+        if (elig.Count == 0) col.AddChild(Ui.P("No free aircraft can fly this route (range, runway or base).", 12, Ui.Bad));
 
         // when people want to fly, and free slots
-        col.AddChild(Ui.Caps("When people want to fly"));
+        col.AddChild(Ui.Caps("Demand by hour and free slots"));
         var refP = elig.FirstOrDefault() ?? me.Fleet.FirstOrDefault();
         double blk = refP != null ? E.BlockMin(refP.Type, r) : Math.Round(E.RouteDist(r) / 400 * 60 + 25);
         var use = E.SlotUse(St, me.Routes.FirstOrDefault(x => x.Id == r.Id));
@@ -357,7 +354,6 @@ public partial class RouteEditor : Screen
         col.AddChild(new HourStrip($"Free slots at {Ui.CityName(r.A)}", Free(r.A), true));
         col.AddChild(new HourStrip($"Leaving {Ui.CityName(r.B)}", Appeal(1), false));
         col.AddChild(new HourStrip($"Free slots at {Ui.CityName(r.B)}", Free(r.B), true));
-        col.AddChild(Ui.L("Brighter: more passengers like that hour. Red: the airport is full then.", 11, Ui.Faint));
         return col;
     }
 

@@ -146,7 +146,7 @@ public partial class CityScreen : Screen
             if (office && CityId != me.Home && hub == null) acts.AddChild(Ui.Btn("Close office", () => Act(E.CloseOffice(St, me, CityId), "Office closed.")));
         }
         if (!office && can.Ok)
-            inner.AddChild(Ui.P($"You have no office here. An office (check-in, ticketing, ground staff) costs {Ui.Money(E.OfficeCost(St, me, CityId))} to open{(E.Foreign(St, me, CityId) ? " (abroad: dearer to set up and run)" : "")}, then about {Ui.Money(16000 * E.WageFactor(me, yf) * (E.Foreign(St, me, CityId) ? 1.5 : 1))} a turn plus more for every flight. Opening a route here opens one for you.", 12, Ui.Muted));
+            inner.AddChild(Ui.L($"Office running cost about {Ui.Money(16000 * E.WageFactor(me, yf) * (E.Foreign(St, me, CityId) ? 1.5 : 1))} a turn", 12, Ui.Muted));
         root.AddChild(Ui.HLine());
         root.AddChild(Ui.Pad(acts, 20, 12, 20, 14));
     }
@@ -176,8 +176,7 @@ public partial class CityScreen : Screen
                 Ui.L(Engine.RouteFreq(r).ToString()), Ui.L(has ? Ui.Pct(x.Lf) : "–"),
                 Ui.L(has ? Ui.MoneySigned(x.Profit) : "–", 14, !has ? Ui.Muted : x.Profit < 0 ? Ui.Bad : Ui.Good, null, HorizontalAlignment.Right));
         }
-        if (t.RowCount == 0) t.AddNote($"You don't fly to {Ui.CityName(CityId)} yet. See the Demand tab for where people want to go.");
-        else t.AddNote($"Your routes that start, end or stop in {Ui.CityName(CityId)}. Click one to open it in Routes.");
+        if (t.RowCount == 0) t.AddNote("None.");
         root.AddChild(t);
     }
 
@@ -226,7 +225,6 @@ public partial class CityScreen : Screen
             string did = id;
             t.AddRow(null, false, Ui.L(Ui.CityName(id), 14, Ui.Text, Ui.SemiBold), Ui.L(Ui.Miles(d), 13, Ui.Text2), Ui.L(Ui.Num(q)), Ui.L(by, 13, Ui.Text2), act);
         }
-        t.AddNote("Demand: passengers a week each way between the two cities, on all airlines and other transport.");
         root.AddChild(t);
     }
 
@@ -255,7 +253,7 @@ public partial class CityScreen : Screen
         }
         inner.AddChild(t);
         inner.AddChild(Ui.Caps("Aircraft based here"));
-        inner.AddChild(Ui.P(based.Count > 0 ? string.Join(", ", based.Select(p => $"{p.Name} ({Ui.AcName(p.Type)})")) : "None yet. Aircraft take the base of the first route they fly.", 13, Ui.Text2));
+        inner.AddChild(Ui.P(based.Count > 0 ? string.Join(", ", based.Select(p => $"{p.Name} ({Ui.AcName(p.Type)})")) : "None", 13, Ui.Text2));
         var acts = Ui.Row(8, Ui.Btn($"New route from {Ui.CityName(CityId)}", () => H.Open(new RouteEditor(null, CityId)), "Primary"));
         if (CityId != me.Home) acts.AddChild(Ui.Btn($"Stop being a {(kind == "hub" ? "hub" : "focus city")}", () => Act(E.SetHub(St, me, CityId, null), "Done.")));
         root.AddChild(Ui.HLine());

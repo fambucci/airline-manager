@@ -123,9 +123,7 @@ public partial class Hud : Control
         _cash = Ui.L("", 16, Ui.Text, Ui.SemiBold);
         var cashBox = Ui.Boxed(Ui.Row(6, Ui.L("$", 16, Ui.Accent, Ui.SemiBold), _cash), Ui.Inset, Ui.Line2, 8, 0);
         ((StyleBoxFlat)cashBox.GetThemeStylebox("panel")).ContentMarginLeft = 12; ((StyleBoxFlat)cashBox.GetThemeStylebox("panel")).ContentMarginRight = 12;
-        cashBox.TooltipText = "Cash";
         _next = Ui.Btn("Next turn  ▸", NextTurn, "Primary", 15);
-        _next.TooltipText = "Fly the next two weeks";
         bar.AddChild(_logo); bar.AddChild(_name); bar.AddChild(Ui.Spacer()); bar.AddChild(_date); bar.AddChild(cashBox); bar.AddChild(_next);
         _top.AddChild(bar);
         AddChild(_top);

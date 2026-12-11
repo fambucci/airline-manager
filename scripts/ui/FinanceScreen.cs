@@ -160,7 +160,7 @@ public partial class FinanceScreen : Screen
     {
         var (cur, prev, title) = Columns();
         Title(body, "Statement of income " + title);
-        if (cur == null) { body.AddChild(Ui.P("No figures yet. Fly a turn first.", 13, Ui.Muted)); return; }
+        if (cur == null) { body.AddChild(Ui.P("No figures yet.", 13, Ui.Muted)); return; }
         bool two = prev != null;
         if (two) Grid(body, cur.Label, prev.Label, "Change"); else Grid(body, cur.Label);
         double? P(Func<Sums, double> f) => prev == null ? null : f(prev);
@@ -190,7 +190,7 @@ public partial class FinanceScreen : Screen
         AddRule(3, new Color("#5d7a8c"));
         body.AddChild(Ui.Gap(6));
         string margin = cur.Rev > 0 ? $"Net margin {Ui.Pct(cur.Profit / cur.Rev)}. " : "";
-        body.AddChild(Ui.L(margin + "Figures in brackets are costs.", 12, Ui.Faint));
+        if (margin != "") body.AddChild(Ui.L(margin.TrimEnd(), 12, Ui.Faint));
         body.AddChild(Ui.L($"Fuel ${E.Nominal(E.FuelBase(Ui.Yf), Ui.Yf):0.00} a gallon.", 12, Ui.Faint));
     }
 
@@ -263,7 +263,7 @@ public partial class FinanceScreen : Screen
         AddRule(1);
         Line("Net change in cash", op + inv + fin, null, false, 2, true, op + inv + fin < 0 ? Ui.Bad : Ui.Good);
         AddRule(3, new Color("#5d7a8c"));
-        if (Period == 3) body.AddChild(Ui.L("Cash flow is kept for the last 60 turns.", 12, Ui.Faint));
+        if (Period == 3) body.AddChild(Ui.L("Last 60 turns", 12, Ui.Faint));
     }
 
     // ---------- loans ----------

@@ -746,7 +746,20 @@ Luke's choices: about 700 cities; menus in a side drawer; pop-ups movable and re
 
 ### Interface: first build (Dec 2026)
 - Every menu is built in the glass-cockpit style: Routes (with money breakdown), route editor (fares, on-board service, timetable), Timetable (all flights), Fleet (aircraft, orders, buy used, order new, lease), Finance (income statement, balance sheet, cash flow, loans), Company (staff and operations, advertising, service and loyalty, name and colours), Other airlines (list, rankings, public details, buy/merge/sell), News, turn report, city/hub menu.
-- Company screens use the existing ported mechanics (pay per staff group, maintenance, training, ad level, sponsorship, catering, FFP). The richer staff and advertising mechanics are still to come.
+- Company screens use the existing ported mechanics (pay per staff group, maintenance, training, sponsorship, catering, FFP), plus the new staff and advertising mechanics below.
 - Aircraft get real-style registrations by country (G-ABCD, N123AA, PH-ABC, CCCP-12345…), from `data/registrations.json`.
 - The player sets a two-letter flight code (default: the airline's initials) used in flight numbers.
 - `Play.bat` builds and starts the game.
+
+### Playtest 1 changes (Dec 2026)
+- **No hand-holding text.** Screens show figures, warnings and errors only; explanatory sentences under controls and tables are gone. Keep it that way for new screens.
+- **Esc menu:** Resume, Save game (3 slots), Load game (3 slots plus autosave), Settings (window/full screen, interface size, v-sync, autosave every turn / every year / off), Exit to main menu, Quit to desktop. "Load game" is also on the start screen. Saves live in the Godot user folder (`%APPDATA%\Godot\app_userdata\Airline Manager\saves`) and restore the random-number state, so a loaded game plays on exactly as it would have.
+- **Lakes:** Natural Earth 1:10m lakes with islands, drawn above borders with a soft shoreline. Reservoirs appear in the year their dam was finished (unknown years: 1960). The Aral Sea and Lake Chad use their historic outlines until 1985 and 1974. Small lakes only show when zoomed in.
+- **Staff (new mechanics, rules in `data/company.json`):**
+  - Salaries are shown as money a year per person against the market rate, which follows the era and the home country's income.
+  - Staffing level, from lean (−15%) to generous (+15%): changes crew, station and head-office costs and morale.
+  - Morale, aircraft condition and staffing set **punctuality** (business travellers choose on it), **flights flown** (cancellations cost revenue), **service** (quality-minded and loyal travellers notice), and **staff leaving a year** (above the normal 8%, replacing people costs money: "Recruiting and training" in the accounts). Strike risk is shown as a chance per turn.
+  - Tuned so each lever is a trade-off (averaged over 6 games, 5 years in): pay +10% ≈ +4% passengers for slightly less profit; pay −10% saves wages but loses passengers (in Beta 6 it was a free win); +15% staff ≈ +4% passengers and break-even; −15% staff loses money.
+- **Advertising (new mechanics):** the player sets budgets per market (a country or a city) and channel: newspapers and magazines, radio, posters and billboards, television (from the year commercial TV began in that country), online (from 1997). Channel strength changes by era (press fades, online grows). Awareness in each market rises toward a level set by spending against the audience size and local wages, and fades when spending stops. Flying somewhere also makes people aware of you a little. Awareness across the network feeds the brand; on each route the brand is raised or lowered by how well known you are at its two ends. Advertising had almost no effect before communist countries opened up (Soviet bloc 1990, China 1979). Sponsorship stays as before.
+- **Rivals** follow the same staff and operations rules. Their advertising keeps the Beta 6 level system (same costs and brand effect).
+- **Classic mode:** with `Engine.Classic` set, none of the new rules run and the engine matches Beta 6 exactly; the JS comparison uses it.

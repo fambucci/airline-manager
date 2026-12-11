@@ -126,7 +126,7 @@ public partial class TurnPopup : PanelContainer
         var due = (st.LeaseDue ?? new List<int>()).Select(id => E.PlaneById(me, id)).Where(p => p != null && !p.Owned && p.Lease.Due).ToList();
         if (due.Count > 0)
         {
-            var lc = Ui.Col(6, Ui.L("Leases due", 14, Ui.Text, Ui.SemiBold), Ui.P("These aircraft go back to the lessor at the end of next turn unless you extend them.", 12, Ui.Muted));
+            var lc = Ui.Col(6, Ui.L("Leases ending next turn", 14, Ui.Text, Ui.SemiBold));
             foreach (var p in due)
             {
                 var row = Ui.Row(8, Ui.L($"{p.Name}", 14, Ui.Text, Ui.SemiBold), Ui.L($"{Ui.AcName(p.Type)} · {Math.Floor(Ui.Yf - p.Built)} yrs · {Ui.Money(E.ExtendOffer(st, me, p))} a turn", 12, Ui.Muted), Ui.Spacer());

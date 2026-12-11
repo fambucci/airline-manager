@@ -67,7 +67,6 @@ public partial class StartScreen : Control
         b.AddChild(Ui.Caps("Colours"));
         _swatch = new ColorRect { CustomMinimumSize = new Vector2(28, 28), SizeFlagsVertical = SizeFlags.ShrinkCenter };
         b.AddChild(Ui.Row(14, _swatch, Picker("Tail", () => _livery.Tail, v => _livery.Tail = v), Picker("Body", () => _livery.Fuselage, v => _livery.Fuselage = v), Picker("Stripe", () => _livery.Stripe, v => _livery.Stripe = v)));
-        b.AddChild(Ui.P("You can change these later. Your routes are drawn on the globe in the tail colour.", 12, Ui.Muted));
         b.AddChild(Ui.Spacer(false));
         _msg = Ui.L("", 13, Ui.Muted);
         var go = Ui.Btn("Start  ▸", Start, "Primary", 16);

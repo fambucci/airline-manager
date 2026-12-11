@@ -30,7 +30,16 @@ public sealed class WorldMap
         public bool Border;                              // outline drawn (it has land borders)
     }
     public List<Shape> Shapes = new();
-    public List<List<(double lon, double lat)>> Lakes = new(), Rivers = new();
+    public List<List<(double lon, double lat)>> Rivers = new();
+    /// <summary>A lake or reservoir: outline rings (outer first, then islands), triangles over all ring points, and the years it exists.</summary>
+    public sealed class LakeShape
+    {
+        public string Name; public int Rank; public double From = double.NegativeInfinity, To = double.PositiveInfinity;
+        public List<List<(double lon, double lat)>> Rings = new();
+        public (double lon, double lat)[] Pts; public int[] Tri;
+        public bool ExistsIn(double yf) => yf >= From && yf < To;
+    }
+    public List<LakeShape> Lakes = new();
 
     // names and colours
     sealed class Rename { public string From, To; public double Until; }
@@ -49,7 +58,7 @@ public sealed class WorldMap
         var m = new WorldMap();
         m.LoadElevation(Path.Combine(mapDir, "elevation.bin"));
         m.LoadBorders(Path.Combine(mapDir, "borders.json"));
-        m.Lakes = LoadLines(Path.Combine(mapDir, "lakes.json"));
+        m.Lakes = LoadLakes(Path.Combine(mapDir, "lakes.json"));
         m.Rivers = LoadLines(Path.Combine(mapDir, "rivers.json"));
         m.LoadNames(Path.Combine(mapDir, "names.json"));
         m.LoadExtra(Path.Combine(mapDir, "extra_shapes.json"));
@@ -103,6 +112,31 @@ public sealed class WorldMap
             }
             Shapes.Add(s);
         }
+    }
+
+    static List<LakeShape> LoadLakes(string file)
+    {
+        var outl = new List<LakeShape>();
+        using var doc = JsonDocument.Parse(File.ReadAllBytes(file));
+        double q = doc.RootElement.GetProperty("scale").GetDouble();
+        foreach (var e in doc.RootElement.GetProperty("lakes").EnumerateArray())
+        {
+            var l = new LakeShape { Name = e.GetProperty("n").GetString(), Rank = e.GetProperty("r").GetInt32() };
+            if (e.TryGetProperty("f", out var f)) l.From = f.GetDouble();
+            if (e.TryGetProperty("t", out var t)) l.To = t.GetDouble();
+            var pts = new List<(double, double)>();
+            foreach (var r in e.GetProperty("rings").EnumerateArray())
+            {
+                var ring = new List<(double, double)>();
+                var a = r.EnumerateArray().Select(x => x.GetInt32()).ToArray();
+                for (int i = 0; i + 1 < a.Length; i += 2) ring.Add((a[i] / q, a[i + 1] / q));
+                l.Rings.Add(ring); pts.AddRange(ring);
+            }
+            l.Pts = pts.ToArray();
+            l.Tri = e.GetProperty("tri").EnumerateArray().Select(x => x.GetInt32()).ToArray();
+            outl.Add(l);
+        }
+        return outl;
     }
 
     static List<List<(double, double)>> LoadLines(string file)

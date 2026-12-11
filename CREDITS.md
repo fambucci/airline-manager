@@ -7,7 +7,7 @@
 - **Historical country borders:** CShapes 2.0 (Schvitz, Girardin, Rüegger, Weidmann, Cederman and Gleditsch,
   ETH Zürich), CC BY-NC-SA 4.0. Note the non-commercial licence: fine for this free game; it would need
   replacing before any commercial release.
-- **Rivers and lakes:** Natural Earth (naturalearthdata.com), public domain.
+- **Rivers and lakes:** Natural Earth (naturalearthdata.com), public domain. Lakes are the 1:10m lakes and historic lakes, built by `tools/map/build-lakes.js`.
 
 ## Fonts
 - **Inter** by Rasmus Andersson and the Inter project authors, SIL Open Font License 1.1

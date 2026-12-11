@@ -16,7 +16,11 @@ public partial class GlobeView : Node3D
 
     ShaderMaterial _surfaceMat, _borderMat, _riverMat;
     MeshInstance3D _borders, _rivers;
-    MeshInstance3D _land, _lakes;
+    MeshInstance3D _land, _lakes, _lakesSmall, _shore, _shoreSmall;
+    ShaderMaterial _shoreMat;
+    string _lakeKey;
+    /// <summary>Lakes below this size rank (Natural Earth scalerank) always show; smaller ones only when zoomed in.</summary>
+    const int SmallLakeRank = 7;
     StandardMaterial3D _landMat;
     // each country shape triangulated once, on the sphere, and reused for every year it exists
     readonly Dictionary<int, Vector3[]> _shapeTris = new();
@@ -70,12 +74,11 @@ public partial class GlobeView : Node3D
         };
         _land = new MeshInstance3D { MaterialOverride = _landMat };
         _lakes = new MeshInstance3D { MaterialOverride = _landMat };
-        AddChild(_land); AddChild(_lakes); AddChild(_rivers); AddChild(_borders);
-
-        // lakes, drawn above the countries
-        var lakeTris = new List<Vector3>();
-        foreach (var ring in Map.Lakes) lakeTris.AddRange(TriangulateRing(ring, 1.0005));
-        _lakes.Mesh = TriangleMesh(lakeTris, _ => new Color(Map.Lake), lakeTris.Count);
+        _lakesSmall = new MeshInstance3D { MaterialOverride = _landMat };
+        _shoreMat = new ShaderMaterial { Shader = lineShader };
+        _shore = new MeshInstance3D { MaterialOverride = _shoreMat };
+        _shoreSmall = new MeshInstance3D { MaterialOverride = _shoreMat };
+        AddChild(_land); AddChild(_rivers); AddChild(_borders); AddChild(_lakes); AddChild(_lakesSmall); AddChild(_shore); AddChild(_shoreSmall);
 
         var rivers = new LineBuilder();
         var riverCol = new Color(0.38f, 0.55f, 0.68f, 0.75f);
@@ -155,6 +158,7 @@ public partial class GlobeView : Node3D
         int W = Map.ElevW, H = Map.ElevH;
 
         // names, empires, and neighbours (shapes sharing an arc)
+        SetLakes(yf);
         var info = active.Select(i => Map.NameAt(Map.Shapes[i], yf)).ToList();
         string key = string.Join("|", active.Select((i, k) => $"{i}:{info[k].name}:{info[k].empire}:{Map.SovAt(Map.Shapes[i], yf)}"));
         if (key == _mapKey) return false;
@@ -233,6 +237,33 @@ public partial class GlobeView : Node3D
         return true;
     }
 
+    /// <summary>Lakes that exist this year (reservoirs fill when their dam is finished; the Aral Sea and Lake Chad shrink),
+    /// drawn above countries and borders with a soft shoreline.</summary>
+    void SetLakes(double yf)
+    {
+        var on = Map.Lakes.Where(l => l.ExistsIn(yf)).ToList();
+        string key = string.Join(",", on.Select(l => l.GetHashCode()));
+        if (key == _lakeKey) return;
+        _lakeKey = key;
+        var col = new Color(Map.Lake);
+        var shoreCol = new Color(0.27f, 0.37f, 0.46f, 0.7f).SrgbToLinear();
+        foreach (bool small in new[] { false, true })
+        {
+            var tris = new List<Vector3>(); var lb = new LineBuilder();
+            foreach (var l in on.Where(l => (l.Rank >= SmallLakeRank) == small))
+            {
+                for (int i = 0; i + 2 < l.Tri.Length; i += 3)
+                {
+                    var a = l.Pts[l.Tri[i]]; var b = l.Pts[l.Tri[i + 1]]; var c = l.Pts[l.Tri[i + 2]];
+                    Subdivide(new Vector2((float)a.lon, (float)a.lat), new Vector2((float)b.lon, (float)b.lat), new Vector2((float)c.lon, (float)c.lat), 1.0010, tris);
+                }
+                foreach (var ring in l.Rings) lb.Add(ring.Append(ring[0]).Select(p => Pos(p.lon, p.lat, 1.0011)).ToList(), shoreCol, 0.9f);
+            }
+            (small ? _lakesSmall : _lakes).Mesh = TriangleMesh(tris, _ => col, tris.Count);
+            (small ? _shoreSmall : _shore).Mesh = lb.Build();
+        }
+    }
+
     Vector3[] ShapeTriangles(int shapeIndex)
     {
         if (_shapeTris.TryGetValue(shapeIndex, out var t)) return t;
@@ -303,6 +334,8 @@ public partial class GlobeView : Node3D
         float zoomIn = Mathf.Clamp((3.0f - dist) / 2.0f, 0, 1);
         _borderMat.SetShaderParameter("width_scale", 0.8f + 0.8f * zoomIn);
         _riverMat.SetShaderParameter("opacity", Mathf.Clamp((2.6f - dist) / 1.2f, 0, 1));
+        _lakesSmall.Visible = _shoreSmall.Visible = dist < 1.9f;
+        _shoreMat.SetShaderParameter("opacity", Mathf.Clamp((3.2f - dist) / 1.4f, 0.25f, 1));
     }
 
     // area-weighted centroid of a lon/lat ring (area in square degrees, scaled by cos(lat))

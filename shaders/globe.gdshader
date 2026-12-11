@@ -5,13 +5,13 @@ render_mode unshaded, cull_back;
 
 uniform sampler2D elev_tex : filter_linear_mipmap, repeat_enable; // R: elevation in km, G: blurred land mask
 uniform sampler2D id_tex : filter_nearest, repeat_enable;          // country slot per pixel (0 none, 255 lake)
-uniform sampler2D pal_tex : filter_nearest;                        // slot -> colour (256 x 1)
+uniform sampler2D pal_tex : source_color, filter_nearest;                        // slot -> colour (256 x 1)
 uniform vec2 tex_size = vec2(4096.0, 2048.0);
 
-uniform vec3 sea_shallow : source_color = vec3(0.66, 0.80, 0.86);
-uniform vec3 sea_deep : source_color = vec3(0.50, 0.65, 0.76);
-uniform vec3 coast_glow : source_color = vec3(0.80, 0.90, 0.93);
-uniform vec3 lake_col : source_color = vec3(0.60, 0.76, 0.85);
+uniform vec3 sea_shallow : source_color = vec3(0.47, 0.61, 0.69);
+uniform vec3 sea_deep : source_color = vec3(0.29, 0.42, 0.54);
+uniform vec3 coast_glow : source_color = vec3(0.58, 0.70, 0.75);
+uniform vec3 lake_col : source_color = vec3(0.50, 0.64, 0.73);
 uniform float relief = 0.35;      // strength of the hill shading
 uniform float exaggeration = 18.0;
 
@@ -52,7 +52,7 @@ void fragment() {
 	vec3 n = normalize(vec3(-(eE - eW) / (2.0 * kmx) * exaggeration, -(eN - eS) / (2.0 * kmy) * exaggeration, 1.0));
 	vec3 L = normalize(vec3(-1.0, 1.0, 1.4));
 	float hs = dot(n, L) / L.z;
-	float shade = clamp(mix(1.0, hs, relief), 0.72, 1.04);
+	float shade = clamp(mix(1.0, hs, relief), 0.74, 1.0);
 
 	// country colour, blended between the four nearest map pixels so edges are soft
 	vec2 t = uv * tex_size - 0.5;
@@ -68,7 +68,7 @@ void fragment() {
 	// sea: shallow to deep, with a soft glow near land
 	float deep = smoothstep(-0.2, -5.0, e);
 	vec3 sea = mix(sea_shallow, sea_deep, deep);
-	sea = mix(sea, coast_glow, smoothstep(0.0, 1.0, eg.g) * 0.45);
+	sea = mix(sea, coast_glow, smoothstep(0.0, 1.0, eg.g) * 0.35);
 
 	float w = max(fwidth(e) * 0.75, 0.0005);
 	float isLand = smoothstep(-w, w, e);

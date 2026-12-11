@@ -22,18 +22,18 @@
    "until": 9999
   },
   {
-   "from": "Italy/Sardinia",
-   "to": "Italy",
+   "from": "Vietnam, Democratic Republic of",
+   "to": "North Vietnam",
+   "until": 1976.5
+  },
+  {
+   "from": "Vietnam, Democratic Republic of",
+   "to": "Vietnam",
    "until": 9999
   },
   {
-   "from": "Rumania",
-   "to": "Romania",
-   "until": 9999
-  },
-  {
-   "from": "United States of America",
-   "to": "United States",
+   "from": "Vietnam, Republic of",
+   "to": "South Vietnam",
    "until": 9999
   },
   {
@@ -44,6 +44,111 @@
   {
    "from": "Korea, Republic of",
    "to": "South Korea",
+   "until": 9999
+  },
+  {
+   "from": "Yemen, People's Republic of",
+   "to": "South Yemen",
+   "until": 9999
+  },
+  {
+   "from": "Yemen",
+   "to": "North Yemen",
+   "until": 1990.39
+  },
+  {
+   "from": "Congo, Democratic Republic of",
+   "to": "DR Congo",
+   "until": 9999
+  },
+  {
+   "from": "Tanzania",
+   "to": "Tanganyika",
+   "until": 1964.32
+  },
+  {
+   "from": "Kyrgyz Republic",
+   "to": "Kyrgyzstan",
+   "until": 9999
+  },
+  {
+   "from": "Italy/Sardinia",
+   "to": "Italy",
+   "until": 9999
+  },
+  {
+   "from": "Rumania",
+   "to": "Romania",
+   "until": 9999
+  },
+  {
+   "from": "Surinam",
+   "to": "Suriname",
+   "until": 9999
+  },
+  {
+   "from": "Bosnia-Herzegovina",
+   "to": "Bosnia",
+   "until": 9999
+  },
+  {
+   "from": "New Caledonia and Dependencies",
+   "to": "New Caledonia",
+   "until": 9999
+  },
+  {
+   "from": "Jammu and Kashmir",
+   "to": "Kashmir",
+   "until": 9999
+  },
+  {
+   "from": "Federation of Rhodesia and Nyasaland",
+   "to": "Rhodesia and Nyasaland",
+   "until": 9999
+  },
+  {
+   "from": "Federation of South Arabia",
+   "to": "South Arabia",
+   "until": 9999
+  },
+  {
+   "from": "Southern zone of Spanish Morocco",
+   "to": "Spanish Morocco",
+   "until": 9999
+  },
+  {
+   "from": "Southern Sakhalin Island",
+   "to": "South Sakhalin",
+   "until": 9999
+  },
+  {
+   "from": "Cote D'Ivoire",
+   "to": "Côte d'Ivoire",
+   "until": 9999
+  },
+  {
+   "from": "Swaziland",
+   "to": "Swaziland",
+   "until": 2018.3
+  },
+  {
+   "from": "Swaziland",
+   "to": "Eswatini",
+   "until": 9999
+  },
+  {
+   "from": "Macedonia",
+   "to": "Macedonia",
+   "until": 2019.12
+  },
+  {
+   "from": "Macedonia",
+   "to": "North Macedonia",
+   "until": 9999
+  },
+  {
+   "from": "United States of America",
+   "to": "United States",
    "until": 9999
   }
  ],
@@ -605,43 +710,43 @@
  },
  "empires": {
   "UK": {
-   "fill": "#f3b7c7",
+   "fill": "#d49aa8",
    "label": "#6e3a4a"
   },
   "FR": {
-   "fill": "#a9c3ea",
+   "fill": "#8fa9cf",
    "label": "#2f4a73"
   },
   "PT": {
-   "fill": "#a7d49a",
+   "fill": "#8fbd82",
    "label": "#2f5a2a"
   },
   "BE": {
-   "fill": "#f1d36a",
+   "fill": "#d1b75a",
    "label": "#6a5a1c"
   },
   "ES": {
-   "fill": "#f0b37e",
+   "fill": "#d39a68",
    "label": "#6e4426"
   },
   "IT": {
-   "fill": "#cdb3ea",
+   "fill": "#b09ccc",
    "label": "#4b3a6a"
   },
   "NL": {
-   "fill": "#f7a65e",
+   "fill": "#d78f4f",
    "label": "#734216"
   },
   "ZA": {
-   "fill": "#d8c39a",
+   "fill": "#bba57d",
    "label": "#5a4a2a"
   },
   "US": {
-   "fill": "#b9dcef",
+   "fill": "#9ec1d6",
    "label": "#2b4f63"
   },
   "AU": {
-   "fill": "#c5e0b0",
+   "fill": "#a9c494",
    "label": "#3c5530"
   }
  },
@@ -656,15 +761,17 @@
  },
  "metroUntil": 1976,
  "palette": [
-  "#ecdcae",
-  "#cfe0bd",
-  "#eccdb0",
-  "#d3d3ea",
-  "#c4e0dc",
-  "#f1e6b3",
-  "#dccbe0",
-  "#d5dcae",
-  "#e8d2b2",
-  "#cbdcc8"
- ]
+  "#c9b68a",
+  "#a9bd94",
+  "#c9a88a",
+  "#a9aec9",
+  "#9fbdb7",
+  "#cbbf86",
+  "#bfae9a",
+  "#b3b98a",
+  "#c4ad8e",
+  "#a6b8a3"
+ ],
+ "neutral": "#c8c0ae",
+ "lake": "#7fa3bb"
 }

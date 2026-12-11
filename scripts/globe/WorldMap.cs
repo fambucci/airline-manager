@@ -37,6 +37,7 @@ public sealed class WorldMap
     readonly Dictionary<string, string> _metro = new();
     double _metroUntil = 1976;
     public List<string> Palette = new();
+    public string Neutral = "#c8c0ae", Lake = "#7fa3bb";
 
     public static WorldMap Load(string mapDir)
     {
@@ -134,6 +135,8 @@ public sealed class WorldMap
             Empires[e.Name] = (e.Value.GetProperty("fill").GetString(), e.Value.GetProperty("label").GetString());
         foreach (var e in r.GetProperty("metro").EnumerateObject()) _metro[e.Name] = e.Value.GetString();
         _metroUntil = r.GetProperty("metroUntil").GetDouble();
+        if (r.TryGetProperty("neutral", out var nu)) Neutral = nu.GetString();
+        if (r.TryGetProperty("lake", out var lk)) Lake = lk.GetString();
         Palette = r.GetProperty("palette").EnumerateArray().Select(x => x.GetString()).ToList();
     }
 
@@ -142,7 +145,7 @@ public sealed class WorldMap
     {
         string n = s.BaseName;
         foreach (var r in _renames) if (r.From == n && yf < r.Until) { n = r.To; break; }
-        if (_colonies.TryGetValue(n, out var steps))
+        if (_colonies.TryGetValue(s.BaseName, out var steps) || _colonies.TryGetValue(n, out steps))
             foreach (var st in steps) if (yf < st.Until) return (st.Name, st.Ruler);
         if (_metro.TryGetValue(n, out var emp) && yf < _metroUntil) return (n, emp);
         return (n, null);

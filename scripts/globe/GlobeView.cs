@@ -69,7 +69,7 @@ public partial class GlobeView : Node3D
         AddChild(_rivers); AddChild(_borders);
 
         var rivers = new LineBuilder();
-        var riverCol = new Color(0.47f, 0.66f, 0.80f, 0.75f);
+        var riverCol = new Color(0.38f, 0.55f, 0.68f, 0.75f);
         foreach (var r in Map.Rivers) rivers.Add(r.Select(p => Pos(p.lon, p.lat, 1.0006)).ToList(), riverCol, 0.8f);
         _rivers.Mesh = rivers.Build();
 
@@ -140,7 +140,7 @@ public partial class GlobeView : Node3D
         // rasterise
         Array.Clear(_ids);
         var palImg = Image.CreateEmpty(256, 1, false, Image.Format.Rgba8);
-        palImg.SetPixel(0, 0, new Color("#e4ddcc"));
+        palImg.SetPixel(0, 0, new Color(Map.Neutral));
         for (int k = 0; k < active.Count && k < 254; k++)
         {
             slot[k] = k + 1;
@@ -148,14 +148,14 @@ public partial class GlobeView : Node3D
             var s = Map.Shapes[active[k]];
             foreach (var poly in s.Polygons) WorldMap.FillRings(_ids, W, H, poly.Select(Map.Ring), (byte)(k + 1), _rowBuf);
         }
-        palImg.SetPixel(255, 0, new Color("#9cc2d8"));
+        palImg.SetPixel(255, 0, new Color(Map.Lake));
         WorldMap.FillRings(_ids, W, H, Map.Lakes, 255, _rowBuf);
         _idTex.Update(Image.CreateFromData(W, H, false, Image.Format.R8, _ids));
         _palTex.Update(palImg);
 
         // borders: arcs shared by two shapes in force; lighter between parts of one empire
         var lb = new LineBuilder();
-        var borderCol = new Color(0.36f, 0.31f, 0.27f, 0.8f); var empireCol = new Color(0.36f, 0.31f, 0.27f, 0.35f);
+        var borderCol = new Color(0.24f, 0.20f, 0.17f, 0.8f); var empireCol = new Color(0.24f, 0.20f, 0.17f, 0.35f);
         foreach (var (arc, l) in owners)
         {
             if (l.Count < 2) continue;
@@ -188,7 +188,7 @@ public partial class GlobeView : Node3D
             {
                 Text = name.ToUpperInvariant(), FontSize = (int)size, PixelSize = 0.0005f, FixedSize = true,
                 Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, NoDepthTest = true,
-                Modulate = new Color(0.27f, 0.23f, 0.20f, 0.9f), OutlineModulate = new Color(1f, 0.98f, 0.94f, 0.55f), OutlineSize = 6,
+                Modulate = new Color(0.17f, 0.14f, 0.12f, 0.9f), OutlineModulate = new Color(0.93f, 0.90f, 0.84f, 0.35f), OutlineSize = 6,
                 Position = dir * 1.002f, Width = 400, AutowrapMode = TextServer.AutowrapMode.WordSmart,
             };
             _labelRoot.AddChild(lab);
@@ -205,9 +205,11 @@ public partial class GlobeView : Node3D
         foreach (var (lab, dir, showBelow) in _labels)
         {
             float facing = dir.Dot(camDir);
-            bool vis = dist < showBelow && facing > 0.25f;
+            // the visible cap shrinks as the camera gets closer; keep names well inside it
+            float edge = 1f / dist + 0.12f;
+            bool vis = dist < showBelow && facing > edge;
             lab.Visible = vis;
-            if (vis) lab.Modulate = new Color(lab.Modulate, 0.9f * Mathf.Clamp((facing - 0.25f) * 5f, 0, 1));
+            if (vis) lab.Modulate = new Color(lab.Modulate, 0.9f * Mathf.Clamp((facing - edge) * 6f, 0, 1));
         }
         float zoomIn = Mathf.Clamp((3.0f - dist) / 2.0f, 0, 1);
         _borderMat.SetShaderParameter("width_scale", 0.8f + 0.8f * zoomIn);

@@ -69,7 +69,6 @@ public partial class AirlinesScreen : Screen
         string kind = a.Kind switch { "flag" => "National airline", "legacy" => "Network airline", "regional" => "Regional airline", "lcc" => "Low-cost airline", "leisure" => "Holiday airline", _ => a.Kind };
         col.AddChild(Ui.Row(10, new ColorRect { Color = Ui.AirlineColour(a), CustomMinimumSize = new Vector2(14, 34) }, Ui.Col(1, Ui.L(a.Name, 20, Ui.Text, Ui.SemiBold),
             Ui.L($"{kind} · {E.Nationality(a, yf)} · founded {(a.Founded > 0 ? Ui.MonthYear(a.Founded) : "before 1945")}", 12, Ui.Muted))));
-        if (a.Livery != null) col.AddChild(new LiveryBand(a.Livery) { CustomMinimumSize = new Vector2(0, 44) });
 
         var h = a.History.TakeLast(26).ToList();
         double rev = h.Sum(x => x.Revenue), prof = h.Sum(x => x.Profit);

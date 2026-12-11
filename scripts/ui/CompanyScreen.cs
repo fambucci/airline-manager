@@ -239,17 +239,20 @@ public partial class CompanyScreen : Screen
         col.AddChild(Ui.Gap(6));
         col.AddChild(Ui.Caps("Colours"));
         me.Livery ??= new Livery();
-        var band = new LiveryBand(me.Livery) { CustomMinimumSize = new Vector2(420, 70) };
+        LogoPicker picker = null;
         Control Pick(string label, Func<string> get, Action<string> set)
         {
-            var p = new ColorPickerButton { Color = Ui.ParseColour(get()), CustomMinimumSize = new Vector2(48, 30), EditAlpha = false };
-            p.ColorChanged += c => { set("#" + c.ToHtml(false)); band.QueueRedraw(); };
+            var p = new ColorPickerButton { Color = Ui.ParseColour(get()), CustomMinimumSize = new Vector2(48, 28), EditAlpha = false };
+            p.ColorChanged += c => { set("#" + c.ToHtml(false)); picker?.Rebuild(); };
             p.PopupClosed += () => H.Refresh();
-            return Ui.Row(6, Ui.L(label, 13, Ui.Text2), p);
+            return Ui.Row(6, Ui.L(label, 12, Ui.Text2), p);
         }
-        col.AddChild(Ui.Row(16, Pick("Tail", () => me.Livery.Tail, v => me.Livery.Tail = v), Pick("Body", () => me.Livery.Fuselage, v => me.Livery.Fuselage = v),
+        col.AddChild(Ui.Row(16, Pick("Primary", () => me.Livery.Tail, v => me.Livery.Tail = v), Pick("Body", () => me.Livery.Fuselage, v => me.Livery.Fuselage = v),
             Pick("Stripe", () => me.Livery.Stripe, v => me.Livery.Stripe = v), Pick("Engines", () => me.Livery.Engine, v => me.Livery.Engine = v)));
-        col.AddChild(band);
+        col.AddChild(Ui.Gap(4));
+        col.AddChild(Ui.Caps("Logo"));
+        picker = new LogoPicker(() => me.Livery.Logo, () => Ui.AirlineColour(me), n => { me.Livery.Logo = n; H.Refresh(); }, 14, 40);
+        col.AddChild(picker);
 
         var subs = E.ActiveAirlines(St).Where(a => a.Owner == me.Id).ToList();
         if (subs.Count > 0)

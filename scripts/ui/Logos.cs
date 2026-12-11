@@ -44,6 +44,35 @@ public static class Logos
     }
 }
 
+/// <summary>A grid of every logo, in the airline's colour; the chosen one is outlined.</summary>
+public partial class LogoPicker : GridContainer
+{
+    readonly Func<string> _get; readonly Func<Color> _col; readonly Action<string> _set; readonly int _cell;
+    public LogoPicker(Func<string> get, Func<Color> col, Action<string> set, int columns = 10, int cell = 40)
+    {
+        _get = get; _col = col; _set = set; _cell = cell; Columns = columns;
+        AddThemeConstantOverride("h_separation", 4); AddThemeConstantOverride("v_separation", 4);
+        Rebuild();
+    }
+    public void Rebuild()
+    {
+        Ui.Clear(this);
+        foreach (var n in Logos.Names)
+        {
+            string name = n; bool on = n == _get();
+            var b = new Button { CustomMinimumSize = new Vector2(_cell, _cell), FocusMode = FocusModeEnum.None, MouseDefaultCursorShape = CursorShape.PointingHand, TooltipText = n.Replace('-', ' ') };
+            var sb = Ui.Box(on ? Ui.AccentDark : Ui.Inset, on ? Ui.Accent : Ui.Border, 6, on ? 2 : 1, 0);
+            b.AddThemeStyleboxOverride("normal", sb); b.AddThemeStyleboxOverride("pressed", sb);
+            b.AddThemeStyleboxOverride("hover", Ui.Box(Ui.Hover, Ui.Accent, 6, 1, 0));
+            var lv = new LogoView(n, _col(), _cell * 0.66f);
+            lv.SetAnchorsPreset(LayoutPreset.FullRect); lv.OffsetLeft = lv.OffsetTop = _cell * 0.17f; lv.OffsetRight = lv.OffsetBottom = -_cell * 0.17f;
+            b.AddChild(lv);
+            b.Pressed += () => { _set(name); Rebuild(); };
+            AddChild(b);
+        }
+    }
+}
+
 /// <summary>An airline's logo in its colour.</summary>
 public partial class LogoView : Control
 {

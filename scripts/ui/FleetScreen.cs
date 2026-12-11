@@ -12,7 +12,7 @@ namespace AirlineManager.UI;
 public partial class FleetScreen : Screen
 {
     public override string Key => "fleet";
-    public override float PanelWidth => 1120;
+    public override float PanelWidth => 1240;
     public int Tab;
     int? _ship, _order;
     int _sort = 0; bool _desc;
@@ -42,10 +42,11 @@ public partial class FleetScreen : Screen
     Dictionary<int, double> _hrs;
     double Hrs(int id) => (_hrs ??= E.PlaneHours(Me)).GetValueOrDefault(id);
 
-    // ---------- your aircraft ----------
+    // ---------- your aircraft: maker and model, then the airframes of that model ----------
+    string _type;
     void Aircraft(VBoxContainer root)
     {
-        var me = Me; _hrs = null;
+        var me = Me; _hrs = null; var yf = Ui.Yf;
         var pt = E.PlaneTrips(me);
         string RouteOf(Plane p)
         {
@@ -56,38 +57,93 @@ public partial class FleetScreen : Screen
         }
         string Status(Plane p) => !p.Owned && p.Lease.Due ? "Lease due" : Hrs(p.Id) > 0 ? "Flying" : "Spare";
 
-        var bases = me.Fleet.Select(p => p.Base ?? "").Distinct().ToList();
         var cols = Ui.Row(0); cols.SizeFlagsVertical = SizeFlags.ExpandFill; root.AddChild(cols);
-        var left = Ui.Col(0); left.SizeFlagsHorizontal = SizeFlags.ExpandFill; left.SizeFlagsStretchRatio = 1.5f;
-        cols.AddChild(left);
+        // models, grouped by maker
+        var types = me.Fleet.GroupBy(p => p.Type).Select(g => (type: g.Key, n: g.Count(), a: E.ACI[g.Key])).OrderBy(x => x.a.Maker).ThenBy(x => x.a.Entry).ToList();
+        if (_type == null || !types.Any(x => x.type == _type)) _type = types.FirstOrDefault().type;
+        var (ls, lb) = Ui.Scroll(0); ls.CustomMinimumSize = new Vector2(210, 0); ls.SizeFlagsHorizontal = SizeFlags.Fill;
+        cols.AddChild(ls);
+        foreach (var mk in types.GroupBy(x => x.a.Maker))
+        {
+            lb.AddChild(Ui.Pad(Ui.L(mk.Key.ToUpperInvariant(), 10, Ui.Muted, Ui.SemiBold), 14, 8, 8, 2));
+            foreach (var x in mk)
+            {
+                string ty = x.type; bool on = ty == _type;
+                int spare = me.Fleet.Count(p => p.Type == ty && Hrs(p.Id) <= 0);
+                var b = Ui.Btn("", () => { _type = ty; _ship = null; Refresh(); }, "Flat", 12);
+                b.CustomMinimumSize = new Vector2(0, 26);
+                var row = Ui.Row(6, Ui.L(Short(ty).Replace(mk.Key, "").Trim() is var nm && nm != "" ? nm : Short(ty), 12, on ? Ui.Accent : Ui.Text, on ? Ui.SemiBold : null), Ui.Spacer(),
+                    Ui.L(spare > 0 ? $"{x.n} · {spare} spare" : x.n.ToString(), 11, Ui.Muted));
+                row.MouseFilter = MouseFilterEnum.Ignore; foreach (var c in row.GetChildren()) ((Control)c).MouseFilter = MouseFilterEnum.Ignore;
+                row.SetAnchorsPreset(LayoutPreset.FullRect); row.OffsetLeft = 14; row.OffsetRight = -10;
+                b.AddChild(row);
+                if (on) b.AddThemeStyleboxOverride("normal", Ui.Box(Ui.SelRow, Ui.SelRow, 0, 0));
+                lb.AddChild(b);
+            }
+        }
+        if (types.Count == 0) lb.AddChild(Ui.Pad(Ui.L("None.", 12, Ui.Muted), 14, 10, 8, 0));
+        cols.AddChild(new ColorRect { Color = Ui.Border, CustomMinimumSize = new Vector2(1, 0) });
+
+        // the airframes of the chosen model
+        var mid = Ui.Col(0); mid.SizeFlagsHorizontal = SizeFlags.ExpandFill; mid.SizeFlagsStretchRatio = 1.25f;
+        cols.AddChild(mid);
+        var F = me.Fleet.Where(p => p.Type == _type).ToList();
+        var bases = F.Select(p => p.Base ?? "").Distinct().ToList();
         if (bases.Count > 1)
         {
             var ob = new OptionButton(); ob.AddItem("All bases");
-            foreach (var b in bases) ob.AddItem($"{(b == "" ? "Not based yet" : Ui.CityName(b))} ({me.Fleet.Count(p => (p.Base ?? "") == b)})");
-            ob.Selected = _baseAll ? 0 : bases.IndexOf(_base ?? "") + 1;
+            foreach (var b in bases) ob.AddItem($"{(b == "" ? "Not based yet" : Ui.CityName(b))} ({F.Count(p => (p.Base ?? "") == b)})");
+            ob.Selected = _baseAll ? 0 : Math.Max(0, bases.IndexOf(_base ?? "") + 1);
             ob.ItemSelected += i => { _baseAll = i == 0; _base = i == 0 ? null : bases[(int)i - 1]; Refresh(); };
-            left.AddChild(Ui.Pad(Ui.Row(8, Ui.L("Base", 13, Ui.Muted), ob), 20, 10, 20, 4));
+            mid.AddChild(Ui.Pad(Ui.Row(8, Ui.L("Base", 12, Ui.Muted), ob), 14, 8, 14, 4));
+            F = F.Where(p => _baseAll || (p.Base ?? "") == (_base ?? "")).ToList();
         }
-        var F = me.Fleet.Where(p => _baseAll || (p.Base ?? "") == (_base ?? "")).ToList();
-        Func<Plane, string> key = _sort switch { 1 => p => Ui.AcName(p.Type), 2 => p => RouteOf(p) ?? "~", 3 => Status, _ => p => p.Name };
+        Func<Plane, IComparable> key = _sort switch { 1 => p => p.Built, 2 => p => p.Cond, 3 => p => RouteOf(p) ?? "~", 4 => Status, 5 => p => p.Owned, _ => p => p.Name };
         var rows = (_desc ? F.OrderByDescending(key) : F.OrderBy(key)).ToList();
-        var t = new Table(new[] { new Table.Column("Tail no.", 0.8f), new Table.Column("Type", 1.3f), new Table.Column("Route", 1.6f), new Table.Column("Status", 0.7f) },
-            _sort, _desc, c => { if (c == _sort) _desc = !_desc; else { _sort = c; _desc = false; } Refresh(); });
-        if (_ship != null && !me.Fleet.Any(p => p.Id == _ship)) _ship = null;
+        var t = new Table(new[] { new Table.Column("Tail no.", 0.8f), new Table.Column("Built", 0.55f, true), new Table.Column("Condition", 0.7f, true), new Table.Column("Route", 1.5f),
+            new Table.Column("Status", 0.6f), new Table.Column("", 0.55f) },
+            _sort, _desc, c => { if (c == _sort) _desc = !_desc; else { _sort = c; _desc = c is 1 or 2; } Refresh(); }, 12);
+        if (_ship != null && !F.Any(p => p.Id == _ship)) _ship = null;
         _ship ??= rows.FirstOrDefault()?.Id;
         foreach (var p in rows)
         {
             string st = Status(p); int id = p.Id;
-            t.AddRow(() => { _ship = id; Refresh(); }, _ship == p.Id, Ui.L(p.Name, 14, Ui.Text, Ui.SemiBold), Ui.L(Short(p.Type), 13, Ui.Text2), Ui.L(RouteOf(p) ?? "–", 13, Ui.Text2),
-                Ui.L(st, 13, st == "Flying" ? Ui.Good : st == "Lease due" ? Ui.Bad : Ui.Accent));
+            Control lease = p.Owned ? Ui.L("") : Ui.Boxed(Ui.L("LEASED", 9, Ui.Accent, Ui.Bold), Ui.AccentDark, Ui.AccentEdge, 4, 1).With(x => { ((StyleBoxFlat)x.GetThemeStylebox("panel")).ContentMarginLeft = 5; ((StyleBoxFlat)x.GetThemeStylebox("panel")).ContentMarginRight = 5; x.SizeFlagsHorizontal = SizeFlags.ShrinkBegin; });
+            t.AddRow(() => { _ship = id; Refresh(); }, _ship == p.Id, Ui.L(p.Name, 12, Ui.Text, Ui.SemiBold), Ui.L(Math.Floor(p.Built).ToString(), 12, Ui.Text2),
+                Ui.L(Ui.Pct(p.Cond / 100), 12, p.Cond < 50 ? Ui.Bad : p.Cond < 70 ? Ui.Accent : Ui.Text2), Ui.L(RouteOf(p) ?? "–", 12, Ui.Text2),
+                Ui.L(st, 12, st == "Flying" ? Ui.Good : st == "Lease due" ? Ui.Bad : Ui.Accent), lease);
         }
-        if (me.Fleet.Count == 0) t.AddNote("None.");
-        left.AddChild(t);
+        if (F.Count == 0) t.AddNote("None.");
+        mid.AddChild(t);
         var right = Ui.Col(0); right.SizeFlagsHorizontal = SizeFlags.ExpandFill; right.SizeFlagsStretchRatio = 1f;
         cols.AddChild(new ColorRect { Color = Ui.Border, CustomMinimumSize = new Vector2(1, 0) });
         cols.AddChild(right);
         var ship = me.Fleet.FirstOrDefault(p => p.Id == _ship);
         if (ship != null) right.AddChild(ShipDetail(ship, pt.GetValueOrDefault(ship.Id)));
+    }
+
+    /// <summary>Pop-up: one aircraft's week, in its base's local time.</summary>
+    public static void ShowWeek(Airline me, Plane p)
+    {
+        var E = Game.Instance.Engine; var trips = E.PlaneTrips(me).GetValueOrDefault(p.Id) ?? new List<Trip>();
+        string tzCity = p.Base ?? me.Home; double tz = E.Tz(tzCity);
+        var chart = new WeekChart(tz) { CustomMinimumSize = new Vector2(860, 0) };
+        chart.AddTrips(trips, Ui.AirlineColour(me));
+        double hrs = trips.Sum(t => 2 * t.Blk / 60);
+        var head = Ui.Row(10, Ui.Col(0, Ui.L($"{p.Name} · {Short(p.Type)}", 17, Ui.Text, Ui.SemiBold), Ui.L($"{Math.Round(hrs)} h flying a week · {trips.Count} round trips · {Ui.CityName(tzCity)} time", 11, Ui.Muted)), Ui.Spacer(),
+            Ui.Btn("×", () => Hud.I.CloseModal(), "Flat", 20));
+        var list = Ui.Col(2);
+        foreach (var g in trips.GroupBy(t => (t.Route, t.TLocal)).OrderBy(g => g.Key.TLocal))
+        {
+            var r = me.Routes.FirstOrDefault(x => x.Id == g.Key.Route); if (r == null) continue;
+            var days = new int[7]; foreach (var t in g) days[t.Day] = 1;
+            string dayStr = days.All(d => d == 1) ? "daily" : string.Join(" ", Enumerable.Range(0, 7).Where(d => days[d] == 1).Select(d => Engine.DAYS[d][..2]));
+            var t0 = g.First();
+            list.AddChild(Ui.Row(10, Ui.L(Ui.RouteName(r), 12, Ui.Text).With(l => l.CustomMinimumSize = new Vector2(240, 0)),
+                Ui.L($"{Engine.FmtTime(t0.TLocal)} → {Engine.FmtTime(t0.ArrLocal)}  ·  back {Engine.FmtTime(t0.RetLocal)} → {Engine.FmtTime(t0.ArrALocal)}", 12, Ui.Text2), Ui.Spacer(), Ui.L(dayStr, 11, Ui.Muted)));
+        }
+        var p2 = Ui.Boxed(Ui.Col(10, head, chart, list), Ui.Panel, Ui.Border, 12, 18);
+        Hud.I.ShowModal(p2);
     }
 
     Control ShipDetail(Plane p, List<Trip> trips)
@@ -96,10 +152,10 @@ public partial class FleetScreen : Screen
         var (scroll, body) = Ui.Scroll(10);
         var col = Ui.Col(10); col.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         body.AddChild(Ui.Pad(col, 18, 14, 18, 14));
-        col.AddChild(Ui.Col(2, Ui.L(p.Name, 24, Ui.Text, Ui.SemiBold), Ui.L(a.Name, 13, Ui.Muted)));
-        col.AddChild(new LiveryBand(me.Livery) { CustomMinimumSize = new Vector2(0, 46) });
+        col.AddChild(Ui.Row(8, Ui.Col(0, Ui.L(p.Name, 19, Ui.Text, Ui.SemiBold), Ui.L(a.Name, 12, Ui.Muted)), Ui.Spacer(),
+            Ui.Btn("Weekly schedule", () => ShowWeek(me, p), "Soft")));
         var g = new GridContainer { Columns = 2 }; g.AddThemeConstantOverride("h_separation", 16); g.AddThemeConstantOverride("v_separation", 5);
-        void KV(string k, string v, Color? c = null) { g.AddChild(Ui.L(k, 13, Ui.Muted)); g.AddChild(Ui.L(v, 13, c ?? Ui.Text).With(l => { l.AutowrapMode = TextServer.AutowrapMode.WordSmart; l.SizeFlagsHorizontal = SizeFlags.ExpandFill; })); }
+        void KV(string k, string v, Color? c = null) { g.AddChild(Ui.L(k, 12, Ui.Muted)); g.AddChild(Ui.L(v, 12, c ?? Ui.Text).With(l => { l.AutowrapMode = TextServer.AutowrapMode.WordSmart; l.SizeFlagsHorizontal = SizeFlags.ExpandFill; })); }
         KV("Seats", $"{Engine.CfgSeats(p.Cfg)} ({CfgLabel(p.Cfg)})");
         if (p.Cab != null) KV("Cabin", G.Data.CabinPitch[(int)p.Cab.Pitch].Name + (p.Cfg.F + p.Cfg.J > 0 ? " · " + G.Data.CabinSeat[(int)p.Cab.Seat].Name : "") + " · " + G.Data.CabinIfe[(int)p.Cab.Ife].Name);
         KV("Built", $"{Math.Floor(p.Built)} ({Math.Floor(yf - p.Built)} years old)");
@@ -351,25 +407,5 @@ public partial class FleetScreen : Screen
             if (bad != null) col.AddChild(Ui.P(bad, 13, Ui.Bad));
             col.AddChild(Ui.Btn("Sign lease", () => { var e = E.LeaseAircraft(St, me, sel.Id, _cfg.Clone(), _years, _qty, _cab.Clone()); if (e == null) Tab = 0; Act(e, "Leased. This cabin layout is saved for next time."); }, "Primary").With(b => { b.Disabled = bad != null; b.SizeFlagsHorizontal = SizeFlags.ShrinkBegin; }));
         }
-    }
-}
-
-/// <summary>A simple side view of the livery: body, window line, tail. Stands in until the 3D aircraft models arrive.</summary>
-public partial class LiveryBand : Control
-{
-    readonly Livery _lv;
-    public LiveryBand(Livery lv) { _lv = lv ?? new Livery(); }
-    public override void _Draw()
-    {
-        float w = Size.X, h = Size.Y, cy = h * 0.55f, bh = h * 0.34f;
-        var body = Ui.ParseColour(_lv.Fuselage); var tail = Ui.ParseColour(_lv.Tail); var stripe = Ui.ParseColour(_lv.Stripe); var eng = Ui.ParseColour(_lv.Engine);
-        float x0 = w * 0.06f, x1 = w * 0.9f;
-        DrawRect(new Rect2(x0 + bh / 2, cy - bh / 2, x1 - x0 - bh / 2, bh), body);
-        DrawCircle(new Vector2(x0 + bh / 2, cy), bh / 2, body);
-        DrawColoredPolygon(new[] { new Vector2(x1 - 1, cy - bh / 2), new Vector2(w * 0.99f, cy - bh * 0.25f), new Vector2(w * 0.99f, cy + bh * 0.1f), new Vector2(x1 - 1, cy + bh / 2) }, body);
-        DrawRect(new Rect2(x0 + bh * 0.4f, cy - bh * 0.05f, x1 - x0, bh * 0.16f), stripe);
-        DrawColoredPolygon(new[] { new Vector2(w * 0.83f, cy - bh / 2), new Vector2(w * 0.9f, 1), new Vector2(w * 0.97f, 1), new Vector2(w * 0.97f, cy - bh * 0.3f) }, tail);
-        DrawRect(new Rect2(w * 0.38f, cy + bh * 0.3f, w * 0.1f, bh * 0.35f), eng);
-        for (float x = x0 + bh; x < x1 - bh * 0.6f; x += bh * 0.45f) DrawCircle(new Vector2(x, cy - bh * 0.2f), bh * 0.08f, new Color(0.15f, 0.2f, 0.25f));
     }
 }

@@ -18,7 +18,7 @@ public partial class StartScreen : Control
     LineEdit _name, _search;
     VBoxContainer _list, _funds;
     Label _info, _msg;
-    ColorRect _swatch;
+    LogoView _swatch; LogoPicker _logos;
     PanelContainer _panel;
 
     public Rect2 CoveredRect() => _panel?.GetGlobalRect() ?? new Rect2();
@@ -65,8 +65,12 @@ public partial class StartScreen : Control
         b.AddChild(_funds);
         b.AddChild(Ui.Gap(10));
         b.AddChild(Ui.Caps("Colours"));
-        _swatch = new ColorRect { CustomMinimumSize = new Vector2(28, 28), SizeFlagsVertical = SizeFlags.ShrinkCenter };
-        b.AddChild(Ui.Row(14, _swatch, Picker("Tail", () => _livery.Tail, v => _livery.Tail = v), Picker("Body", () => _livery.Fuselage, v => _livery.Fuselage = v), Picker("Stripe", () => _livery.Stripe, v => _livery.Stripe = v)));
+        _swatch = new LogoView(_livery.Logo, Ui.ParseColour(_livery.Tail), 34) { SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        b.AddChild(Ui.Row(14, _swatch, Picker("Primary", () => _livery.Tail, v => _livery.Tail = v), Picker("Body", () => _livery.Fuselage, v => _livery.Fuselage = v), Picker("Stripe", () => _livery.Stripe, v => _livery.Stripe = v)));
+        b.AddChild(Ui.Gap(4));
+        b.AddChild(Ui.Caps("Logo"));
+        _logos = new LogoPicker(() => _livery.Logo, () => Ui.ParseColour(_livery.Tail), n => { _livery.Logo = n; _swatch.Set(n, Ui.ParseColour(_livery.Tail)); }, 10, 38);
+        b.AddChild(_logos);
         b.AddChild(Ui.Spacer(false));
         _msg = Ui.L("", 13, Ui.Muted);
         var go = Ui.Btn("Start  ▸", Start, "Primary", 16);
@@ -78,13 +82,13 @@ public partial class StartScreen : Control
         _panel.AnchorLeft = 0; _panel.AnchorRight = 0; _panel.AnchorTop = 0; _panel.AnchorBottom = 1;
         _panel.OffsetLeft = 40; _panel.OffsetTop = 40; _panel.OffsetBottom = -40;
 
-        ShowList(); ShowFunds(); Info(); _swatch.Color = Ui.ParseColour(_livery.Tail);
+        ShowList(); ShowFunds(); Info();
     }
 
     Control Picker(string label, Func<string> get, Action<string> set)
     {
         var p = new ColorPickerButton { Color = Ui.ParseColour(get()), CustomMinimumSize = new Vector2(44, 28), EditAlpha = false };
-        p.ColorChanged += c => { set("#" + c.ToHtml(false)); _swatch.Color = Ui.ParseColour(_livery.Tail); };
+        p.ColorChanged += c => { set("#" + c.ToHtml(false)); _swatch.Set(_livery.Logo, Ui.ParseColour(_livery.Tail)); _logos.Rebuild(); };
         return Ui.Row(6, Ui.L(label, 13, Ui.Text2), p);
     }
 

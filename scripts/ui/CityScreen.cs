@@ -84,9 +84,8 @@ public partial class CityScreen : Screen
         body.AddChild(Ui.Pad(inner, 0, 0, 8, 10));
 
         var can = E.CanServe(me, CityId, St.Turn);
-        string bloc = E.CityBloc(CityId, yf) switch { "W" => "Western bloc", "S" => "Soviet bloc", "N" => "Non-aligned", "C" => "China", "B" => "Divided city", var b => b };
         double tz = E.Tz(CityId);
-        inner.AddChild(Ui.L($"{c.Region} · {bloc} · airports {c.Codes} · UTC{(tz >= 0 ? "+" : "")}{tz}", 12, Ui.Muted));
+        inner.AddChild(Ui.L($"{c.Region} · airports {c.Codes} · UTC{(tz >= 0 ? "+" : "")}{tz}", 12, Ui.Muted));
         if (!can.Ok) inner.AddChild(Ui.Boxed(Ui.P(can.Why, 13, Ui.Bad), Ui.AlertBg, Ui.AlertEdge, 8, 10));
 
         var left = Ui.Col(6); var right = Ui.Col(6);

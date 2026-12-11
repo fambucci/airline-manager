@@ -15,20 +15,28 @@ public partial class AirlinesScreen : Screen
     public override float PanelWidth => 1120;
     public int? Selected;
     int _tab, _sort = 2; bool _desc = true;
+    string _q = ""; LineEdit _search;
+    void FocusSearch() { if (IsInstanceValid(_search)) { _search.GrabFocus(); _search.CaretColumn = _search.Text.Length; } }
 
     public override void _Ready() { base._Ready(); if (Selected != null) H.FocusAirline = Selected; }
     public override void _ExitTree() { if (H != null && H.FocusAirline != null && H.FocusAirline == Selected) H.FocusAirline = null; }
 
     protected override void Build(VBoxContainer root)
     {
-        Header(root, "Other airlines");
+        Header(root, "Airlines");
         root.AddChild(Ui.Pad(Tabs.Make(new[] { "All airlines", "Rankings" }, _tab, i => { _tab = i; Refresh(); }), 20, 0, 20, 0));
         root.AddChild(Ui.HLine());
         if (_tab == 1) { Rankings(root); return; }
 
-        var cols = Ui.Row(0); cols.SizeFlagsVertical = SizeFlags.ExpandFill; root.AddChild(cols);
+        var cols = Ui.Row(0); cols.SizeFlagsVertical = SizeFlags.ExpandFill;
         var me = Me;
-        var list = E.ActiveAirlines(St).Where(a => !a.Player).ToList();
+        var q = _q.Trim().ToLowerInvariant();
+        var list = E.ActiveAirlines(St).Where(a => q == "" || a.Name.ToLowerInvariant().Contains(q) || Ui.CityName(a.Home).ToLowerInvariant().Contains(q) || (E.Nationality(a, Ui.Yf) ?? "").ToLowerInvariant().Contains(q)).ToList();
+        _search = new LineEdit { Text = _q, PlaceholderText = "Search airlines, cities, countries", ClearButtonEnabled = true, CustomMinimumSize = new Vector2(300, 0) };
+        _search.TextChanged += x => { _q = x; Refresh(); };
+        if (_q != "") CallDeferred(MethodName.FocusSearch);
+        root.AddChild(Ui.Pad(_search, 20, 8, 20, 4));
+        root.AddChild(cols);
         Func<Airline, double> key = _sort switch { 2 => a => a.Fleet.Count, 3 => a => a.Routes.Count, 4 => a => a.Last?.Pax ?? 0, _ => a => 0 };
         IEnumerable<Airline> sorted = _sort switch
         {
@@ -47,10 +55,11 @@ public partial class AirlinesScreen : Screen
                 Ui.L(a.Name, 14, Ui.Text, Ui.SemiBold).With(l => { l.ClipText = true; l.SizeFlagsHorizontal = SizeFlags.ExpandFill; }));
             if (sale) name.AddChild(Ui.L("for sale", 11, Ui.Accent));
             if (a.Owner == me.Id) name.AddChild(Ui.L("yours", 11, Ui.Good));
+            if (a.Player) name.AddChild(Ui.L("you", 11, Ui.Accent, Ui.SemiBold));
             t.AddRow(() => { Selected = Selected == id ? null : id; H.FocusAirline = Selected; H.Refresh(); }, Selected == a.Id,
                 name, Ui.L(Ui.CityName(a.Home), 13, Ui.Text2), Ui.L(a.Fleet.Count.ToString()), Ui.L(a.Routes.Count.ToString()), Ui.L(Ui.Num(a.Last?.Pax ?? 0)));
         }
-        t.AddNote($"{list.Count} airlines");
+        if (list.Count == 0) t.AddNote("None."); else t.AddNote($"{list.Count} airlines");
         cols.AddChild(t);
         var sel = Selected != null ? E.Al(St, Selected.Value) : null;
         if (sel != null)
@@ -96,7 +105,7 @@ public partial class AirlinesScreen : Screen
             double you = me.Last?.Routes.GetValueOrDefault(mine.Id)?.Share ?? double.NaN, them = a.Last?.Routes.GetValueOrDefault(r.Id)?.Share ?? double.NaN;
             shared.Add((Ui.RouteName(r), them, you));
         }
-        if (shared.Count > 0)
+        if (shared.Count > 0 && !a.Player)
         {
             col.AddChild(Ui.Caps("Shared routes · share of passengers"));
             var g = new GridContainer { Columns = 3 }; g.AddThemeConstantOverride("h_separation", 18); g.AddThemeConstantOverride("v_separation", 4);
@@ -111,7 +120,7 @@ public partial class AirlinesScreen : Screen
         }
 
         var acts = Ui.Row(8);
-        bool forSale = a.Status == "active" && (E.Distressed(St, a) || a.BankruptUntil != null) && a.Owner == null;
+        bool forSale = !a.Player && a.Status == "active" && (E.Distressed(St, a) || a.BankruptUntil != null) && a.Owner == null;
         if (forSale)
         {
             double price = E.Price(St, a);

@@ -137,7 +137,7 @@ public partial class GlobeView : Node3D
     {
         a = a.Normalized(); b = b.Normalized();
         float ang = a.AngleTo(b);
-        int n = Math.Max(2, (int)(ang / 0.004f));
+        int n = Math.Max(2, (int)(ang / 0.012f));
         var pts = new List<Vector3>(n + 1);
         for (int i = 0; i <= n; i++) pts.Add(a.Slerp(b, i / (float)n) * 1.0015f);
         return pts;
@@ -377,14 +377,20 @@ public sealed class LineBuilder
             }
             p.Add(pts[i]);
         }
+        // one continuous strip: neighbouring pieces share their corners, so a see-through line doesn't darken at every joint
+        for (int i = p.Count - 1; i > 0; i--) if (p[i].IsEqualApprox(p[i - 1])) p.RemoveAt(i);
+        if (p.Count < 2) return;
+        int start = _v.Count;
+        for (int i = 0; i < p.Count; i++)
+        {
+            // each corner points along the line ahead (the last one, along the line behind, carried on)
+            Vector3 ahead = i + 1 < p.Count ? p[i + 1] : p[i] + (p[i] - p[i - 1]);
+            Vert(p[i], ahead, -1, col, widthPx); Vert(p[i], ahead, 1, col, widthPx);
+        }
         for (int i = 0; i + 1 < p.Count; i++)
         {
-            Vector3 a = p[i], b = p[i + 1];
-            if (a.IsEqualApprox(b)) continue;
-            int b0 = _v.Count;
-            Vert(a, b, -1, col, widthPx); Vert(a, b, 1, col, widthPx);
-            Vert(b, a, 1, col, widthPx); Vert(b, a, -1, col, widthPx); // seen from b the line runs the other way
-            _i.AddRange(new[] { b0, b0 + 1, b0 + 2, b0, b0 + 2, b0 + 3 });
+            int b0 = start + i * 2;
+            _i.AddRange(new[] { b0, b0 + 1, b0 + 3, b0, b0 + 3, b0 + 2 });
         }
     }
 

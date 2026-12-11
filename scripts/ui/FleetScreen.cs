@@ -12,7 +12,7 @@ namespace AirlineManager.UI;
 public partial class FleetScreen : Screen
 {
     public override string Key => "fleet";
-    public override float PanelWidth => 1240;
+    public override float PanelWidth => 1320;
     public int Tab;
     int? _ship, _order;
     int _sort = 0; bool _desc;
@@ -41,6 +41,14 @@ public partial class FleetScreen : Screen
 
     Dictionary<int, double> _hrs;
     double Hrs(int id) => (_hrs ??= E.PlaneHours(Me)).GetValueOrDefault(id);
+    /// <summary>Hours flown a week against what the type typically flies (its daily utilisation × 7).</summary>
+    double Use(Plane p) => Hrs(p.Id) / Math.Max(1, E.ACI[p.Type].Util * 7);
+    static Control UseCell(double hrs, double use)
+    {
+        var col = use >= 0.85 ? Ui.Good : use >= 0.5 ? Ui.Accent : Ui.Bad;
+        var m = Ui.Meter(Math.Min(1, use), col, 6); m.CustomMinimumSize = new Vector2(44, 6); m.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        return Ui.Row(6, Ui.L($"{Math.Round(hrs)} h", 12, hrs > 0 ? Ui.Text2 : Ui.Muted).With(l => l.CustomMinimumSize = new Vector2(38, 0)), m);
+    }
 
     // ---------- your aircraft: maker and model, then the airframes of that model ----------
     string _type;
@@ -61,7 +69,7 @@ public partial class FleetScreen : Screen
         // models, grouped by maker
         var types = me.Fleet.GroupBy(p => p.Type).Select(g => (type: g.Key, n: g.Count(), a: E.ACI[g.Key])).OrderBy(x => x.a.Maker).ThenBy(x => x.a.Entry).ToList();
         if (_type == null || !types.Any(x => x.type == _type)) _type = types.FirstOrDefault().type;
-        var (ls, lb) = Ui.Scroll(0); ls.CustomMinimumSize = new Vector2(210, 0); ls.SizeFlagsHorizontal = SizeFlags.Fill;
+        var (ls, lb) = Ui.Scroll(0); ls.CustomMinimumSize = new Vector2(240, 0); ls.SizeFlagsHorizontal = SizeFlags.Fill;
         cols.AddChild(ls);
         foreach (var mk in types.GroupBy(x => x.a.Maker))
         {
@@ -70,10 +78,11 @@ public partial class FleetScreen : Screen
             {
                 string ty = x.type; bool on = ty == _type;
                 int spare = me.Fleet.Count(p => p.Type == ty && Hrs(p.Id) <= 0);
+                double avgUse = me.Fleet.Where(p => p.Type == ty).Average(Use);
                 var b = Ui.Btn("", () => { _type = ty; _ship = null; Refresh(); }, "Flat", 12);
                 b.CustomMinimumSize = new Vector2(0, 26);
                 var row = Ui.Row(6, Ui.L(Short(ty).Replace(mk.Key, "").Trim() is var nm && nm != "" ? nm : Short(ty), 12, on ? Ui.Accent : Ui.Text, on ? Ui.SemiBold : null), Ui.Spacer(),
-                    Ui.L(spare > 0 ? $"{x.n} · {spare} spare" : x.n.ToString(), 11, Ui.Muted));
+                    Ui.L(spare > 0 ? $"{x.n} · {spare} spare" : x.n.ToString(), 11, Ui.Muted), Ui.L(Ui.Pct(avgUse), 11, avgUse >= 0.85 ? Ui.Good : avgUse >= 0.5 ? Ui.Accent : Ui.Bad).With(l => { l.CustomMinimumSize = new Vector2(34, 0); l.HorizontalAlignment = HorizontalAlignment.Right; }));
                 row.MouseFilter = MouseFilterEnum.Ignore; foreach (var c in row.GetChildren()) ((Control)c).MouseFilter = MouseFilterEnum.Ignore;
                 row.SetAnchorsPreset(LayoutPreset.FullRect); row.OffsetLeft = 14; row.OffsetRight = -10;
                 b.AddChild(row);
@@ -98,11 +107,11 @@ public partial class FleetScreen : Screen
             mid.AddChild(Ui.Pad(Ui.Row(8, Ui.L("Base", 12, Ui.Muted), ob), 14, 8, 14, 4));
             F = F.Where(p => _baseAll || (p.Base ?? "") == (_base ?? "")).ToList();
         }
-        Func<Plane, IComparable> key = _sort switch { 1 => p => p.Built, 2 => p => p.Cond, 3 => p => RouteOf(p) ?? "~", 4 => Status, 5 => p => p.Owned, _ => p => p.Name };
+        Func<Plane, IComparable> key = _sort switch { 1 => p => p.Built, 2 => p => p.Cond, 3 => p => RouteOf(p) ?? "~", 4 => Status, 5 => p => Hrs(p.Id), 6 => p => p.Owned, _ => p => p.Name };
         var rows = (_desc ? F.OrderByDescending(key) : F.OrderBy(key)).ToList();
-        var t = new Table(new[] { new Table.Column("Tail no.", 0.8f), new Table.Column("Built", 0.55f, true), new Table.Column("Condition", 0.7f, true), new Table.Column("Route", 1.5f),
-            new Table.Column("Status", 0.6f), new Table.Column("", 0.55f) },
-            _sort, _desc, c => { if (c == _sort) _desc = !_desc; else { _sort = c; _desc = c is 1 or 2; } Refresh(); }, 12);
+        var t = new Table(new[] { new Table.Column("Tail no.", 0.8f), new Table.Column("Built", 0.55f, true), new Table.Column("Cond.", 0.6f, true), new Table.Column("Route", 1.5f),
+            new Table.Column("Status", 0.6f), new Table.Column("Hours/wk", 0.9f), new Table.Column("", 0.55f) },
+            _sort, _desc, c => { if (c == _sort) _desc = !_desc; else { _sort = c; _desc = c is 1 or 2 or 5; } Refresh(); }, 12);
         if (_ship != null && !F.Any(p => p.Id == _ship)) _ship = null;
         _ship ??= rows.FirstOrDefault()?.Id;
         foreach (var p in rows)
@@ -111,7 +120,7 @@ public partial class FleetScreen : Screen
             Control lease = p.Owned ? Ui.L("") : Ui.Boxed(Ui.L("LEASED", 9, Ui.Accent, Ui.Bold), Ui.AccentDark, Ui.AccentEdge, 4, 1).With(x => { ((StyleBoxFlat)x.GetThemeStylebox("panel")).ContentMarginLeft = 5; ((StyleBoxFlat)x.GetThemeStylebox("panel")).ContentMarginRight = 5; x.SizeFlagsHorizontal = SizeFlags.ShrinkBegin; });
             t.AddRow(() => { _ship = id; Refresh(); }, _ship == p.Id, Ui.L(p.Name, 12, Ui.Text, Ui.SemiBold), Ui.L(Math.Floor(p.Built).ToString(), 12, Ui.Text2),
                 Ui.L(Ui.Pct(p.Cond / 100), 12, p.Cond < 50 ? Ui.Bad : p.Cond < 70 ? Ui.Accent : Ui.Text2), Ui.L(RouteOf(p) ?? "–", 12, Ui.Text2),
-                Ui.L(st, 12, st == "Flying" ? Ui.Good : st == "Lease due" ? Ui.Bad : Ui.Accent), lease);
+                Ui.L(st, 12, st == "Flying" ? Ui.Good : st == "Lease due" ? Ui.Bad : Ui.Accent), UseCell(Hrs(p.Id), Use(p)), lease);
         }
         if (F.Count == 0) t.AddNote("None.");
         mid.AddChild(t);
@@ -139,8 +148,10 @@ public partial class FleetScreen : Screen
             var days = new int[7]; foreach (var t in g) days[t.Day] = 1;
             string dayStr = days.All(d => d == 1) ? "daily" : string.Join(" ", Enumerable.Range(0, 7).Where(d => days[d] == 1).Select(d => Engine.DAYS[d][..2]));
             var t0 = g.First();
+            var rr = r;
             list.AddChild(Ui.Row(10, Ui.L(Ui.RouteName(r), 12, Ui.Text).With(l => l.CustomMinimumSize = new Vector2(240, 0)),
-                Ui.L($"{Engine.FmtTime(t0.TLocal)} → {Engine.FmtTime(t0.ArrLocal)}  ·  back {Engine.FmtTime(t0.RetLocal)} → {Engine.FmtTime(t0.ArrALocal)}", 12, Ui.Text2), Ui.Spacer(), Ui.L(dayStr, 11, Ui.Muted)));
+                Ui.L($"{Engine.FmtTime(t0.TLocal)} → {Engine.FmtTime(t0.ArrLocal)}  ·  back {Engine.FmtTime(t0.RetLocal)} → {Engine.FmtTime(t0.ArrALocal)}", 12, Ui.Text2), Ui.Spacer(), Ui.L(dayStr, 11, Ui.Muted),
+                Ui.Btn("Edit route", () => { Hud.I.CloseModal(); Hud.I.Open(new RouteEditor(rr, null) { StartPlane = p.Id }); }, "Soft", 11)));
         }
         var p2 = Ui.Boxed(Ui.Col(10, head, chart, list), Ui.Panel, Ui.Border, 12, 18);
         Hud.I.ShowModal(p2);
@@ -180,7 +191,9 @@ public partial class FleetScreen : Screen
                 string fn = RouteEditor.FlightNo(me, r, Math.Max(0, dep));
                 var days = new int[7]; foreach (var t in grp) days[t.Day] = 1;
                 string dayStr = days.All(d => d == 1) ? "daily" : string.Join(" ", Enumerable.Range(0, 7).Where(d => days[d] == 1).Select(d => Engine.DAYS[d][..2]));
-                col.AddChild(Ui.Row(8, Ui.L(fn, 13, Ui.Accent, Ui.SemiBold), Ui.L(Ui.RouteName(r), 13), Ui.Spacer(), Ui.L(dayStr, 12, Ui.Muted)));
+                var rr = r;
+                col.AddChild(Ui.Row(8, Ui.L(fn, 13, Ui.Accent, Ui.SemiBold), Ui.L(Ui.RouteName(r), 13), Ui.Spacer(), Ui.L(dayStr, 12, Ui.Muted),
+                    Ui.Btn("Edit", () => H.Open(new RouteEditor(rr, null) { StartPlane = p.Id }), "Soft", 12)));
             }
         }
 

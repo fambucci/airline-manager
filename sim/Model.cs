@@ -183,6 +183,8 @@ public sealed class RouteReport
     /// <summary>The player's routes only: ticket revenue and each cost line (for the route money breakdown).</summary>
     public double RevTickets;
     public OrderedMap<string, double> Costs;
+    /// <summary>The player's routes only: local passengers by traveller type, and by cabin (first, business, economy).</summary>
+    public double[] Types, Cabins;
 
     public static RouteReport ForSuspended(string why) => new()
     {

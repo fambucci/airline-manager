@@ -23,6 +23,8 @@ public partial class RouteEditor : Screen
     LineEdit _search, _stopSearch;
     string _type; int? _plane;
     int _dSort = 3; bool _dDesc = true;
+    /// <summary>Open with this aircraft chosen (from the fleet screen).</summary>
+    public int? StartPlane { set { _plane = value; var me = Game.Instance.Engine.Me(Game.Instance.State); _type = me.Fleet.FirstOrDefault(p => p.Id == value)?.Type ?? _type; } }
     /// <summary>Departures in the timetable (for the click test).</summary>
     public int Departures => _r.Sched?.Count ?? 0;
 
@@ -64,8 +66,20 @@ public partial class RouteEditor : Screen
         _r.Flights = comp.Flights;
         var est = E.EstimateRoute(St, me, _r);
 
-        var change = _isNew ? Ui.Btn("Change destination", () => { _r.B = null; _r.Sched = new(); _r.Flights = new(); _r.Stops.Clear(); Msg = null; Refresh(); }, null, 12) : null;
-        Header(root, Ui.RouteName(_r), _isNew ? "NEW ROUTE" : "ROUTE", change != null ? new Control[] { change } : Array.Empty<Control>());
+        var tools = new List<Control>();
+        if (_isNew)
+        {
+            // any hub or focus city can be the origin
+            var hubs = me.Hubs.KeyList().Where(h => h != _r.B).ToList();
+            if (!hubs.Contains(_r.A)) hubs.Insert(0, _r.A);
+            var ob = new OptionButton(); ob.AddThemeFontSizeOverride("font_size", 12);
+            foreach (var h in hubs) ob.AddItem($"From {Ui.CityName(h)}{(me.Hubs.Get(h) == "focus" ? " (focus)" : "")} · {Ui.Miles(E.Dist(h, _r.B))}");
+            ob.Selected = Math.Max(0, hubs.IndexOf(_r.A));
+            ob.ItemSelected += i => { _r.A = hubs[(int)i]; _r.Sched = new(); _r.Flights = new(); _r.Stops.Clear(); _plane = null; ResetFares(); Msg = null; Refresh(); };
+            tools.Add(ob);
+            tools.Add(Ui.Btn("Change destination", () => { _r.B = null; _r.Sched = new(); _r.Flights = new(); _r.Stops.Clear(); Msg = null; Refresh(); }, null, 12));
+        }
+        Header(root, Ui.RouteName(_r), _isNew ? "NEW ROUTE" : "ROUTE", tools.ToArray());
 
         var cols = Ui.Row(0); cols.SizeFlagsVertical = SizeFlags.ExpandFill;
         root.AddChild(cols);
@@ -115,7 +129,7 @@ public partial class RouteEditor : Screen
         Header(root, "New route");
         var hubs = me.Hubs.KeyList(); if (hubs.Count == 0) hubs.Add(me.Home);
         var ob = new OptionButton();
-        foreach (var h in hubs) ob.AddItem(Ui.CityName(h));
+        foreach (var h in hubs) ob.AddItem(Ui.CityName(h) + (me.Hubs.Get(h) == "focus" ? " (focus)" : ""));
         ob.Selected = Math.Max(0, hubs.IndexOf(_r.A));
         ob.ItemSelected += i => { _r.A = hubs[(int)i]; Refresh(); };
         _search = new LineEdit { Text = _q, PlaceholderText = "Search cities", ClearButtonEnabled = true, CustomMinimumSize = new Vector2(280, 0) };

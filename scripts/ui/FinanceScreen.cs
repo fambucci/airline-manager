@@ -151,7 +151,7 @@ public partial class FinanceScreen : Screen
     void Title(VBoxContainer body, string what)
     {
         body.AddChild(Ui.L(Me.Name + (Me.Name.EndsWith("Ltd") ? "" : " Ltd"), 15, Ui.Text, Ui.SemiBold));
-        body.AddChild(Ui.L(what + $" · {Ui.Year(St.Turn)} dollars", 12, Ui.Muted));
+        body.AddChild(Ui.L(what, 12, Ui.Muted));
         body.AddChild(Ui.Gap(4));
     }
 
@@ -340,7 +340,7 @@ public partial class FinanceScreen : Screen
             }
         }
         side.AddChild(Ui.Row(6, Ui.L("Profit", 14, Ui.Text, Ui.SemiBold), Ui.L(sub, 12, Ui.Muted)));
-        if (bars.Count == 0) side.AddChild(Ui.L("Nothing yet.", 13, Ui.Muted)); else side.AddChild(new BarChart(bars, 130));
+        if (bars.Count == 0) side.AddChild(Ui.L("Nothing yet.", 13, Ui.Muted)); else side.AddChild(new BarChart(bars, 146));
         side.AddChild(Ui.HLine());
 
         // costs for the chosen period

@@ -223,6 +223,8 @@ public sealed partial class Engine
     public sealed class PairResult
     {
         public double Pax, ClsF, ClsJ, ClsY, Dem, Seats, Rev, Share, Mail, Cargo, Market, Rivals, Lf;
+        /// <summary>Demand won, by traveller type (for the player's passenger breakdown).</summary>
+        public double[] DemT = new double[4];
         public DayStats[][] Dirs = new DayStats[2][];
     }
     string NatOf(GameState st, Airline al, double yf)
@@ -319,7 +321,7 @@ public sealed partial class Engine
                         if (W[i] == 0) continue;
                         var o = O[i];
                         double want = Dm * W[i] / tot; var R0 = res[o.R];
-                        R0.Dem += want;
+                        R0.Dem += want; R0.DemT[t] += want;
                         var flsDir = o.Dirs[dir];
                         // split between cabins: keys in JS insertion order
                         string k1 = null, k2 = null; double s1 = 0, s2 = 0;
@@ -526,7 +528,12 @@ public sealed partial class Engine
                 Demand = R0.Dem * K, Mail = R0.Mail * K, Cargo = R0.Cargo * K, Rev = rev * K, Cost = cost * K, Profit = (rev - cost) * K, Market = R0.Market * 2 * K,
                 Share = R0.Share, Rivals = R0.Rivals, Flights = RouteFreq(r) * K, Maturity = Maturity(r, turn), Days = R0.Dirs,
             };
-            if (al.Player) { var rr = rep.Routes[r.Id]; rr.RevTickets = revPax * K; rr.Costs = new(); foreach (var kv in rc) rr.Costs[kv.Key] = kv.Value * K; }
+            if (al.Player)
+            {
+                var rr = rep.Routes[r.Id]; rr.RevTickets = revPax * K; rr.Costs = new(); foreach (var kv in rc) rr.Costs[kv.Key] = kv.Value * K;
+                rr.Types = new double[4]; for (int t = 0; t < 4; t++) rr.Types[t] = R0.Dem > 0 ? R0.Pax * K * R0.DemT[t] / R0.Dem : 0;
+                rr.Cabins = new[] { R0.ClsF * K, R0.ClsJ * K, R0.ClsY * K };
+            }
         }
         double depreciation = 0;
         foreach (var p in al.Fleet)

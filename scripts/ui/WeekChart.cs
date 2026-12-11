@@ -37,8 +37,19 @@ public partial class WeekChart : Control
 
     public override Vector2 _GetMinimumSize() => new(300, HeaderH + RowH * 7 + 2);
 
+    readonly List<(Rect2 r, Bar b)> _hits = new();
+
+    /// <summary>Hovering a flight shows where it goes and when.</summary>
+    public override string _GetTooltip(Vector2 at)
+    {
+        foreach (var (r, b) in _hits) if (r.Grow(2).HasPoint(at)) return $"{b.Label}  {T(b.From)}–{T(b.To)}";
+        return "";
+    }
+    string T(double m) { double x = ((m + _tz * 60) % 1440 + 1440) % 1440; return $"{(int)(x / 60):00}:{(int)(x % 60):00}"; }
+
     public override void _Draw()
     {
+        _hits.Clear(); TooltipText = " ";
         float w = Size.X - LabelW, hourW = w / 24f;
         var font = Ui.Regular; int fs = 10;
         // hour grid
@@ -72,10 +83,15 @@ public partial class WeekChart : Control
                 {
                     var r = new Rect2(x0, y + 3, Math.Max(2, x1 - x0 - 1), RowH - 6);
                     DrawRect(r, b.Col);
+                    if (b.Label != null) _hits.Add((r, b));
                     if (first && b.Label != null)
                     {
-                        var ts = font.GetStringSize(b.Label, HorizontalAlignment.Left, -1, fs);
-                        if (ts.X + 6 < r.Size.X) DrawString(font, new Vector2(r.Position.X + 3, r.Position.Y + r.Size.Y * 0.72f), b.Label, HorizontalAlignment.Left, -1, fs, new Color("#0e171f"));
+                        // full label, or just where it lands, or nothing (the tooltip still has it)
+                        string text = b.Label;
+                        if (font.GetStringSize(text, HorizontalAlignment.Left, -1, fs).X + 6 >= r.Size.X) text = b.Label.Split('–').Last();
+                        int f2 = fs; if (font.GetStringSize(text, HorizontalAlignment.Left, -1, f2).X + 4 >= r.Size.X) f2 = 9;
+                        if (font.GetStringSize(text, HorizontalAlignment.Left, -1, f2).X + 4 < r.Size.X)
+                            DrawString(font, new Vector2(r.Position.X + 2, r.Position.Y + r.Size.Y * 0.72f), text, HorizontalAlignment.Left, -1, f2, new Color("#0e171f"));
                     }
                 }
                 done += seg; first = false;

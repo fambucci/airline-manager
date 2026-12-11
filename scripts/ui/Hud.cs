@@ -24,11 +24,31 @@ public abstract partial class Screen : PanelContainer
 
     public void Refresh()
     {
+        // keep every list where it was scrolled to
+        var keep = Scrolls(this).Select(sc => (sc.ScrollVertical, sc.ScrollHorizontal)).ToList();
         Ui.Clear(this);
         var root = Ui.Col(0); root.SizeFlagsVertical = SizeFlags.ExpandFill;
         AddChild(root);
         try { Build(root); }
         catch (Exception e) { root.AddChild(Ui.Pad(Ui.P("Something went wrong drawing this panel: " + e.Message, 13, Ui.Bad), 20, 20, 20, 20)); GD.PrintErr(e); }
+        if (keep.Count == 0 || keep.All(k => k.Item1 == 0 && k.Item2 == 0)) return;
+        void Restore()
+        {
+            var now = Scrolls(this);
+            for (int i = 0; i < now.Count && i < keep.Count; i++) { now[i].ScrollVertical = keep[i].Item1; now[i].ScrollHorizontal = keep[i].Item2; }
+        }
+        Restore();
+        // the lists only know their full height once laid out
+        GetTree().ProcessFrame += Once;
+        void Once() { GetTree().ProcessFrame -= Once; if (IsInstanceValid(this)) Restore(); }
+    }
+
+    static List<ScrollContainer> Scrolls(Node n)
+    {
+        var list = new List<ScrollContainer>();
+        void Walk(Node x) { foreach (var c in x.GetChildren()) { if (c.IsQueuedForDeletion()) continue; if (c is ScrollContainer sc) list.Add(sc); Walk(c); } }
+        Walk(n);
+        return list;
     }
     protected abstract void Build(VBoxContainer root);
 
@@ -277,7 +297,9 @@ public partial class Hud : Control
 
     // ---------- turns ----------
     bool _busy;
-    public void NextTurn() => NextTurns(1);
+    bool _multi, _stop;
+    /// <summary>The button flies a turn, or stops a run of several turns after the current one.</summary>
+    public void NextTurn() { if (_busy) { if (_multi) { _stop = true; _next.Text = "Stopping…"; _next.Disabled = true; } return; } NextTurns(1); }
 
     void ShowSkipMenu()
     {
@@ -291,13 +313,14 @@ public partial class Hud : Control
     {
         if (_busy || St == null) return;
         if (St.Over != null) { ShowGameOver(); return; }
-        _busy = true; _next.Disabled = true; _more.Disabled = true;
+        _busy = true; _multi = n > 1; _stop = false; _next.Disabled = !_multi; _more.Disabled = true;
         var newsBefore = St.News.Count > 0 ? St.News[0] : null;
         double cashBefore = E.Me(St).Cash;
         TurnReport sum = null; int done = 0;
         for (int i = 0; i < n; i++)
         {
-            _next.Text = n > 1 ? $"Flying {i + 1}/{n}" : "Flying…";
+            if (_stop) break;
+            _next.Text = n > 1 ? $"Flying {i + 1}/{n} · stop ■" : "Flying…";
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             TurnReport rep = null;
@@ -310,7 +333,7 @@ public partial class Hud : Control
             if (n > 1) { Refresh(); }
         }
         if (sum != null) G.AutoSave();
-        _busy = false; _next.Disabled = false; _more.Disabled = false; _next.Text = "Next turn  ▸";
+        _busy = false; _multi = false; _stop = false; _next.Disabled = false; _more.Disabled = false; _next.Text = "Next turn  ▸";
         Refresh();
         if (St.Over != null) ShowGameOver();
         else if (sum != null) ShowModal(new TurnPopup(sum, newsBefore, cashBefore, done));
@@ -369,6 +392,39 @@ public partial class Hud : Control
         }
     }
 
+    // ---------- city under the mouse ----------
+    PanelContainer _tip; string _tipCity;
+    public void CityTip(string id, Vector2 at)
+    {
+        if (id == null || St == null) { if (_tip != null) _tip.Visible = false; _tipCity = null; return; }
+        if (_tip == null)
+        {
+            _tip = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore, ZIndex = 50 };
+            _tip.AddThemeStyleboxOverride("panel", Ui.Box(Ui.Panel, Ui.Border, 6, 1, 6, 10));
+            AddChild(_tip);
+        }
+        if (id != _tipCity)
+        {
+            _tipCity = id; Ui.Clear(_tip);
+            var c = Ui.City(id); var me = E.Me(St); double yf = Ui.Yf;
+            var col = Ui.Col(1); col.MouseFilter = MouseFilterEnum.Ignore;
+            col.AddChild(Ui.L(c.Name, 13, Ui.Text, Ui.SemiBold));
+            col.AddChild(Ui.L($"{E.CountryAt(id, yf)} · {Ui.Num(E.CityPop(c, yf) / 1e6 >= 1 ? Math.Round(E.CityPop(c, yf) / 1e5) / 10 : Math.Round(E.CityPop(c, yf) / 1e3))}{(E.CityPop(c, yf) >= 1e6 ? "M" : "k")} people", 11, Ui.Muted));
+            var bits = new List<string>();
+            if (me.Hubs.Get(id) is string h) bits.Add(h == "hub" ? "Your hub" : "Your focus city");
+            else if (me.Offices.Contains(id)) bits.Add("Your office");
+            double f = E.Departures(me).Get(id); if (f > 0) bits.Add($"{Math.Round(f)} of your flights a week");
+            int airlines = E.ActiveAirlines(St).Count(a => a.Routes.Any(r => r.A == id || r.B == id || r.Stops.Contains(id)));
+            bits.Add(airlines == 0 ? "No airline" : $"{airlines} airline{(airlines > 1 ? "s" : "")}");
+            col.AddChild(Ui.L(string.Join(" · ", bits), 11, Ui.Text2));
+            foreach (var l in col.GetChildren()) ((Control)l).MouseFilter = MouseFilterEnum.Ignore;
+            _tip.AddChild(col);
+            _tip.ResetSize();
+        }
+        _tip.Visible = true;
+        _tip.Position = at + new Vector2(16, 14);
+    }
+
     // ---------- redraw ----------
     public void Refresh()
     {
@@ -379,7 +435,7 @@ public partial class Hud : Control
         _date.Text = Ui.Date(St.Turn);
         _cash.Text = Math.Round(E.Nominal(me.Cash, Ui.Yf)).ToString("#,0", System.Globalization.CultureInfo.InvariantCulture);
         _cash.AddThemeColorOverride("font_color", me.Cash < 0 ? Ui.Bad : Ui.Text);
-        _next.Disabled = _busy || St.Over != null; _more.Disabled = _next.Disabled;
+        _next.Disabled = (_busy && (!_multi || _stop)) || St.Over != null; _more.Disabled = _busy || St.Over != null;
         foreach (var (k, b) in _railBtns)
         {
             bool on = Current != null && Current.Key == k;

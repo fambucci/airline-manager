@@ -166,11 +166,14 @@ public partial class GlobeScene : Node3D
     {
         if (e is InputEventMouseButton mb)
         {
+            // a click or scroll on a window never reaches the globe
+            if (mb.Pressed && GetViewport().GuiGetHoveredControl() != null) return;
             if (mb.ButtonIndex is MouseButton.Left or MouseButton.Right or MouseButton.Middle)
             {
+                bool wasDown = _dragging;
                 _dragging = mb.Pressed;
                 if (mb.Pressed) { _pressAt = mb.Position; _moved = false; }
-                else if (mb.ButtonIndex == MouseButton.Left && !_moved && _hud != null && !_hud.ModalOpen)
+                else if (wasDown && mb.ButtonIndex == MouseButton.Left && !_moved && _hud != null && !_hud.ModalOpen && GetViewport().GuiGetHoveredControl() == null)
                 {
                     var id = _overlay.CityAt(mb.Position);
                     if (id != null) OpenCity(id);
@@ -179,6 +182,8 @@ public partial class GlobeScene : Node3D
             if (mb.Pressed && mb.ButtonIndex == MouseButton.WheelUp) _dist = Math.Max(1.12, 1 + (_dist - 1) * 0.85);
             if (mb.Pressed && mb.ButtonIndex == MouseButton.WheelDown) _dist = Math.Min(4.5, 1 + (_dist - 1) / 0.85);
         }
+        if (e is InputEventMouseMotion hov && _hud != null && !_dragging)
+            _hud.CityTip(GetViewport().GuiGetHoveredControl() == null && !_hud.ModalOpen ? _overlay.CityAt(hov.Position) : null, hov.Position);
         else if (e is InputEventMouseMotion mm && _dragging)
         {
             if ((mm.Position - _pressAt).Length() > 4) _moved = true;

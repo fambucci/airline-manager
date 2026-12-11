@@ -27,7 +27,7 @@
     "maxStep": 0.02,
     "fade": 0.04,
     "_levels": "Campaign levels: the awareness each one aims for in its market on its own. Its cost is worked out from the market's size and wages.",
-    "levels": [ { "name": "Light", "aware": 0.15 }, { "name": "Steady", "aware": 0.3 }, { "name": "Strong", "aware": 0.5 }, { "name": "Heavy", "aware": 0.7 }, { "name": "Saturation", "aware": 0.85 } ],
+    "levels": [ { "name": "Light", "aware": 0.15 }, { "name": "Steady", "aware": 0.3 }, { "name": "Strong", "aware": 0.5 }, { "name": "Heavy", "aware": 0.7 }, { "name": "Saturated", "aware": 0.85 } ],
     "_region": "Regional campaigns (for example Western Europe) reach every country in the region but cost a little more per person reached.",
     "regionEfficiency": 0.85,
     "brandPoints": 20,

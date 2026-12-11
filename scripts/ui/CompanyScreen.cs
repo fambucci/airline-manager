@@ -21,7 +21,7 @@ public partial class CompanyScreen : Screen
     protected override void Build(VBoxContainer root)
     {
         Header(root, "Company");
-        root.AddChild(Ui.Pad(Tabs.Make(new[] { "Staff and operations", "Advertising", "Service and loyalty", "Name and colours" }, Tab, i => { Tab = i; Msg = null; Refresh(); }), 20, 0, 20, 0));
+        root.AddChild(Ui.Pad(Tabs.Make(new[] { "Staff and operations", "Advertising", "Service and loyalty", "Passengers", "Name and colours" }, Tab, i => { Tab = i; Msg = null; Refresh(); }), 20, 0, 20, 0));
         root.AddChild(Ui.HLine());
         var (scroll, body) = Ui.Scroll(0);
         root.AddChild(scroll);
@@ -31,7 +31,8 @@ public partial class CompanyScreen : Screen
         {
             case 1: Ads(col); break;
             case 2: Service(col); break;
-            case 3: Identity(col); break;
+            case 3: Passengers(col); break;
+            case 4: Identity(col); break;
             default: Staff(col); break;
         }
     }
@@ -118,10 +119,9 @@ public partial class CompanyScreen : Screen
     void Ads(VBoxContainer col)
     {
         var me = Me; var yf = Ui.Yf;
-        var bp = E.BrandParts(St, me);
         double spend = E.AdBudgetTotal(me);
-        col.AddChild(Ui.Cards(Ui.Card("Brand", Math.Round(me.Brand).ToString(), Engine.BrandLabel(me.Brand)), Ui.Card("Heading towards", Math.Round(bp.Target).ToString()),
-            Ui.Card("Advertising", Ui.Money(spend), "a turn"), Ui.Card("Known across your network", Ui.Pct(E.NetAware(St, me)))));
+        col.AddChild(Ui.Cards(Ui.Card("Brand", Math.Round(me.Brand).ToString(), Engine.BrandLabel(me.Brand)),
+            Ui.Card("Advertising", Ui.Money(spend), "a turn"), Ui.Card("Awareness", Ui.Pct(E.NetAware(St, me)), "in the cities you fly to")));
 
         // markets: your countries and regions, then your cities by flights
         var dep = E.Departures(me);
@@ -261,6 +261,69 @@ public partial class CompanyScreen : Screen
             : Ui.L("From 1981", 12, Ui.Muted);
         var fBox = Ui.Col(8, Ui.Row(8, Ui.L("Frequent flyer program", 14, Ui.Text, Ui.SemiBold), Ui.L(me.Prog.Ffp ? "RUNNING" : "", 10, Ui.Good, Ui.Bold), Ui.Spacer(), act), fg);
         col.AddChild(Ui.Boxed(fBox, Ui.Inset, Ui.Border, 10, 14));
+    }
+
+    // ---------- passengers ----------
+    void Passengers(VBoxContainer col)
+    {
+        var me = Me; var L = me.Last; var yf = Ui.Yf;
+        var h = me.History;
+        double year = h.TakeLast(26).Sum(x => x.Pax), before = h.Count >= 52 ? h.Skip(h.Count - 52).Take(26).Sum(x => x.Pax) : double.NaN;
+        double occ = L != null && L.Ask > 0 ? L.Rpk / L.Ask : 0;
+        var reps = L?.Routes.Where(kv => me.Routes.Any(r => r.Id == kv.Key) && kv.Value.Suspended == null).ToList() ?? new();
+        double local = reps.Sum(kv => kv.Value.PaxLocal), conn = reps.Sum(kv => kv.Value.PaxConn);
+        col.AddChild(Ui.Cards(Ui.Card("Last turn", Ui.Num(L?.Pax ?? 0)), Ui.Card("Last 12 months", Ui.Num(year), double.IsNaN(before) || before <= 0 ? null : $"{(year >= before ? "+" : "−")}{Math.Abs(Math.Round((year / before - 1) * 100))}% on the year before"),
+            Ui.Card("Occupancy", Ui.Pct(occ)), Ui.Card("Connecting", local + conn > 0 ? Ui.Pct(conn / (local + conn)) : "–", "through your hubs")));
+
+        // passengers each turn, last two years
+        var bars = h.TakeLast(52).Select(x => (Ui.Year(x.Turn) != Ui.Year(x.Turn - 1) ? Ui.Year(x.Turn).ToString() : "", $"{Ui.Date(x.Turn)}: {Ui.Num(x.Pax)}", x.Pax)).ToList();
+        if (bars.Count > 1) { col.AddChild(Ui.Caps("Passengers a turn")); col.AddChild(new BarChart(bars, 110)); }
+
+        var left = Ui.Col(6); var right = Ui.Col(6);
+        left.SizeFlagsHorizontal = right.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        col.AddChild(Ui.Row(28, left, right));
+        void Bars(VBoxContainer into, string title, IList<(string name, double v, Color c)> rows)
+        {
+            into.AddChild(Ui.Caps(title));
+            double tot = rows.Sum(r => r.v);
+            var g = new GridContainer { Columns = 3, SizeFlagsHorizontal = SizeFlags.ExpandFill }; g.AddThemeConstantOverride("h_separation", 12); g.AddThemeConstantOverride("v_separation", 5);
+            foreach (var (name, v, c) in rows)
+            {
+                g.AddChild(Ui.L(name, 12, Ui.Text).With(l => l.CustomMinimumSize = new Vector2(130, 0)));
+                var m = Ui.Meter(tot > 0 ? v / tot : 0, c, 7); m.SizeFlagsVertical = SizeFlags.ShrinkCenter; g.AddChild(m);
+                g.AddChild(Ui.L($"{Ui.Num(v)} · {(tot > 0 ? Ui.Pct(v / tot) : "–")}", 12, Ui.Text2, null, HorizontalAlignment.Right).With(l => l.CustomMinimumSize = new Vector2(110, 0)));
+            }
+            into.AddChild(g);
+        }
+        var typeCols = new[] { new Color("#4a90d9"), new Color("#e07a3f"), new Color("#2bb39a"), new Color("#e0a92e") };
+        var types = new double[4]; var cabins = new double[3];
+        foreach (var (_, rr) in reps) { if (rr.Types != null) for (int t = 0; t < 4; t++) types[t] += rr.Types[t]; if (rr.Cabins != null) for (int k = 0; k < 3; k++) cabins[k] += rr.Cabins[k]; }
+        if (types.Sum() > 0) Bars(left, "Who flies with you", Enumerable.Range(0, 4).Select(t => (Engine.TYPES[t], types[t], typeCols[t])).ToList());
+        if (cabins.Sum() > 0) Bars(left, "By cabin", new[] { ("First", cabins[0], new Color("#c9a24a")), ("Business", cabins[1], new Color("#8a6fc4")), ("Economy", cabins[2], new Color("#5d7a8c")) }.Where(x => x.Item2 > 0).ToList());
+        Bars(left, "Local and connecting", new[] { ("Local", local, new Color("#5d7a8c")), ("Connecting", conn, Ui.Accent) });
+
+        // domestic and international, by region
+        double dom = 0, intl = 0; var byRegion = new Dictionary<string, double>();
+        foreach (var (id, rr) in reps)
+        {
+            var r = me.Routes.First(x => x.Id == id);
+            bool d = E.CountryAt(r.A, yf) == E.CountryAt(r.B, yf);
+            if (d) dom += rr.Pax; else intl += rr.Pax;
+            string reg = Ui.City(r.B).Region == Ui.City(r.A).Region ? Ui.City(r.A).Region : $"{Ui.City(r.A).Region} – {Ui.City(r.B).Region}";
+            byRegion[reg] = byRegion.GetValueOrDefault(reg) + rr.Pax;
+        }
+        Bars(right, "Domestic and international", new[] { ("Domestic", dom, new Color("#5d7a8c")), ("International", intl, new Color("#4a90d9")) });
+        if (byRegion.Count > 1) Bars(right, "By region", byRegion.OrderByDescending(kv => kv.Value).Take(8).Select(kv => (kv.Key, kv.Value, new Color("#5d7a8c"))).ToList());
+        right.AddChild(Ui.Caps("Busiest routes"));
+        var tb = new GridContainer { Columns = 3, SizeFlagsHorizontal = SizeFlags.ExpandFill }; tb.AddThemeConstantOverride("h_separation", 14); tb.AddThemeConstantOverride("v_separation", 4);
+        foreach (var (id, rr) in reps.OrderByDescending(kv => kv.Value.Pax).Take(10))
+        {
+            var r = me.Routes.First(x => x.Id == id);
+            tb.AddChild(Ui.L(Ui.RouteName(r), 12, Ui.Text).With(l => { l.SizeFlagsHorizontal = SizeFlags.ExpandFill; l.ClipText = true; }));
+            tb.AddChild(Ui.L(Ui.Num(rr.Pax), 12, Ui.Text2, null, HorizontalAlignment.Right));
+            tb.AddChild(Ui.L(Ui.Pct(rr.Lf), 12, Ui.Muted, null, HorizontalAlignment.Right));
+        }
+        if (reps.Count == 0) right.AddChild(Ui.L("None.", 12, Ui.Muted)); else right.AddChild(tb);
     }
 
     // ---------- name and colours ----------

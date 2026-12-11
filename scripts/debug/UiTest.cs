@@ -100,7 +100,7 @@ public partial class UiTest : Node
             hud.Open(make()); await Frames(2);
             Check(!HasError(hud), $"{key} draws");
         }
-        for (int tab = 0; tab < 4; tab++) { hud.Open(new CompanyScreen { Tab = tab }); await Frames(2); Check(!HasError(hud), $"company tab {tab} draws"); }
+        for (int tab = 0; tab < 5; tab++) { hud.Open(new CompanyScreen { Tab = tab }); await Frames(2); Check(!HasError(hud), $"company tab {tab} draws"); }
         for (int tab = 0; tab < 4; tab++) { hud.Open(new FinanceScreen { Tab = tab }); await Frames(2); Check(!HasError(hud), $"finance tab {tab} draws"); }
         for (int tab = 0; tab < 4; tab++) { hud.Open(new FleetScreen { Tab = tab }); await Frames(2); Check(!HasError(hud), $"fleet tab {tab} draws"); }
         for (int tab = 0; tab < 3; tab++) { var cs = new CityScreen(me.Home) { Tab = tab }; hud.Open(cs); await Frames(2); Check(!HasError(hud), $"city tab {tab} draws"); }

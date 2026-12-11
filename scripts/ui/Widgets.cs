@@ -210,15 +210,21 @@ public partial class BarChart : VBoxContainer
         AddThemeConstantOverride("separation", 4);
         var plot = new BarPlot { Bars = bars.Select(b => b.value).ToArray(), Tips = bars.Select(b => b.tip).ToArray(), CustomMinimumSize = new Vector2(100, height), SizeFlagsHorizontal = SizeFlags.ExpandFill };
         AddChild(plot);
-        var labels = new HBoxContainer(); labels.AddThemeConstantOverride("separation", 0);
-        int step = Math.Max(1, (int)Math.Ceiling(bars.Count / 12.0));
-        for (int i = 0; i < bars.Count; i++)
-        {
-            var l = Ui.L(i % step == 0 ? bars[i].label : "", 11, Ui.Muted, null, HorizontalAlignment.Center);
-            l.SizeFlagsHorizontal = SizeFlags.ExpandFill; l.ClipText = true; l.CustomMinimumSize = new Vector2(1, 0);
-            labels.AddChild(l);
-        }
-        AddChild(labels);
+        // few labels (years on a long chart): show them all; otherwise thin them out
+        int step = bars.Count(b => !string.IsNullOrEmpty(b.label)) <= 12 ? 1 : Math.Max(1, (int)Math.Ceiling(bars.Count / 12.0));
+        AddChild(new LabelStrip { Labels = bars.Select((b, i) => i % step == 0 ? b.label : "").ToArray(), CustomMinimumSize = new Vector2(0, 15), SizeFlagsHorizontal = SizeFlags.ExpandFill });
+    }
+}
+
+public partial class LabelStrip : Control
+{
+    public string[] Labels;
+    public override void _Draw()
+    {
+        if (Labels.Length == 0) return;
+        float w = Size.X / Labels.Length;
+        for (int i = 0; i < Labels.Length; i++)
+            if (!string.IsNullOrEmpty(Labels[i])) DrawString(Ui.Regular, new Vector2(i * w, 12), Labels[i], HorizontalAlignment.Center, Math.Max(w, 40), 11, Ui.Muted);
     }
 }
 
@@ -226,24 +232,39 @@ public partial class BarPlot : Control
 {
     public double[] Bars; public string[] Tips;
     static readonly Color Pos = new("#5d7a8c"), Neg = new("#d98c74");
-    public override void _Ready() { MouseFilter = MouseFilterEnum.Pass; }
+    int _hover = -1;
+    public override void _Ready()
+    {
+        MouseFilter = MouseFilterEnum.Stop;
+        MouseExited += () => { _hover = -1; QueueRedraw(); };
+    }
+    public override void _GuiInput(InputEvent e)
+    {
+        if (e is InputEventMouseMotion mm && Bars.Length > 0)
+        {
+            int i = Math.Clamp((int)(mm.Position.X / (Size.X / Bars.Length)), 0, Bars.Length - 1);
+            if (i != _hover) { _hover = i; QueueRedraw(); }
+        }
+    }
     public override void _Draw()
     {
         if (Bars.Length == 0) return;
         double mx = Math.Max(0, Bars.Max()), mn = Math.Min(0, Bars.Min()); if (mx - mn <= 0) mx = 1;
-        float H = Size.Y, zero = (float)(H * mx / (mx - mn)), w = Size.X / Bars.Length;
+        float H = Size.Y - 16, zero = (float)(16 + H * mx / (mx - mn)), w = Size.X / Bars.Length;
         for (int i = 0; i < Bars.Length; i++)
         {
             float h = (float)(Math.Abs(Bars[i]) / (mx - mn) * H), x = i * w + w * 0.12f, bw = w * 0.76f;
             var rect = Bars[i] >= 0 ? new Rect2(x, zero - h, bw, Math.Max(h, 1.5f)) : new Rect2(x, zero, bw, Math.Max(h, 1.5f));
-            DrawRect(rect, Bars[i] >= 0 ? Pos : Neg);
+            var c = Bars[i] >= 0 ? Pos : Neg;
+            DrawRect(rect, i == _hover ? c.Lightened(0.35f) : c);
         }
         DrawLine(new Vector2(0, zero), new Vector2(Size.X, zero), Pos, 1);
-    }
-    public override string _GetTooltip(Vector2 at)
-    {
-        if (Bars.Length == 0) return "";
-        int i = Math.Clamp((int)(at.X / (Size.X / Bars.Length)), 0, Bars.Length - 1);
-        return Tips[i];
+        if (_hover >= 0 && _hover < Tips.Length && !string.IsNullOrEmpty(Tips[_hover]))
+        {
+            var font = Ui.Regular; int fs = 12;
+            var ts = font.GetStringSize(Tips[_hover], HorizontalAlignment.Left, -1, fs);
+            float cx = Math.Clamp(_hover * w + w / 2 - ts.X / 2, 0, Math.Max(0, Size.X - ts.X));
+            DrawString(font, new Vector2(cx, 12), Tips[_hover], HorizontalAlignment.Left, -1, fs, Ui.Text);
+        }
     }
 }

@@ -21,7 +21,7 @@ public static class Logos
         {
             if (_files != null) return _files;
             _files = new Dictionary<string, string>();
-            foreach (var dir in new[] { ProjectSettings.GlobalizePath("res://data/logos"), ProjectSettings.GlobalizePath("res://mods/logos") })
+            foreach (var dir in new[] { Game.Folder("data/logos"), Game.Folder("mods/logos") })
             {
                 if (!Directory.Exists(dir)) continue;
                 foreach (var f in Directory.GetFiles(dir, "*.svg")) _files[Path.GetFileNameWithoutExtension(f)] = f;

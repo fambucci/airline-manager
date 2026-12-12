@@ -37,7 +37,7 @@ public partial class GlobeView : Node3D
     public override void _Ready()
     {
         var sw = System.Diagnostics.Stopwatch.StartNew();
-        Map = WorldMap.Load(ProjectSettings.GlobalizePath("res://data/map"));
+        Map = WorldMap.Load(Game.Folder("data/map"));
         int W = Map.ElevW, H = Map.ElevH;
 
         // elevation (km) plus a blurred land mask for the coastal glow

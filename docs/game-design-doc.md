@@ -839,3 +839,9 @@ Luke wants this as a mechanic that shows only in the finances. There are no new 
   - Freight is about 3% in the 1950s, 6–7% in the 1970s and 13–15% from 2000.
   - Margins are about 5 points higher.
   - Check with `SimCompare cargotest YEARS` (env OLDMAIL=1 for the old model).
+
+## Sharing the game (Dec 2026)
+
+- `tools/release/make-release.ps1` builds `builds/AirlineManager-Windows.zip`: the .exe, the .NET files, plain `data/` and `mods/` folders (so the shared game can be modded), credits, licences and a short readme. `builds/` isn't kept in git.
+- The shared game reads `data/` and `mods/` next to the .exe; the project version reads them from the project. Both use the same saves folder.
+- The game must stay free: the historical borders (CShapes 2.0) don't allow commercial use.

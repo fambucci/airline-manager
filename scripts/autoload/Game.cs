@@ -17,14 +17,25 @@ public partial class Game : Node
     public override void _Ready()
     {
         Instance = this;
-        string dataDir = ProjectSettings.GlobalizePath("res://data");
-        string modsDir = ProjectSettings.GlobalizePath("res://mods");
+        if (!System.IO.File.Exists(System.IO.Path.Combine(Folder("data"), "cities.json")))
+        {
+            // usually the .exe was started from inside the zip, or moved away from its folders
+            OS.Alert("The game's \"data\" folder is missing.\n\nUnzip the whole folder first, then run AirlineManager.exe from inside it.", "Airline Manager");
+            System.Environment.Exit(1);
+        }
+        string dataDir = Game.Folder("data");
+        string modsDir = Game.Folder("mods");
         Data = GameData.Load(dataDir, modsDir);
         GD.Print($"Loaded {Data.Cities.Count} cities and {Data.Aircraft.Count} aircraft types.");
         Engine = new Engine(Data, 1); // for menus before a game starts
         Settings.Load();
         Settings.Apply(GetTree());
     }
+
+    /// <summary>A game folder ("data", "mods/logos"): in the project when run from Godot, next to the .exe in the shared game.</summary>
+    public static string Folder(string name) => OS.HasFeature("template")
+        ? System.IO.Path.Combine(System.IO.Path.GetDirectoryName(OS.GetExecutablePath()), name)
+        : ProjectSettings.GlobalizePath("res://" + name);
 
     // ---------- saves ----------
     public const int Slots = 3;
@@ -47,7 +58,7 @@ public partial class Game : Node
         if (!System.IO.File.Exists(path)) return "That slot is empty";
         try
         {
-            var data = GameData.Load(ProjectSettings.GlobalizePath("res://data"), ProjectSettings.GlobalizePath("res://mods"));
+            var data = GameData.Load(Game.Folder("data"), Game.Folder("mods"));
             var eng = new Engine(data, 1);
             var st = SaveGame.Read(path, eng);
             Data = data; Engine = eng; State = st;
@@ -75,7 +86,7 @@ public partial class Game : Node
     public void NewGame(string name, string home, string preset, int seed = 0, Livery livery = null)
     {
         if (seed == 0) seed = (int)(DateTime.UtcNow.Ticks & 0x7fffffff);
-        Data = GameData.Load(ProjectSettings.GlobalizePath("res://data"), ProjectSettings.GlobalizePath("res://mods"));
+        Data = GameData.Load(Game.Folder("data"), Game.Folder("mods"));
         Engine = new Engine(Data, seed);
         State = Engine.NewGame(new Engine.NewGameOptions { Name = name, Home = home, Preset = preset, Livery = livery ?? new Livery(), Turn = StartTurn });
         // on-board service is set route by route now; the old airline-wide catering level stays at standard

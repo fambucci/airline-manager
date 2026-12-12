@@ -225,11 +225,11 @@ public sealed partial class Engine
         return st.PairIdx = idx;
     }
 
-    sealed class Fl { public int Day; public double[] Ap = new double[4]; public Cfg Cap; public double CarF, CarJ, CarY; public double Comfort, Seat; }
+    sealed class Fl { public int Day; public double[] Ap = new double[4]; public Cfg Cap; public double CarF, CarJ, CarY; public double Comfort, Seat, Hold; }
     sealed class Off { public Airline Al; public Route R; public List<Fl>[] Dirs; public double[] A; public double SeatsW; public string Prem; public bool Out; }
     public sealed class PairResult
     {
-        public double Pax, ClsF, ClsJ, ClsY, Dem, Seats, Rev, Share, Mail, Cargo, Market, Rivals, Lf;
+        public double Pax, ClsF, ClsJ, ClsY, Dem, Seats, Rev, Share, Mail, Cargo, Market, Rivals, Lf, MailPay;
         /// <summary>Demand won, by traveller type (for the player's passenger breakdown).</summary>
         public double[] DemT = new double[4];
         public DayStats[][] Dirs = new DayStats[2][];
@@ -257,6 +257,7 @@ public sealed partial class Engine
         {
             Airline al = of.Al; Route r = of.R;
             var trips = Trips(al, r); bool outb = r.A == x;
+            double leg = Classic ? 0 : MaxLeg(r);
             var dirs = new List<Fl>[2];
             for (int dir = 0; dir < 2; dir++)
             {
@@ -270,6 +271,7 @@ public sealed partial class Engine
                     for (int k = 0; k < 4; k++) f.Ap[k] = TimeAppeal(k, dl, aL, t.Blk);
                     f.Comfort = Comfort(t.Type, yf, p != null ? p.Cond : 85) * (0.85 + 0.3 * MoraleOf(al, Staff.CabinCrew) / 100) * CabComfort(p, t.Blk, yf);
                     f.Seat = SeatF(p, t.Blk, yf);
+                    if (!Classic) f.Hold = HoldTonnes(t.Type, leg);
                     fl.Add(f);
                 }
                 dirs[dir] = fl;
@@ -374,12 +376,52 @@ public sealed partial class Engine
             R0.Share = R0.Dem / Math.Max(1e-9, mk.Q * 2);
             string ptype = "Douglas DC-3/C-47";
             if (o.R.Flights.Count > 0) { var pp = PlaneById(o.Al, o.R.Flights[0].Plane); if (pp != null && Truthy(pp.Type)) ptype = pp.Type; }
-            R0.Mail = Math.Min(mk.Mail * 2 * R0.Share * 1.5, o.Dirs[0].Count * 2 * ACI[ptype].HoldKg / 1000 * 0.6);
-            R0.Cargo = Math.Min(mk.Cargo * 2 * R0.Share, Math.Max(0, o.Dirs[0].Count * 2 * 2 - R0.Mail));
+            if (Classic || D.MailContract == null)
+            {
+                R0.Mail = Math.Min(mk.Mail * 2 * R0.Share * 1.5, o.Dirs[0].Count * 2 * ACI[ptype].HoldKg / 1000 * 0.6);
+                R0.Cargo = Math.Min(mk.Cargo * 2 * R0.Share, Math.Max(0, o.Dirs[0].Count * 2 * 2 - R0.Mail));
+            }
+            else MailAndFreight(st, o, R0, mk, yf);
             R0.Market = mk.Q; R0.Rivals = O.Count - 1; R0.Lf = seats != 0 ? R0.Pax / seats : 0;
         }
         return (res, mk);
     }
+    /// <summary>Hold space for mail and freight on one flight (tonnes), less on legs near the aircraft's range, where fuel takes the payload.</summary>
+    double HoldTonnes(string type, double leg)
+    {
+        if (!ACI.TryGetValue(type, out var a)) return 0;
+        double x = a.Range > 0 ? leg / a.Range : 0, f = 1;
+        if (x > D.PayloadFrom) f = 1 - (1 - D.PayloadMin) * Math.Min(1, (x - D.PayloadFrom) / Math.Max(0.05, 1 - D.PayloadFrom));
+        return a.HoldKg / 1000 * f;
+    }
+
+    /// <summary>
+    /// Mail and freight on a passenger route (new rules): the airline's share of the market's mail and freight, carried in the
+    /// hold (and, in early years, mail in empty cabin space); mail goes first. Governments pay their own airlines for mail on top
+    /// of the rate, mostly on routes touching home (and colonies), fading out by the 1990s.
+    /// </summary>
+    void MailAndFreight(GameState st, Off o, PairResult R0, Market mk, double yf)
+    {
+        double hold = 0, cabin = 0, perSeat = D.CabinMail?.At(yf) ?? 0;
+        for (int dir = 0; dir < 2; dir++) foreach (var f in o.Dirs[dir])
+            {
+                hold += f.Hold;
+                cabin += Math.Max(0, f.Cap.F + f.Cap.J + f.Cap.Y - f.CarF - f.CarJ - f.CarY) * perSeat;
+            }
+        double mailW = mk.Mail * 2 * R0.Share * 1.5 * (D.MailDemandNew?.At(yf) ?? 1);
+        double cargoW = mk.Cargo * 2 * R0.Share * (D.CargoDemandNew?.At(yf) ?? 1);
+        R0.Mail = Math.Min(mailW, hold * 0.8 + cabin);
+        double mailHold = Math.Max(0, R0.Mail - cabin);
+        R0.Cargo = Math.Min(cargoW, Math.Max(0, hold - mailHold));
+        double pay = D.MailContract?.At(yf) ?? 0;
+        if (pay > 0 && R0.Mail > 0)
+        {
+            string nat = NatOf(st, o.Al, yf);
+            bool home = Sovereign(o.R.A, yf) == nat || Sovereign(o.R.B, yf) == nat;
+            R0.MailPay = R0.Mail * MailRate(yf) * Dist(o.R.A, o.R.B) * pay * (home ? 1 : D.MailAbroad);
+        }
+    }
+
     OrderedMap<string, double> RouteCosts(GameState st, Airline al, Route r, double paxW, double revW, double yf, double wf)
     {
         var rc = new OrderedMap<string, double>(); var trips = Trips(al, r);
@@ -413,7 +455,7 @@ public sealed partial class Engine
         var offers = existing.Where(o => !(o.Al == al && o.R.Id == r.Id)).Concat(new[] { new Offer { Al = al, R = rr } }).ToList();
         var (res, _) = EvalPair(st, key, turn, offers);
         var R0 = res[rr]; var rc = RouteCosts(st, al, rr, R0.Pax, R0.Rev, yf, WageFactor(al, yf));
-        double revW = R0.Rev + (R0.Mail * MailRate(yf) + R0.Cargo * CargoRate(yf)) * d0;
+        double revW = R0.Rev + (R0.Mail * MailRate(yf) + R0.Cargo * CargoRate(yf)) * d0 + R0.MailPay;
         double cost = 0; foreach (var v in rc.Values) cost += v; cost += (R0.Mail + R0.Cargo) * 170;
         bool outb = r.A == key[..key.IndexOf('|')];
         // passengers connecting through your hubs: assume about the same as last turn, if there's room
@@ -520,7 +562,7 @@ public sealed partial class Engine
             var c0 = conn.TryGetValue(r, out var cc) ? cc : new ConnAcc();
             double room = Math.Max(0, R0.Seats - R0.Pax), cfac = c0.Pax > room ? room / c0.Pax : 1;
             double cPax = c0.Pax * cfac, cRev = c0.Rev * cfac;
-            double d0 = Dist(r.A, r.B), revPax = R0.Rev + cRev, revMail = R0.Mail * MailRate(yf) * d0, revCargo = R0.Cargo * CargoRate(yf) * d0;
+            double d0 = Dist(r.A, r.B), revPax = R0.Rev + cRev, revMail = R0.Mail * MailRate(yf) * d0 + R0.MailPay, revCargo = R0.Cargo * CargoRate(yf) * d0;
             double pax = R0.Pax + cPax, rev = revPax + revMail + revCargo;
             var rc = RouteCosts(st, al, r, pax, rev, yf, wf); rc["cargoHandling"] = (R0.Mail + R0.Cargo) * 170;
             double cost = 0; foreach (var v in rc.Values) cost += v;
@@ -533,7 +575,7 @@ public sealed partial class Engine
             rep.Routes[r.Id] = new RouteReport
             {
                 D = rd, PaxLocal = R0.Pax * K, PaxConn = cPax * K, ConnRev = cRev * K, Pax = pax * K, Seats = R0.Seats * K, Lf = R0.Seats != 0 ? pax / R0.Seats : 0,
-                Demand = R0.Dem * K, Mail = R0.Mail * K, Cargo = R0.Cargo * K, Rev = rev * K, Cost = cost * K, Profit = (rev - cost) * K, Market = R0.Market * 2 * K,
+                Demand = R0.Dem * K, Mail = R0.Mail * K, Cargo = R0.Cargo * K, MailPay = R0.MailPay * K, Rev = rev * K, Cost = cost * K, Profit = (rev - cost) * K, Market = R0.Market * 2 * K,
                 Share = R0.Share, Rivals = R0.Rivals, Flights = RouteFreq(r) * K, Maturity = Maturity(r, turn), Days = R0.Dirs,
             };
             if (al.Player)

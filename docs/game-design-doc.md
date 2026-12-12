@@ -827,3 +827,15 @@ New mechanics apply to the new rules only; Classic stays identical to Beta 6.
   - **Dividends:** 30% of last year's profit, in proportion to your stake.
   - **Group menu:** it appears once you own part of another airline. It lists each holding with its figures and lets you buy or sell shares, put money in or take it out, give spare aircraft, merge or sell.
   - **Your own subsidiary:** set a name, kind (regional, holiday, network, or low-cost from 1978), home city, starting money and spare aircraft. With money only, it buys its first aircraft itself.
+
+## Mail and freight on passenger flights (decided Dec 2026, new rules)
+
+Luke wants this as a mechanic that shows only in the finances. There are no new screens. Settings are in `balance.json` → `mailCargo`.
+- **Government mail pay:** each airline is paid on top of the mail rate for mail on routes touching its home country (and colonies), and at 30% on other routes. It is 1.5× the rate in 1945, fading to nothing by 1995.
+- **More mail and freight:** mail demand is ×3 in 1945, falling to ×1. Freight demand is ×25 in 1945, rising to ×75 by 1990. Freight grows with city wealth.
+- **Payload against range:** hold space falls on legs beyond 60% of the aircraft's range, down to 35% at full range. Widebodies' big holds carry much more. Until about 1970, mail also rides in empty cabin seats. Mail is loaded first.
+- **Result across all airlines:**
+  - Mail plus government pay is about 9% of revenue in 1951, 4% in 1966 and under 1% by the 1980s.
+  - Freight is about 3% in the 1950s, 6–7% in the 1970s and 13–15% from 2000.
+  - Margins are about 5 points higher.
+  - Check with `SimCompare cargotest YEARS` (env OLDMAIL=1 for the old model).

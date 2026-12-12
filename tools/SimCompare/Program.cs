@@ -80,6 +80,34 @@ if (args.Length > 0 && args[0] == "grouptest")
     Console.WriteLine("merge: " + (eg.SellShares(sg, gme, target, 0.1) ?? "ok") + $", stake {eg.Stake(gme, target)}");
     return;
 }
+if (args.Length > 0 && args[0] == "cargotest")
+{
+    // share of route revenue from mail (market rate), mail contracts and cargo, all airlines, every 5 years
+    string rootC = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".."));
+    int nY = args.Length > 1 ? int.Parse(args[1]) : 60;
+    var dc = GameData.Load(Path.Combine(rootC, "data"), null);
+    if (Environment.GetEnvironmentVariable("OLDMAIL") == "1") dc.MailContract = null;
+    var ec = new Engine(dc, 5) { Classic = Environment.GetEnvironmentVariable("CLASSIC") == "1" };
+    var sc = ec.NewGame(new Engine.NewGameOptions { Name = "Cargo Air", Home = "LHR", Preset = "normal", Turn = 26 });
+    double rev = 0, mail = 0, cont = 0, cargo = 0, mt = 0, ct = 0, prof = 0, arev = 0;
+    for (int i = 0; i < 26 * nY; i++)
+    {
+        ec.Me(sc).Cash = Math.Max(ec.Me(sc).Cash, 1e8); ec.EndTurn(sc); if (sc.Over != null) break; double yf = ec.YearFrac(sc.Turn);
+        foreach (var al in ec.ActiveAirlines(sc)) foreach (var rr in (al.Last?.Routes ?? new()).Values)
+        {
+            if (rr.Suspended != null || double.IsNaN(rr.Rev)) continue;
+            rev += rr.Rev; mail += rr.Mail * ec.MailRate(yf) * rr.D; cargo += rr.Cargo * ec.CargoRate(yf) * rr.D; cont += rr.MailPay; mt += rr.Mail; ct += rr.Cargo;
+        }
+        foreach (var al in ec.ActiveAirlines(sc)) if (!al.Player && al.Last != null) { prof += al.Last.Profit; arev += al.Last.Revenue; }
+        if (i % 130 == 129)
+        {
+            Console.Write($"margin {prof / arev:P1}  "); prof = arev = 0;
+            Console.WriteLine($"{yf:0}: mail {mail / rev:P1}, contracts {cont / rev:P1}, cargo {cargo / rev:P1}; tonnes a turn: mail {mt / 130:N0}, cargo {ct / 130:N0}");
+            rev = mail = cont = cargo = mt = ct = 0;
+        }
+    }
+    return;
+}
 if (args.Length > 0 && args[0] == "brandtest")
 {
     string rootB = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".."));

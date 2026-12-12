@@ -89,6 +89,8 @@ public sealed class GameData
     public YearTable[] PassengerMix = new YearTable[4];
     public double[] Elasticity, BrandWeight, FreqWeight, TimeWeight, ComfortWeight, BusinessFraction, FreqAlpha,
         PreferredTimes, HourlyCapacity, LevelRunway, LevelFee, LevelRunwayFactor, LevelRunwayFactorNew;
+    /// <summary>Mail and freight on passenger flights, new rules (balance.json "mailCargo"); null keeps Beta 6.</summary>
+    public YearTable MailDemandNew, CargoDemandNew, MailContract, CabinMail; public double MailAbroad = 0.3, PayloadFrom = 0.6, PayloadMin = 0.35;
     public double RunwayLoad = 1, RunwayWorksFeet = 1500, RunwayWorksCost = 3e7; public int RunwayWorksTurns = 52;
     public double UnitF, UnitJ, UnitY;
     public Dictionary<string, double> GenerationMaintenance = new(), StartingFunds = new();
@@ -284,6 +286,11 @@ public sealed class GameData
         LevelFee = Nums(b["levelFee"]); EraRunway = Table(b["eraRunway"]); LevelRunwayFactor = Nums(b["levelRunwayFactor"]);
         LevelRunwayFactorNew = b["levelRunwayFactorNew"] != null ? Nums(b["levelRunwayFactorNew"]) : LevelRunwayFactor;
         RunwayLoad = b["runwayLoad"] != null ? Num(b["runwayLoad"]) : 1;
+        if (b["mailCargo"] is JsonObject mc)
+        {
+            MailDemandNew = Table(mc["mailDemand"]); CargoDemandNew = Table(mc["cargoDemand"]); MailContract = Table(mc["contract"]); CabinMail = Table(mc["cabinMail"]);
+            MailAbroad = Num(mc["abroad"]); PayloadFrom = Num(mc["payloadFrom"]); PayloadMin = Num(mc["payloadMin"]);
+        }
         if (b["runwayWorks"] is JsonNode rw) { RunwayWorksFeet = Num(rw["feet"]); RunwayWorksCost = Num(rw["costPer1000ft"]); RunwayWorksTurns = (int)Num(rw["turns"]); }
         GenerationMaintenance = NumMap(b["generationMaintenance"]); OverheadEra = Table(b["overheadEra"]); DistributionEra = Table(b["distributionEra"]);
         MailRateEra = Table(b["mailRateEra"]); CargoRateEra = Table(b["cargoRateEra"]); CompetitionEra = Table(b["competitionEra"]);

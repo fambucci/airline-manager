@@ -19,6 +19,16 @@
   "2005": 1,
   "2030": 1
  },
+ "mailCargo": {
+  "_note": "New rules only. Demand multipliers on the market's mail and freight, government mail pay as a multiple of the mail rate (home-country routes; abroad gets the 'abroad' fraction), mail carried in empty cabin space (tonnes per empty seat), and the payload-range trade-off: hold space falls from 'payloadFrom' of an aircraft's range to 'payloadMin' at full range.",
+  "mailDemand": {"1945": 3, "1960": 2.5, "1975": 1.6, "1990": 1.2, "2030": 1},
+  "cargoDemand": {"1945": 25, "1960": 35, "1975": 60, "1990": 75, "2030": 75},
+  "contract": {"1945": 1.5, "1955": 1.2, "1965": 0.7, "1975": 0.35, "1985": 0.1, "1995": 0},
+  "abroad": 0.3,
+  "cabinMail": {"1945": 0.05, "1958": 0.03, "1970": 0},
+  "payloadFrom": 0.6,
+  "payloadMin": 0.35
+ },
  "mailDemandEra": {
   "1945": 1,
   "1955": 1.3,

@@ -146,6 +146,15 @@ public partial class GlobeView : Node3D
     string _mapKey;
 
     /// <summary>Redraw countries, borders and names for a date (fractional year). Returns false when nothing changed.</summary>
+    /// <summary>Map mode: countries coloured by Cold War bloc instead of each its own colour (bloc of a country name and year).</summary>
+    public Func<string, double, string> BlocOf;
+    public bool ByBloc;
+    static readonly Dictionary<string, Color> BlocColours = new()
+    {
+        ["W"] = new Color("#8fa9c4"), ["S"] = new Color("#c98f86"), ["C"] = new Color("#b5767a"), ["N"] = new Color("#c9b98d"), ["B"] = new Color("#a4a4a4"),
+    };
+    public void Recolour() { _mapKey = null; SetYear(Year); }
+
     public bool SetYear(double yf)
     {
         var sw = System.Diagnostics.Stopwatch.StartNew();
@@ -156,7 +165,7 @@ public partial class GlobeView : Node3D
         // names, empires, and neighbours (shapes sharing an arc)
         SetLakes(yf);
         var info = active.Select(i => Map.NameAt(Map.Shapes[i], yf)).ToList();
-        string key = string.Join("|", active.Select((i, k) => $"{i}:{info[k].name}:{info[k].empire}:{Map.SovAt(Map.Shapes[i], yf)}"));
+        string key = (ByBloc ? $"bloc{Math.Floor(yf * 4)}|" : "") + string.Join("|", active.Select((i, k) => $"{i}:{info[k].name}:{info[k].empire}:{Map.SovAt(Map.Shapes[i], yf)}"));
         if (key == _mapKey) return false;
         _mapKey = key;
         var owners = new Dictionary<int, List<int>>();
@@ -189,6 +198,15 @@ public partial class GlobeView : Node3D
             int owner = info.FindIndex(x => x.name == sov);
             if (owner >= 0) colour[k] = colour[owner];
         }
+
+        if (ByBloc && BlocOf != null)
+            for (int k = 0; k < active.Count; k++)
+            {
+                string who = Map.SovAt(Map.Shapes[active[k]], yf) ?? info[k].name;
+                // colonies belong to their empire's side (all the colonial powers were in the West)
+                string bloc = info[k].empire != null ? "W" : BlocOf(who, yf);
+                if (BlocColours.TryGetValue(bloc, out var bc)) colour[k] = bc;
+            }
 
         // country shapes, as triangles on the sphere
         var tris = new List<Vector3>(); var cols = new List<(int end, Color c)>();

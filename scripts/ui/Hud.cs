@@ -106,7 +106,7 @@ public partial class Hud : Control
     PanelContainer _top, _mapOpts; VBoxContainer _mapBtns;
 
     // map options
-    public bool ShowMyRoutes = true, ShowAllRoutes = true, ShowCityNames = true, ShowCountryNames = true;
+    public bool ShowMyRoutes = true, ShowAllRoutes = true, ShowCityNames = true, ShowCountryNames = true, ColourByBloc;
     /// <summary>Map focus: only these routes, until the × on the chip is pressed.</summary>
     public string FocusCity; public int? FocusAirline;
     public string SelectedRouteKey; // highlighted route on the map: "airlineId:routeId"
@@ -177,6 +177,7 @@ public partial class Hud : Control
         mo.AddChild(Opt("Other airlines' routes", ShowAllRoutes, v => { ShowAllRoutes = v; Scene?.RedrawRoutes(); }));
         mo.AddChild(Opt("City names", ShowCityNames, v => { ShowCityNames = v; Scene?.MapLabelsChanged(); }));
         mo.AddChild(Opt("Country names", ShowCountryNames, v => { ShowCountryNames = v; Scene?.MapLabelsChanged(); }));
+        mo.AddChild(Opt("Colour by bloc", ColourByBloc, v => { ColourByBloc = v; Scene?.SetBlocMode(v); }));
         _mapOpts.AddChild(mo);
         _mapOpts.AnchorLeft = _mapOpts.AnchorRight = _mapOpts.AnchorTop = _mapOpts.AnchorBottom = 1;
         _mapOpts.GrowHorizontal = GrowDirection.Begin; _mapOpts.GrowVertical = GrowDirection.Begin;

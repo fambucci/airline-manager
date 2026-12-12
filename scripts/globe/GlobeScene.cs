@@ -139,6 +139,7 @@ public partial class GlobeScene : Node3D
         if (what == "week") { var me = G.Engine.Me(G.State); _hud.Open(new FleetScreen()); FleetScreen.ShowWeek(me, me.Fleet[0]); return; }
         if (what == "news-popup") { var me = G.Engine.Me(G.State); _hud.ShowModal(new TurnPopup(me.Last, null, me.Cash)); return; }
         if (what == "newroute") { _hud.Open(new RouteEditor(null, null)); return; }
+        if (what == "bloc") { _hud.ColourByBloc = true; SetBlocMode(true); return; }
         if (what == "group" || what == "groupnew")
         {
             var E = G.Engine; var st = G.State; var me = E.Me(st); me.Cash += 5e7;
@@ -268,6 +269,13 @@ public partial class GlobeScene : Node3D
         _overlay.ServedColour = Ui.AirlineColour(me);
         MapLabelsChanged();
         RedrawRoutes();
+    }
+
+    /// <summary>Countries coloured by Cold War bloc (map settings).</summary>
+    public void SetBlocMode(bool on)
+    {
+        _globe.BlocOf = (name, yf) => G.Engine.BlocOf(name, yf);
+        _globe.ByBloc = on; _globe.Recolour();
     }
 
     public void MapLabelsChanged()

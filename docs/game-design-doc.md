@@ -780,9 +780,50 @@ Luke's choices: about 700 cities; menus in a side drawer; pop-ups movable and re
 - **Map:** route lines are flat great circles. Cities you serve always show their dot. A globe button in the bottom right returns to the whole globe, and a small gear under it opens the map settings.
 - **Turns:** Next turn has a menu to fly 1, 3, 6 or 12 months. It stops early if something needs a decision.
 - **Advertising:**
-  - Campaigns are set by level (Light 15%, Steady 30%, Strong 50%, Heavy 70%, Saturation 85% target awareness). Each level shows its cost in that market, which follows the market's size and wages each turn.
+  - Campaigns are set by level (Light 15%, Steady 30%, Strong 50%, Heavy 70%, Saturated 85% target awareness). Each level shows its cost in that market, which follows the market's size and wages each turn.
   - Markets can be a city, a country, or a **region** (for example Western Europe; reaches every country in it at 85% efficiency).
   - Awareness now builds slowly: 4% of the gap a turn and never more than 2 points a turn, so a name takes years.
 - **Service and loyalty:** shows what service and punctuality add or take away for each traveller type, and what the frequent flyer program costs (1.5% of revenue) and brings (+12% for brand-loyal and business travellers). The old airline-wide catering setting is fixed at standard: on-board service is set route by route.
 - **Aircraft news:** flight testing begins (18 months before service, or `firstFlight` in aircraft.json), orders open (a year before), and the first delivery names the launch customer. These are important items with a NEW AIRCRAFT tag and their own filter.
 - **News screen** fixed (it was blank).
+
+## Playtest 3 changes (Dec 2026)
+
+New mechanics apply to the new rules only; Classic stays identical to Beta 6.
+
+- **Interface:**
+  - Advertising cards are now Brand, Advertising and Awareness (in the cities you fly to). The top level is called "Saturated".
+  - Money is shown in that year's dollars everywhere, with no label.
+  - The city view has no bloc line. Instead, the map settings offer **Colour by bloc** (West, Soviet bloc, China, non-aligned; colonies take their ruler's side).
+  - A small hover box over a city shows its name, country, population, your flights a week and the number of airlines.
+  - Clicks on windows never reach the globe.
+  - Screens keep their scroll position when they refresh.
+  - A multi-turn run can be stopped.
+  - Profit bars show their value on hover.
+  - Route lines are drawn as continuous strips.
+- **Route planner:** the origin can be any hub or focus city. The week chart labels short flights and shows times on hover.
+- **Fleet:** an hours-a-week column with a usage bar, average use per model, and route editing from an aircraft.
+- **Airlines:** a search box. Your own airline is listed.
+- **Company → Passengers:** passengers by turn, traveller type, cabin, local or connecting, domestic or international, and region, plus the busiest routes.
+- **Ties between countries** (`data/ties.json`): colonial, language and migration links raise demand between the places they join. Examples: Spanish America–Spain, Brazil–Portugal, Quebec–France, the Maghreb–France, the Commonwealth–UK, Indonesia–Netherlands, Turkey–Germany (from 1965). Each tie has a strength and an optional start year.
+- **Runways:**
+  - Shorter flights need less runway: need = runway × (0.7 + 0.3 × stage / range).
+  - Smaller airports lag less behind their level.
+  - The city screen offers a paid runway extension of +1,500 ft. It takes 24 months and costs about $30M per 1,000 ft (2025 dollars), less in poorer countries.
+- **Rescues and new airlines:**
+  - A government rescue pays the airline's costs for about a year, and the airline then shrinks for a year.
+  - A rescue makes the news at most once every 5 years per airline.
+  - Real airlines start with 1.2–1.8× more cash depending on size, and startups with 1.6×.
+- **Leasing:**
+  - Rent follows the prime rate plus a margin that grows with aircraft age: about 1.8% of value a month around 1980.
+  - Widebodies are 10% cheaper.
+  - The deposit is 3 months.
+- **Balance (the player scaled too easily):**
+  - Brand age counts from an airline's real founding year.
+  - Rivals are known where they fly.
+  - Total borrowing is capped by net worth and profit.
+- **Groups:**
+  - **Shares:** buy shares of any rival you may own (flag carriers only from 1987), in 10% or 25% steps. Shares are 5% above value, and 30% above value beyond 50%. Selling returns 95% of value. Above 50% you control the airline.
+  - **Dividends:** 30% of last year's profit, in proportion to your stake.
+  - **Group menu:** it appears once you own part of another airline. It lists each holding with its figures and lets you buy or sell shares, put money in or take it out, give spare aircraft, merge or sell.
+  - **Your own subsidiary:** set a name, kind (regional, holiday, network, or low-cost from 1978), home city, starting money and spare aircraft. With money only, it buys its first aircraft itself.

@@ -207,7 +207,13 @@
   "1980": 13000,
   "2030": 13000
  },
- "levelRunwayFactor": [
+ "_levelRunwayFactorNew": "New rules: runway length by airport level, as a share of the era's longest runways (Classic uses levelRunwayFactor). Smaller airports lag less than in Beta 6.",
+  "levelRunwayFactorNew": [0, 0.76, 0.97, 1, 1, 1],
+  "_runwayLoad": "New rules: an aircraft needs its full runway only when loaded for its full range; on a short stage it needs this share plus the rest in proportion to the stage length.",
+  "runwayLoad": 0.7,
+  "_runwayWorks": "Runway extensions paid for by the player: feet added, cost in 2025 dollars per 1,000 ft (scaled by local wages), and turns to build.",
+  "runwayWorks": { "feet": 1500, "costPer1000ft": 30000000, "turns": 52 },
+  "levelRunwayFactor": [
   0,
   0.62,
   0.92,

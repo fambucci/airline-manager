@@ -32,7 +32,12 @@ public sealed class GameState
 
 public sealed class GameOver { public string Kind; public int Turn; }
 public sealed class NewsItem { public int Turn; public string Text, Kind; public int? Al; }
-public sealed class Airport { public double Level, Up, Hi; }
+public sealed class Airport
+{
+    public double Level, Up, Hi;
+    /// <summary>Runway added by extensions (feet), and one being built: feet, finished on turn, paid by airline.</summary>
+    public double RwyExtra, WorksFeet; public int WorksDone = -1, WorksBy = -1;
+}
 public sealed class Offer { public Airline Al; public Route R; }
 internal sealed class ReviewCache { public Dictionary<string, short[]> Use; }
 
@@ -222,6 +227,12 @@ public sealed class Airline
     public Livery Livery;
     public bool Real, Player, OwnerControlled;
     public int Founded, ShipNo = 1, Bailouts, NegRun, Recaps;
+    /// <summary>Turn of the last government rescue that made the news (new rules: later top-ups are quiet subsidies).</summary>
+    public int LastRescue = -9999;
+    /// <summary>Year the airline was really founded (real airlines may predate the game), for the brand's age.</summary>
+    public double Since;
+    /// <summary>Shares held in other airlines: airline id → fraction owned (new rules).</summary>
+    public Dictionary<int, double> Stakes;
     public double Cash, Brand = 3, AdLevel, Maint = 1, Distress, StrikePenalty, Size, Year, Capital;
     /// <summary>Staff per flight against normal (player setting, 0.85-1.15).</summary>
     public double Staffing = 1;

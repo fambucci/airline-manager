@@ -248,7 +248,7 @@ public partial class FinanceScreen : Screen
         Line("Cash from flying", op, null, false, 1);
         Section("Investment");
         double inv = 0;
-        foreach (var k in new[] { "buyAircraft", "sellAircraft", "aircraftPayments", "delivered", "leaseDeposits", "leasePenalty", "offices", "hubs", "amenities", "acquisitions" })
+        foreach (var k in new[] { "buyAircraft", "sellAircraft", "aircraftPayments", "delivered", "leaseDeposits", "leasePenalty", "offices", "runways", "hubs", "amenities", "acquisitions", "subsidiaries", "dividends" })
         {
             double v = F(k); if (Math.Abs(v) < 0.5) continue; inv += v;
             Line(Engine.FLOW_NAMES.GetValueOrDefault(k, k), v, null);

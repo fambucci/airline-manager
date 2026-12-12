@@ -74,6 +74,36 @@ public sealed class Rivals
         }
     }
 
+    /// <summary>An airline the player starts as a subsidiary: its own management runs it with the money and aircraft it was given.</summary>
+    public Airline FoundSubsidiary(GameState st, Airline owner, string name, string home, string kind, double cash, List<int> planeIds, string color)
+    {
+        double yf = E.YearFrac(st.Turn);
+        string code = Regex.Replace(name.ToUpperInvariant(), "[^A-Z]", ""); code = code.Length > 2 ? code[..2] : code; if (code == "") code = "XX";
+        var al = E.NewAirline(st, a =>
+        {
+            a.Cash = 0; a.Ai = new AiState { Next = st.Turn + 1, FareF = 1, Multi = null, Ambition = 1 };
+            a.Name = name; a.Code = code; a.Home = home; a.Kind = kind; a.Color = color ?? owner.Livery?.Tail ?? "#335577"; a.Capital = cash;
+        });
+        var K = KindOf(al);
+        var lv = owner.Livery;
+        al.Livery = new Livery { Fuselage = lv?.Fuselage ?? "#f4f4f0", Tail = al.Color, Stripe = al.Color, Engine = lv?.Engine ?? "#c3ced4", Style = lv?.Style ?? "classic", Logo = lv?.Logo ?? "star", LogoColor = "#ffffff", Initials = code };
+        for (int k = 0; k < 5; k++) al.Staff.Pay[k] = K.Pay;
+        al.Maint = K.Maint; al.AdLevel = K.Ads; al.Prog.Catering = K.Catering; al.Ai.FareF = K.Fare;
+        al.Brand = Math.Max(3, owner.Brand * 0.3);
+        al.History = new List<HistoryEntry>();
+        al.Owner = owner.Id; (owner.Stakes ??= new())[al.Id] = 1;
+        E.Airport(st, home);
+        owner.Cash -= cash; Engine.Ledger(owner, "subsidiaries", -cash); al.Cash = cash;
+        foreach (var id in planeIds) E.GivePlane(st, owner, al, id);
+        // money but no aircraft: its management buys or leases what it can afford to start with
+        if (al.Fleet.Count == 0) Acquire(st, al, Math.Clamp((int)(cash / Math.Max(1, 2.5e6 * E.WageFactor(al, yf))), 1, 4));
+        var cache = new ReviewCache();
+        int nRoutes = Math.Max(1, (int)JsMath.Round(al.Fleet.Count * 1.2));
+        if (al.Fleet.Count > 0) for (int i = 0; i < nRoutes; i++) OpenRoute(st, al, cache);
+        E.AddNews(st, $"{owner.Name} starts {name}, a new airline based at {E.CI[home].Name}.", "good", owner.Id);
+        return al;
+    }
+
     sealed class Spec { public string Name, Code, Home, Kind, Color; public int Size; public bool Real; public double Year, Capital; }
 
     static readonly string[] Styles = { "classic", "bands", "swoosh", "plain" }, Logos = { "star", "bird", "globe", "wings", "initials" };
@@ -101,10 +131,13 @@ public sealed class Rivals
         al.Maint = K.Maint; al.AdLevel = K.Ads; al.Prog.Catering = K.Catering; al.Ai.FareF = K.Fare * (0.97 + Rand() * 0.06);
         al.Brand = real ? Clamp(8 + (spec.Size != 0 ? spec.Size : 1) * 6 + (st.Turn == 0 ? 10 : 0), 5, 50) : 3;
         al.History = new List<HistoryEntry>();
+        al.Since = real && spec.Year > 1900 ? Math.Min(spec.Year, yf) : yf;
         E.Airport(st, al.Home);
         int size = spec.Size != 0 ? spec.Size : 1;
         int nPlanes = real ? new[] { 0, 3, 6, 12, 22, 34 }[size] : 2 + (int)Math.Floor(Rand() * 4);
         al.Cash = (real ? new double[] { 0, 7, 16, 36, 72, 125 }[size] * 1e6 : spec.Capital) * E.WageFactor(al, yf) / 0.55;
+        // new rules: small and new airlines start with enough money to get through their first lean years
+        if (!E.Classic) al.Cash *= real ? new[] { 1, 1.8, 1.5, 1.2, 1, 1 }[size] : 1.6;
         GiveAircraft(st, al, nPlanes, st.Turn <= 1 || !real || yf < 1950);
         var cache = new ReviewCache();
         int nRoutes = (int)Math.Max(1, JsMath.Round(nPlanes * (al.Kind == "flag" ? 0.9 : 1.2)));
@@ -165,7 +198,7 @@ public sealed class Rivals
         var (dest, _, mkc) = choice; T("choice " + dest + " of " + cands.Count);
         if (!al.Offices.Contains(dest)) { double cost = E.OfficeCost(st, al, dest); if (al.Cash < cost * 2) return false; }
         double dd = E.Dist(h, dest);
-        var planes = free.Where(p => E.ACI[p.Type].Range >= dd && E.CanUseAirport(st, h, p.Type).Ok && E.CanUseAirport(st, dest, p.Type).Ok).ToList();
+        var planes = free.Where(p => E.ACI[p.Type].Range >= dd && E.CanUseAirport(st, h, p.Type, dd).Ok && E.CanUseAirport(st, dest, p.Type, dd).Ok).ToList();
         if (planes.Count == 0) return false;
         JsSort.Sort(planes, (x, y) => Engine.CfgSeats(x.Cfg) - Engine.CfgSeats(y.Cfg)); // thin markets get the smallest aircraft
         double seats = Engine.CfgSeats(planes[0].Cfg);
@@ -440,9 +473,24 @@ public sealed class Rivals
         if (al.Kind == "flag" && (yf < 1990 || al.Bailouts < 3))
         {
             double rev = SumLast(al.History, 26, h => h.Revenue);
-            double aid = Math.Max(5e6 * E.WageFactor(al, yf), 0.3 * rev) - Math.Min(0, al.Cash);
-            al.Cash += aid; Engine.Ledger(al, "bailout", aid); al.Bailouts++; al.NegRun = 0; al.Brand = Math.Max(0, al.Brand - 3);
-            E.AddNews(st, $"The government rescues {al.Name} with fresh money.", "bad", al.Id);
+            if (E.Classic)
+            {
+                double aid0 = Math.Max(5e6 * E.WageFactor(al, yf), 0.3 * rev) - Math.Min(0, al.Cash);
+                al.Cash += aid0; Engine.Ledger(al, "bailout", aid0); al.Bailouts++; al.NegRun = 0; al.Brand = Math.Max(0, al.Brand - 3);
+                E.AddNews(st, $"The government rescues {al.Name} with fresh money.", "bad", al.Id);
+                return;
+            }
+            // new rules: the state clears the debt and pays for a year of running, and the airline must cut its losing routes;
+            // the rescue makes the news once in a while, smaller top-ups in between are a quiet subsidy
+            double cost = SumLast(al.History, 26, h => h.Costs);
+            double aid = Math.Max(5e6 * E.WageFactor(al, yf), 0.5 * Math.Max(rev, cost)) - Math.Min(0, al.Cash);
+            al.Cash += aid; Engine.Ledger(al, "bailout", aid); al.NegRun = 0;
+            al.Ai.Shrink = st.Turn + 26;
+            if (st.Turn - al.LastRescue >= 26 * 5)
+            {
+                al.Bailouts++; al.LastRescue = st.Turn; al.Brand = Math.Max(0, al.Brand - 3);
+                E.AddNews(st, $"The government rescues {al.Name} with fresh money.", "bad", al.Id);
+            }
             return;
         }
         // private airlines can go back to their investors before they go under

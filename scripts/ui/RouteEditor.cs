@@ -332,7 +332,7 @@ public partial class RouteEditor : Screen
         string TypeBlock(string type)
         {
             if (!E.RangeOk(type, r)) return $"range {Ui.Miles(E.ACI[type].Range)}";
-            foreach (var id in Engine.RoutePoints(r)) { var u = E.CanUseAirport(St, id, type); if (!u.Ok) return u.Why; }
+            foreach (var id in Engine.RoutePoints(r)) { var u = E.CanUseAirport(St, id, type, E.MaxLeg(r)); if (!u.Ok) return u.Why; }
             return null;
         }
         double RoundTrip(string type) => 2 * E.BlockMin(type, r) + E.TurnMin(type, me, r.B) + E.TurnMin(type, me, r.A);

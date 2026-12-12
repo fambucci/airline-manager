@@ -88,7 +88,8 @@ public sealed class GameData
         FareEra, LongHaulEra, EraRunway, OverheadEra, DistributionEra, MailRateEra, CargoRateEra, CompetitionEra, SeatsEra;
     public YearTable[] PassengerMix = new YearTable[4];
     public double[] Elasticity, BrandWeight, FreqWeight, TimeWeight, ComfortWeight, BusinessFraction, FreqAlpha,
-        PreferredTimes, HourlyCapacity, LevelRunway, LevelFee, LevelRunwayFactor;
+        PreferredTimes, HourlyCapacity, LevelRunway, LevelFee, LevelRunwayFactor, LevelRunwayFactorNew;
+    public double RunwayLoad = 1, RunwayWorksFeet = 1500, RunwayWorksCost = 3e7; public int RunwayWorksTurns = 52;
     public double UnitF, UnitJ, UnitY;
     public Dictionary<string, double> GenerationMaintenance = new(), StartingFunds = new();
     public double BankruptTurns, CostFactor, CashDiscount, Deposit, BrandUp, BrandDown;
@@ -121,7 +122,17 @@ public sealed class GameData
         d.LoadAirlines(J("airlines.json"));
         if (File.Exists(Path.Combine(dataDir, "registrations.json"))) d.LoadRegistrations(J("registrations.json"));
         d.LoadCompany(J("company.json"));
+        if (File.Exists(Path.Combine(dataDir, "ties.json"))) d.LoadTies(J("ties.json"));
         return d;
+    }
+
+    /// <summary>Lasting ties between countries (empires and colonies, language, migration): data/ties.json.</summary>
+    public sealed class Tie { public string Name; public HashSet<string> A, B; public double Strength, From, To; }
+    public List<Tie> Ties = new();
+    void LoadTies(JsonNode n)
+    {
+        foreach (var t in n["ties"].AsArray())
+            Ties.Add(new Tie { Name = Str(t["name"]), A = Strs(t["a"]).ToHashSet(), B = Strs(t["b"]).ToHashSet(), Strength = Num(t["strength"]), From = t["from"] != null ? Num(t["from"]) : 0, To = t["to"] != null ? Num(t["to"]) : 9999 });
     }
 
     public static JsonNode ReadJson(string dataDir, string modsDir, string name)
@@ -271,6 +282,9 @@ public sealed class GameData
         UnitF = Num(b["seatUnits"]["F"]); UnitJ = Num(b["seatUnits"]["J"]); UnitY = Num(b["seatUnits"]["Y"]);
         PreferredTimes = Nums(b["preferredTimes"]); HourlyCapacity = Nums(b["hourlyCapacity"]); LevelRunway = Nums(b["levelRunway"]);
         LevelFee = Nums(b["levelFee"]); EraRunway = Table(b["eraRunway"]); LevelRunwayFactor = Nums(b["levelRunwayFactor"]);
+        LevelRunwayFactorNew = b["levelRunwayFactorNew"] != null ? Nums(b["levelRunwayFactorNew"]) : LevelRunwayFactor;
+        RunwayLoad = b["runwayLoad"] != null ? Num(b["runwayLoad"]) : 1;
+        if (b["runwayWorks"] is JsonNode rw) { RunwayWorksFeet = Num(rw["feet"]); RunwayWorksCost = Num(rw["costPer1000ft"]); RunwayWorksTurns = (int)Num(rw["turns"]); }
         GenerationMaintenance = NumMap(b["generationMaintenance"]); OverheadEra = Table(b["overheadEra"]); DistributionEra = Table(b["distributionEra"]);
         MailRateEra = Table(b["mailRateEra"]); CargoRateEra = Table(b["cargoRateEra"]); CompetitionEra = Table(b["competitionEra"]);
         SeatsEra = Table(b["seatsEra"]); FreqAlpha = Nums(b["freqAlpha"]); StartingFunds = NumMap(b["startingFunds"]);

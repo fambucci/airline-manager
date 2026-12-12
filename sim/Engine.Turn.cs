@@ -72,6 +72,9 @@ public sealed partial class Engine
             new() { Name = "Harbour & Co. Merchant Bank", Spread = 0.04, Years = 3, Cap = 0.5 * U + 0.1 * rev, Need = "Lends to anyone, at a price" },
             new() { Name = "Crown Trust Bank", Spread = 0.022, Years = 8, Cap = al.Brand >= 35 ? 0.6 * U + 0.15 * rev : 0, Need = "A well-known brand (35+)" },
         };
+        // new rules: lenders look at all the airline owes, not just their own share: total debt stays within what the airline is worth and earns
+        double room = double.MaxValue;
+        if (!Classic) room = Math.Max(0, 1.2 * Math.Max(0, al.Cash + owned - debt) + 2 * Math.Max(0, profit) + 2e6 - debt);
         foreach (var b in list)
         {
             if (al.Cash < 0) b.Cap *= 0.5;
@@ -79,7 +82,7 @@ public sealed partial class Engine
             b.CapNom = Math.Max(0, Nominal(b.Cap, yf));
             double owed = 0; foreach (var l in al.Loans) if (l.Bank == b.Name) owed += l.Prin;
             b.OwedNom = owed;
-            b.AvailNom = Math.Max(0, b.CapNom - b.OwedNom);
+            b.AvailNom = Math.Max(0, Math.Min(b.CapNom - b.OwedNom, room == double.MaxValue ? double.MaxValue : Nominal(room, yf)));
         }
         return list;
     }
@@ -130,10 +133,14 @@ public sealed partial class Engine
             fleetComfort = sc / al.Fleet.Count; cond = sd / al.Fleet.Count;
         }
         else { fleetComfort = 0.75; cond = 85; }
-        double years = al.History.Count / 26.0, cab = MoraleOf(al, Staff.CabinCrew), grd = MoraleOf(al, Staff.Ground);
+        // new rules: an airline's age counts from its founding (Iberia, 1927, is no newcomer in 1946)
+        double years = !Classic && al.Since > 0 ? Math.Max(al.History.Count / 26.0, yf - al.Since) : al.History.Count / 26.0, cab = MoraleOf(al, Staff.CabinCrew), grd = MoraleOf(al, Staff.Ground);
         var parts = new OrderedMap<string, double>();
         parts["age"] = 10 * (1 - Exp(-years / 8));
-        parts["ads"] = (MarketAds(al) ? Co.BrandPoints * NetAware(st, al) : AdPoints(al, ad)) + 3 * al.Prog.Sponsor;
+        double adPts = MarketAds(al) ? Co.BrandPoints * NetAware(st, al) : AdPoints(al, ad);
+        // new rules: rivals are known the same way, by being seen where they fly and by their advertising at its level
+        if (!Classic && !MarketAds(al)) adPts = Math.Max(adPts, Co.BrandPoints * (1 - (1 - NetAware(st, al)) * (1 - 0.6 * (1 - Exp(-0.3 * ad)))));
+        parts["ads"] = adPts + 3 * al.Prog.Sponsor;
         parts["size"] = 30 * Math.Min(1, JsMath.Log10(1 + flightsW) / 3.6);
         parts["service"] = 22 * Clamp((fleetComfort - 0.55) / 0.5, 0, 1) * Clamp(0.8 + 0.2 * mt, 0.85, 1.1) * (0.85 + 0.15 * (al.Prog.Catering != 0 ? al.Prog.Catering : 1) / 2) * (0.85 + 0.3 * cab / 100);
         parts["reliability"] = 12 * Clamp((cond - 40) / 55, 0, 1) * (0.85 + 0.3 * grd / 100) - al.StrikePenalty;
@@ -441,7 +448,7 @@ public sealed partial class Engine
         buyer.Cash -= price; Ledger(buyer, "acquisitions", -price);
         if (mode == "sub")
         {
-            target.Owner = buyer.Id; target.Status = "active"; target.NegRun = 0;
+            target.Owner = buyer.Id; target.Status = "active"; target.NegRun = 0; (buyer.Stakes ??= new())[target.Id] = 1;
             if (target.Cash < 0) { buyer.Cash += target.Cash; Ledger(buyer, "acquisitions", target.Cash); target.Cash = 0; }
             AddNews(st, $"{buyer.Name} bought {target.Name}; it keeps flying under its own name.", "info", buyer.Id); st.PairIdx = null; return null;
         }
@@ -465,13 +472,14 @@ public sealed partial class Engine
         foreach (var c in target.Offices) if (!buyer.Offices.Contains(c)) buyer.Offices.Add(c);
         foreach (var kv in target.Hubs) if (!Truthy(buyer.Hubs.Get(kv.Key))) buyer.Hubs[kv.Key] = kv.Value == "hub" ? "focus" : kv.Value;
         buyer.Brand = Math.Max(buyer.Brand, buyer.Brand * 0.8 + target.Brand * 0.2);
+        buyer.Stakes?.Remove(target.Id);
         target.Status = "merged"; target.Fleet = new(); target.Routes = new(); target.Loans = new(); target.Orders = new(); target.MergedInto = buyer.Id; target.Ended = st.Turn;
         st.PairIdx = null;
     }
     public string SellSub(GameState st, Airline owner, Airline sub)
     {
         if (sub.Owner != owner.Id) return "Not yours";
-        double v = Math.Max(0, NetWorth(st, sub)) * 0.9 + sub.Brand * 30000; owner.Cash += v; Ledger(owner, "acquisitions", v); sub.Owner = null;
+        double v = Math.Max(0, NetWorth(st, sub)) * 0.9 + sub.Brand * 30000; owner.Cash += v; Ledger(owner, "acquisitions", v); sub.Owner = null; owner.Stakes?.Remove(sub.Id);
         AddNews(st, $"{owner.Name} sold {sub.Name}.", "info", owner.Id); return null;
     }
     public void Liquidate(GameState st, Airline al)
@@ -495,8 +503,8 @@ public sealed partial class Engine
     public static readonly Dictionary<string, string> FLOW_NAMES = new()
     {
         ["buyAircraft"] = "Used aircraft bought", ["sellAircraft"] = "Aircraft sold", ["aircraftPayments"] = "Payments on new aircraft", ["leaseDeposits"] = "Lease deposits",
-        ["leasePenalty"] = "Lease returns", ["offices"] = "New offices", ["hubs"] = "New hubs", ["amenities"] = "Hub amenities built", ["loansIn"] = "Loans drawn",
-        ["loansOut"] = "Loan repayments", ["acquisitions"] = "Airlines bought and sold", ["bailout"] = "Government support", ["delivered"] = "Paid on delivery",
+        ["leasePenalty"] = "Lease returns", ["offices"] = "New offices", ["runways"] = "Runway extensions", ["hubs"] = "New hubs", ["amenities"] = "Hub amenities built", ["loansIn"] = "Loans drawn",
+        ["loansOut"] = "Loan repayments", ["subsidiaries"] = "Money to and from subsidiaries", ["dividends"] = "Dividends received", ["dividendsOut"] = "Dividends paid", ["acquisitions"] = "Airlines bought and sold", ["bailout"] = "Government support", ["delivered"] = "Paid on delivery",
     };
     sealed class ConnAcc { public double Pax, Rev; }
 
@@ -643,6 +651,8 @@ public sealed partial class Engine
             }
         if (IsHajj(turn) && !IsHajj(turn - 1)) AddNews(st, "Hajj season begins.", "good");
         AircraftNews(st);
+        FinishRunwayWorks(st);
+        PayDividends(st);
         // rivals decide first
         if (RivalsEnabled) Rivals.Tick(st);
         // suspend routes into places an airline can't serve

@@ -47,6 +47,85 @@ if (args.Length > 0 && args[0] == "adtest")
     }
     return;
 }
+if (args.Length > 0 && args[0] == "grouptest")
+{
+    string rootG = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".."));
+    var dg = GameData.Load(Path.Combine(rootG, "data"), null);
+    var eg = new Engine(dg, 9);
+    var sg = eg.NewGame(new Engine.NewGameOptions { Name = "Group Air", Home = "LHR", Preset = "easy", Turn = 26 });
+    var gme = eg.Me(sg);
+    for (int i = 0; i < 26 * 4; i++) eg.EndTurn(sg);
+    var target = eg.ActiveAirlines(sg).Where(a => !a.Player && eg.CanBuyShares(sg, gme, a).Ok && eg.SharePrice(sg, gme, a, 0.2) < gme.Cash * 0.5).OrderByDescending(a => a.History.TakeLast(26).Sum(h => h.Profit)).First();
+    Console.WriteLine($"{target.Name}: value {eg.CompanyValue(sg, target):N0}, 10% costs {eg.SharePrice(sg, gme, target, 0.1):N0}; cash {gme.Cash:N0}");
+    Console.WriteLine("buy 20%: " + (eg.BuyShares(sg, gme, target, 0.2) ?? "ok") + $", stake {eg.Stake(gme, target)}");
+    var used = sg.Used.Where(x => x.Price < gme.Cash * 0.2).Take(2).ToList();
+    foreach (var u in used) eg.BuyUsed(sg, gme, u.Id);
+    var spare = eg.IdlePlanes(gme).Select(p => p.Id).ToList();
+    Console.WriteLine($"spare aircraft {spare.Count}");
+    Console.WriteLine("found: " + (eg.FoundSubsidiary(sg, gme, "Albion Regional", "MAN", "regional", 3e6, spare, null) ?? "ok"));
+    var sub = eg.ActiveAirlines(sg).First(a => a.Name == "Albion Regional");
+    Console.WriteLine($"sub: {sub.Fleet.Count} aircraft, {sub.Routes.Count} routes, cash {sub.Cash:N0}, owner {sub.Owner}");
+    double c0 = gme.Cash;
+    double divs = 0;
+    for (int i = 0; i < 52; i++) { eg.EndTurn(sg); divs += gme.Last?.Flow?.Get("dividends") ?? 0; }
+    Console.WriteLine($"dividends over 2 years (sum of turn flows): {divs:N0}; {target.Name} profit 12m {target.History.TakeLast(26).Sum(h => h.Profit):N0}");
+    Console.WriteLine($"after 2 years: sub {sub.Status}, {sub.Fleet.Count} aircraft, {sub.Routes.Count} routes, pax {sub.Last?.Pax:N0}, cash {sub.Cash:N0}; dividends received {gme.Flow.Get("dividends"):N0}; stake in {target.Name} {eg.Stake(gme, target)}");
+    Console.WriteLine("found cash-only: " + (eg.FoundSubsidiary(sg, gme, "Albion Express", "GLA", "regional", 8e6, new List<int>(), null) ?? "ok"));
+    var sub2 = eg.ActiveAirlines(sg).First(a => a.Name == "Albion Express");
+    for (int i = 0; i < 26; i++) eg.EndTurn(sg);
+    Console.WriteLine($"cash-only sub after a year: {sub2.Status}, {sub2.Fleet.Count} aircraft, {sub2.Routes.Count} routes, pax {sub2.Last?.Pax:N0}, cash {sub2.Cash:N0}");
+    string f = Path.Combine(Path.GetTempPath(), "airline-grouptest.sav");
+    SaveGame.Write(f, eg, sg, "t"); var e2 = new Engine(dg, 1); var s2 = SaveGame.Read(f, e2);
+    Console.WriteLine($"after load: stakes {string.Join(",", e2.Me(s2).Stakes.Select(kv => $"{kv.Key}={kv.Value}"))}");
+    Console.WriteLine("merge: " + (eg.SellShares(sg, gme, target, 0.1) ?? "ok") + $", stake {eg.Stake(gme, target)}");
+    return;
+}
+if (args.Length > 0 && args[0] == "brandtest")
+{
+    string rootB = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".."));
+    var eb = new Engine(GameData.Load(Path.Combine(rootB, "data"), null), 77) { Classic = Environment.GetEnvironmentVariable("CLASSIC") == "1" };
+    var sb = eb.NewGame(new Engine.NewGameOptions { Name = "Brand Air", Home = "MAD", Preset = "hard", Turn = 26 });
+    void Show() { Console.WriteLine($"{eb.YearFrac(sb.Turn):0}: " + string.Join(", ", eb.ActiveAirlines(sb).OrderByDescending(a => a.Brand).Take(8).Select(a => $"{a.Name} {a.Brand:0}"))); }
+    Show();
+    for (int i = 0; i < 26 * 20; i++) { eb.EndTurn(sb); if (i % 130 == 129) Show(); }
+    return;
+}
+if (args.Length > 0 && args[0] == "failtest")
+{
+    // how often airlines fail: rescues, investor money, bankruptcies, and how old and big they were
+    string rootF = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".."));
+    int fYears = args.Length > 1 ? int.Parse(args[1]) : 20;
+    var who = new Dictionary<string, int>();
+    var tally = new Dictionary<string, int>(); var ages = new List<double>(); int founded = 0, seeds = args.Length > 2 ? int.Parse(args[2]) : 3;
+    for (int sd = 1; sd <= seeds; sd++)
+    {
+        var ef = new Engine(GameData.Load(Path.Combine(rootF, "data"), null), sd * 101) { RivalsEnabled = true, Classic = Environment.GetEnvironmentVariable("CLASSIC") == "1" };
+        var sf = ef.NewGame(new Engine.NewGameOptions { Name = "Fail Air", Home = "MAD", Preset = "normal", Turn = 26 });
+        var start = sf.Airlines.Count; var seenNews = new HashSet<NewsItem>(sf.News);
+        for (int i = 0; i < 26 * fYears; i++)
+        {
+            var sw1 = Stopwatch.StartNew();
+            ef.EndTurn(sf);
+            if (i % 26 == 25) Console.Error.Write($"{ef.YearFrac(sf.Turn):0} {sw1.ElapsedMilliseconds}ms {ef.ActiveAirlines(sf).Count()}al | ");
+            foreach (var n in sf.News.TakeWhile(n => !seenNews.Contains(n)).ToList())
+            {
+                seenNews.Add(n);
+                string k = n.Text.Contains("government rescues") ? "government rescue" : n.Text.Contains("from its investors") ? "investor money" : n.Text.Contains("is bankrupt and up for sale") ? "bankrupt, for sale" : n.Text.Contains("has shut down") ? "shut down" : n.Text.Contains("merges into") ? "merged when failing" : null;
+                if (k == null) continue;
+                tally[k] = tally.GetValueOrDefault(k) + 1;
+                var al = n.Al is int id ? ef.Al(sf, id) : null;
+                if (al != null && k != "government rescue") ages.Add(ef.YearFrac(sf.Turn) - (al.Founded > 0 ? ef.YearFrac(al.Founded) : 1945));
+                if (al != null) { string key = $"{al.Name} ({ef.CI[al.Home].Country}, {al.Kind})"; who[key] = who.GetValueOrDefault(key) + 1; }
+            }
+        }
+        founded += sf.Airlines.Count - start;
+    }
+    Console.WriteLine($"{seeds} games, {fYears} years from 1946; {founded / (double)seeds:0} airlines founded a game");
+    foreach (var kv in tally.OrderByDescending(kv => kv.Value)) Console.WriteLine($"  {kv.Key}: {kv.Value / (double)seeds:0.0} a game ({kv.Value / (double)seeds / fYears:0.0} a year)");
+    foreach (var kv in who.OrderByDescending(kv => kv.Value).Take(15)) Console.WriteLine($"    {kv.Key}: {kv.Value / (double)seeds:0.0}");
+    if (ages.Count > 0) Console.WriteLine($"  age when in trouble: median {ages.OrderBy(x => x).ElementAt(ages.Count / 2):0.0} years; under 3 years: {ages.Count(x => x < 3) * 100 / ages.Count}%");
+    return;
+}
 if (args.Length > 0 && args[0] == "newstest")
 {
     string rootN = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".."));

@@ -414,8 +414,8 @@ public partial class FleetScreen : Screen
             var yrs = new OptionButton(); foreach (var y in new[] { 2, 5, 10 }) yrs.AddItem($"{y} years");
             yrs.Selected = _years == 2 ? 0 : _years == 10 ? 2 : 1; yrs.ItemSelected += i => { _years = new[] { 2, 5, 10 }[i]; Refresh(); };
             col.AddChild(Ui.Row(10, Ui.L("Quantity", 13, Ui.Text2), qty, Ui.L("For", 13, Ui.Text2), yrs));
-            var off = E.LeaseOffer(St, me, sel.Id); double per = off.PerTurn + E.LeaseRate(sel.Id, E.CabinCost(_cfg, _cab));
-            KV("Each, a turn", Ui.Money(per), true); KV("Security deposit", Ui.Money(per * 2 * _qty)); KV("Age", off.Age > 0 ? $"{off.Age} years" : "New");
+            var off = E.LeaseOffer(St, me, sel.Id); double per = off.PerTurn + E.LeaseRate(sel.Id, E.CabinCost(_cfg, _cab), 0, E.Classic ? -1 : Ui.Yf);
+            KV("Each, a turn", Ui.Money(per), true); KV("Rent a year", $"{Ui.Pct(per * 26 / Math.Max(1, off.Value + E.CabinCost(_cfg, _cab)))} of its value"); KV("Security deposit", Ui.Money(per * (E.Classic ? 2 : 6.5) * _qty)); KV("Age", off.Age > 0 ? $"{off.Age} years" : "New");
             col.AddChild(g);
             if (bad != null) col.AddChild(Ui.P(bad, 13, Ui.Bad));
             col.AddChild(Ui.Btn("Sign lease", () => { var e = E.LeaseAircraft(St, me, sel.Id, _cfg.Clone(), _years, _qty, _cab.Clone()); if (e == null) Tab = 0; Act(e, "Leased. This cabin layout is saved for next time."); }, "Primary").With(b => { b.Disabled = bad != null; b.SizeFlagsHorizontal = SizeFlags.ShrinkBegin; }));

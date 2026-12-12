@@ -326,9 +326,29 @@ public sealed partial class Engine
             }
         }
         if (_diaspora.TryGetValue(a, out var ds)) foreach (var (o, y0, s) in ds) if (o == b && yf > y0) m *= 1 + s * Clamp((yf - y0) / 15, 0, 1);
+        if (!Classic && sa != sb) m *= TieMult(a, b, yf);
         foreach (var s in D.Scheduled) if (turn >= s.T0 && turn <= s.T1 && (s.Cities.Contains(a) || s.Cities.Contains(b))) m *= s.Mult;
         m *= HajjMult(a, b, turn, yf);
         if (withSeason) m *= (Seasonal(CI[a], turn) + Seasonal(CI[b], turn)) / 2;
+        return m;
+    }
+
+    // ties between countries (data/ties.json), worked out once per city pair
+    readonly Dictionary<long, GameData.Tie[]> _ties = new();
+    public GameData.Tie[] TiesOf(string a, string b)
+    {
+        var ca = CI[a]; var cb = CI[b];
+        long key = (long)Math.Min(ca.Index, cb.Index) * 100000 + Math.Max(ca.Index, cb.Index);
+        if (_ties.TryGetValue(key, out var l)) return l;
+        bool In(HashSet<string> set, City c) => set.Contains(c.Id) || set.Contains(c.Country);
+        l = D.Ties.Where(t => ca.Country != cb.Country && ((In(t.A, ca) && In(t.B, cb)) || (In(t.A, cb) && In(t.B, ca)))).ToArray();
+        _ties[key] = l;
+        return l;
+    }
+    public double TieMult(string a, string b, double yf)
+    {
+        double m = 1;
+        foreach (var t in TiesOf(a, b)) if (yf >= t.From && yf < t.To) m *= 1 + t.Strength;
         return m;
     }
 

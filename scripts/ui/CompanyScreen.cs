@@ -360,6 +360,7 @@ public partial class CompanyScreen : Screen
         col.AddChild(picker);
 
         var subs = E.ActiveAirlines(St).Where(a => a.Owner == me.Id).ToList();
+        if (!E.Classic) { col.AddChild(Ui.Gap(6)); col.AddChild(Ui.Btn("Start a subsidiary airline", () => H.Open(new GroupScreen().With(gs => gs.StartNew()))).With(b => b.SizeFlagsHorizontal = SizeFlags.ShrinkBegin)); }
         if (subs.Count > 0)
         {
             col.AddChild(Ui.Gap(6));

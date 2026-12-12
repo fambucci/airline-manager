@@ -139,6 +139,15 @@ public partial class GlobeScene : Node3D
         if (what == "week") { var me = G.Engine.Me(G.State); _hud.Open(new FleetScreen()); FleetScreen.ShowWeek(me, me.Fleet[0]); return; }
         if (what == "news-popup") { var me = G.Engine.Me(G.State); _hud.ShowModal(new TurnPopup(me.Last, null, me.Cash)); return; }
         if (what == "newroute") { _hud.Open(new RouteEditor(null, null)); return; }
+        if (what == "group" || what == "groupnew")
+        {
+            var E = G.Engine; var st = G.State; var me = E.Me(st); me.Cash += 5e7;
+            var t = E.ActiveAirlines(st).Where(x => !x.Player && E.CanBuyShares(st, me, x).Ok).OrderBy(x => E.CompanyValue(st, x)).Skip(3).FirstOrDefault();
+            if (t != null) E.BuyShares(st, me, t, 0.3);
+            E.FoundSubsidiary(st, me, "Albion Regional", "MAN", "regional", 3e6, new System.Collections.Generic.List<int>(), null);
+            var gs = new GroupScreen(); if (what == "groupnew") gs.StartNew();
+            _hud.Open(gs); return;
+        }
         if (what == "ads") { var me = G.Engine.Me(G.State); me.Ads.Add(new AirlineManager.Sim.AdBudget { Market = "C:United Kingdom", Ch = "press", Level = 2 }); me.Ads.Add(new AirlineManager.Sim.AdBudget { Market = "R:Western Europe", Ch = "radio", Level = 0 }); G.Engine.SetAdAmounts(me, G.Engine.YearFrac(G.State.Turn)); _hud.Open(new CompanyScreen { Tab = 1 }); return; }
         if (what.StartsWith("plan:")) { _hud.Open(new RouteEditor(null, null, what[5..])); return; }
         if (what == "editroute") { var me = G.Engine.Me(G.State); _hud.Open(new RouteEditor(me.Routes[0], null)); return; }

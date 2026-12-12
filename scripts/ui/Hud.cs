@@ -122,6 +122,7 @@ public partial class Hud : Control
         ("finance", "Finance", () => new FinanceScreen()),
         ("company", "Company", () => new CompanyScreen()),
         ("airlines", "Airlines", () => new AirlinesScreen()),
+        ("group", "Group", () => new GroupScreen()),
         ("news", "News", () => new NewsScreen()),
     };
 
@@ -436,6 +437,7 @@ public partial class Hud : Control
         _cash.Text = Math.Round(E.Nominal(me.Cash, Ui.Yf)).ToString("#,0", System.Globalization.CultureInfo.InvariantCulture);
         _cash.AddThemeColorOverride("font_color", me.Cash < 0 ? Ui.Bad : Ui.Text);
         _next.Disabled = (_busy && (!_multi || _stop)) || St.Over != null; _more.Disabled = _busy || St.Over != null;
+        if (_railBtns.TryGetValue("group", out var gb)) gb.Visible = GroupScreen.HasGroup(E, St, me) || Current is GroupScreen;
         foreach (var (k, b) in _railBtns)
         {
             bool on = Current != null && Current.Key == k;

@@ -183,7 +183,7 @@ public sealed partial class Engine
     // ---------- airlines ----------
     public Airline NewAirline(GameState st, Action<Airline> init)
     {
-        var al = new Airline { Id = st.NextAl++, Founded = st.Turn };
+        var al = new Airline { Id = st.NextAl++, Founded = st.Turn, Since = YearFrac(st.Turn) };
         init?.Invoke(al);
         if (al.Home != null)
         {
@@ -333,7 +333,8 @@ public sealed partial class Engine
     {
         ctx ??= new FitCtx();
         if (!RangeOk(p.Type, r)) return $"Out of range ({Round(ACI[p.Type].Range)} km)";
-        foreach (var id in RoutePoints(r)) { var u = CanUseAirport(st, id, p.Type); if (!u.Ok) return u.Why; }
+        double leg = MaxLeg(r);
+        foreach (var id in RoutePoints(r)) { var u = CanUseAirport(st, id, p.Type, leg); if (!u.Ok) return u.Why; }
         var pts = ctx.Pt ?? PlaneTrips(al, ctx.Routes ?? al.Routes);
         var mine = (pts.TryGetValue(p.Id, out var l) ? l : new List<Trip>()).Where(x => !(ctx.Ignore != null && ctx.Ignore(x))).ToList();
         var bases = new List<string>(); foreach (var x in mine) if (!bases.Contains(x.A)) bases.Add(x.A);
@@ -466,14 +467,51 @@ public sealed partial class Engine
     public double Runway(GameState st, string id)
     {
         var ap = Airport(st, id); double real = CI[id].Rwy != 0 ? CI[id].Rwy : 9000;
-        return Round(Math.Max(Math.Min(real, 5000), Math.Min(real + 1500, D.EraRunway.At(YearFrac(st.Turn)) * D.LevelRunwayFactor[(int)ap.Level] * (ap.Level >= 3 ? 1.08 : 1))) / 100) * 100;
+        var factor = Classic ? D.LevelRunwayFactor : D.LevelRunwayFactorNew;
+        return Round(Math.Max(Math.Min(real, 5000), Math.Min(real + 1500, D.EraRunway.At(YearFrac(st.Turn)) * factor[(int)ap.Level] * (ap.Level >= 3 ? 1.08 : 1))) / 100) * 100 + ap.RwyExtra;
     }
-    public Check CanUseAirport(GameState st, string id, string type)
+    /// <summary>Runway an aircraft needs: all of it at full range; on a shorter stage it is lighter and needs less (new rules).</summary>
+    public double RunwayNeed(string type, double stageKm = -1)
+    {
+        var a = ACI[type];
+        if (Classic || stageKm < 0) return a.Rwy;
+        return Round(a.Rwy * (D.RunwayLoad + (1 - D.RunwayLoad) * Clamp(stageKm / Math.Max(1, a.Range), 0, 1)) / 100) * 100;
+    }
+    /// <summary>The longest leg of a route (km).</summary>
+    public double MaxLeg(Route r) { var p = RoutePoints(r); double m = 0; for (int i = 0; i + 1 < p.Count; i++) m = Math.Max(m, Dist(p[i], p[i + 1])); return m; }
+    public Check CanUseAirport(GameState st, string id, string type, double stageKm = -1)
     {
         var ap = Airport(st, id); var a = ACI[type];
         if (type.StartsWith("Airbus A380") && ap.Level < 4) return Check.No($"{CI[id].Name} needs level 4 for the A380");
-        if (a.Rwy > Runway(st, id)) return Check.No($"{CI[id].Name}'s runway ({Runway(st, id):N0} ft) is too short for the {a.Name}");
+        double need = RunwayNeed(type, stageKm);
+        if (need > Runway(st, id)) return Check.No($"{CI[id].Name}'s runway ({Runway(st, id):N0} ft) is too short for the {a.Name} ({need:N0} ft needed)");
         return Check.Yes;
+    }
+
+    // ---------- runway extensions (paid by the player, new rules) ----------
+    public double RunwayWorksCost(GameState st, Airline al, string id)
+        => D.RunwayWorksCost * D.RunwayWorksFeet / 1000 * Clamp(Pow(CityGdp(CI[id], YearFrac(st.Turn)) / UsGdp(YearFrac(st.Turn)), 0.5), 0.3, 1.1);
+    double CityGdp(City c, double yf) => c.G45 * Pow(c.G30 / c.G45, Clamp((yf - 1945) / 85, 0, 1));
+    public string StartRunwayWorks(GameState st, Airline al, string id)
+    {
+        var ap = Airport(st, id);
+        if (ap.WorksDone >= 0) return "A runway extension is already being built there";
+        var c = CanServe(al, id, st.Turn); if (!c.Ok) return c.Why;
+        double cost = RunwayWorksCost(st, al, id); if (al.Cash < cost) return "Not enough cash";
+        al.Cash -= cost; Ledger(al, "runways", -cost);
+        ap.WorksFeet = D.RunwayWorksFeet; ap.WorksDone = st.Turn + D.RunwayWorksTurns; ap.WorksBy = al.Id;
+        if (al.Player) AddNews(st, $"Work begins on a longer runway at {CI[id].Name}: {D.RunwayWorksFeet:N0} ft more, ready in about {Math.Round(D.RunwayWorksTurns / 26.0 * 12)} months.", "info", al.Id);
+        return null;
+    }
+    void FinishRunwayWorks(GameState st)
+    {
+        foreach (var (id, ap) in st.Airports)
+            if (ap.WorksDone >= 0 && st.Turn >= ap.WorksDone)
+            {
+                ap.RwyExtra += ap.WorksFeet; ap.WorksDone = -1;
+                AddNews(st, $"{CI[id].Name}'s longer runway opens: {Runway(st, id):N0} ft.", "good", ap.WorksBy >= 0 && Al(st, ap.WorksBy)?.Player == true ? ap.WorksBy : null);
+                ap.WorksBy = -1; ap.WorksFeet = 0;
+            }
     }
 
     // ---------- used market ----------
@@ -548,7 +586,17 @@ public sealed partial class Engine
         return null;
     }
     public string CancelOrder(GameState st, Airline al, int id) { al.Orders = al.Orders.Where(o => o.Id != id).ToList(); return null; }
-    public double LeaseRate(string type, double value) => value * (ACI[type].Cat == "WB" ? 0.0075 : 0.009) * 12 / 26;
+    /// <summary>Rent a turn. Classic: 0.9% of value a month (0.75% widebodies). New rules: lessors charge interest (prime rate plus a margin)
+    /// and the aircraft's loss of value, which is faster for old aircraft; never less than the classic rate.</summary>
+    public double LeaseRate(string type, double value, double age = 0, double yf = -1)
+    {
+        double classic = (ACI[type].Cat == "WB" ? 0.0075 : 0.009) * 12;
+        if (Classic || yf < 0) return value * classic / 26;
+        double year = PrimeRate(yf) + 0.025 + Math.Min(0.12, 0.045 + 0.0035 * age);
+        if (ACI[type].Cat == "WB") year *= 0.9;
+        return value * Math.Max(classic, year) / 26;
+    }
+    double LeaseDepositTurns => Classic ? 2 : 6.5;
     public sealed class LeaseOfferInfo { public string Type; public double Age, Value, PerTurn; }
     public LeaseOfferInfo LeaseOffer(GameState st, Airline al, string type)
     {
@@ -557,27 +605,27 @@ public sealed partial class Engine
         if (yf < a.Entry || yf > Math.Min(a.End, 2026) + 12) return null;
         double age = yf <= a.End ? 0 : Round((yf - a.End) + 2);
         double value = AircraftValue(type, age, yf, age != 0 ? 80 : 100);
-        return new LeaseOfferInfo { Type = type, Age = age, Value = value, PerTurn = LeaseRate(type, value) };
+        return new LeaseOfferInfo { Type = type, Age = age, Value = value, PerTurn = LeaseRate(type, value, age, yf) };
     }
     public string LeaseAircraft(GameState st, Airline al, string type, Cfg cfg, double years, int qty = 1, Cab cab = null)
     {
         var chk = BlocAllows(al, type, st.Turn); if (!chk.Ok) return chk.Why;
         var off = LeaseOffer(st, al, type); if (off == null) return "No lessor offers this type now";
         var bad = ValidCfg(type, cfg, YearFrac(st.Turn), cab); if (bad != null) return bad;
-        off.PerTurn += LeaseRate(type, CabinCost(cfg, cab));
+        off.PerTurn += LeaseRate(type, CabinCost(cfg, cab), 0, YearFrac(st.Turn));
         (al.CfgPref ??= new())[type] = new CfgPref { Cfg = cfg.Clone(), Cab = cab?.Clone() };
-        double dep = off.PerTurn * 2 * qty; if (al.Cash < dep) return "Not enough cash for the security deposit";
+        double dep = off.PerTurn * LeaseDepositTurns * qty; if (al.Cash < dep) return "Not enough cash for the security deposit";
         al.Cash -= dep; Ledger(al, "leaseDeposits", -dep);
         for (int i = 0; i < qty; i++)
             AddPlane(st, al, new Plane
             {
                 Type = type, Cfg = cfg, Built = YearFrac(st.Turn) - off.Age, Owned = false, Value = off.Value, Cond = off.Age != 0 ? 80 : 100,
-                Lease = new Lease { PerTurn = off.PerTurn, End = st.Turn + (int)(years * 26), Deposit = off.PerTurn * 2 }, Cab = cab?.Clone(),
+                Lease = new Lease { PerTurn = off.PerTurn, End = st.Turn + (int)(years * 26), Deposit = off.PerTurn * LeaseDepositTurns }, Cab = cab?.Clone(),
             });
         return null;
     }
     // extend a lease: the lessor charges today's rate for an aircraft of that age, a little below a fresh lease
-    public double ExtendOffer(GameState st, Airline al, Plane p) { double yf = YearFrac(st.Turn); return LeaseRate(p.Type, AircraftValue(p.Type, yf - p.Built, yf, p.Cond) + CabinCost(p.Cfg, p.Cab)) * 0.92; }
+    public double ExtendOffer(GameState st, Airline al, Plane p) { double yf = YearFrac(st.Turn); return LeaseRate(p.Type, AircraftValue(p.Type, yf - p.Built, yf, p.Cond) + CabinCost(p.Cfg, p.Cab), yf - p.Built, Classic ? -1 : yf) * 0.92; }
     public string ExtendLease(GameState st, Airline al, int planeId, double years)
     {
         var p = PlaneById(al, planeId); if (p == null || p.Owned) return "Not a leased aircraft";
@@ -625,7 +673,7 @@ public sealed partial class Engine
         foreach (var r in flown)
         {
             if (!RangeOk(nw.Type, r)) return $"{nw.Name} can't reach {CI[r.B].Name}: out of range";
-            foreach (var id in RoutePoints(r)) { var u = CanUseAirport(st, id, nw.Type); if (!u.Ok) return u.Why; }
+            foreach (var id in RoutePoints(r)) { var u = CanUseAirport(st, id, nw.Type, MaxLeg(r)); if (!u.Ok) return u.Why; }
         }
         void Swap(int from, int to)
         {

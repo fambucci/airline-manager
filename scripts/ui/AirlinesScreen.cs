@@ -133,6 +133,19 @@ public partial class AirlinesScreen : Screen
             acts.AddChild(Ui.Btn($"Merge into {me.Name}", () => { E.Merge(St, me, a); Selected = null; Act(null, $"{a.Name} merged."); }));
             acts.AddChild(Ui.Btn("Sell it", () => Act(E.SellSub(St, me, a), "Sold.")));
         }
+        if (!a.Player && !E.Classic)
+        {
+            double stake = E.Stake(me, a); var can = E.CanBuyShares(St, me, a);
+            if (stake > 0 || a.Owner == me.Id) col.AddChild(Ui.L($"You own {Ui.Pct(stake)}.", 13, Ui.Good));
+            if (can.Ok || stake > 0)
+            {
+                var b = Ui.Btn($"Buy 10% · {Ui.Money(E.SharePrice(St, me, a, Math.Min(0.1, 1 - stake)))}", () => { var e = E.BuyShares(St, me, a, 0.1); Act(e, null); }, "Soft");
+                b.Disabled = !can.Ok; if (!can.Ok) b.TooltipText = can.Why;
+                acts.AddChild(b);
+                if (stake > 0) acts.AddChild(Ui.Btn("Group", () => H.Open(new GroupScreen { Selected = a.Id })));
+            }
+            else col.AddChild(Ui.L(can.Why, 12, Ui.Muted));
+        }
         acts.AddChild(Ui.Btn("Go to its home", () => H.Scene?.CentreOn(a.Home)));
         col.AddChild(acts);
         return col;

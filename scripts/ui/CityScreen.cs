@@ -127,12 +127,20 @@ public partial class CityScreen : Screen
         void KV(string k, string v) { kv.AddChild(Ui.L(k, 13, Ui.Text2)); kv.AddChild(Ui.L(v, 13, Ui.Text)); }
         KV("Level", $"{ap.Level}{(ap.Up > 0 ? $", level {ap.Level + 1} being built" : "")}");
         KV("Departures an hour", Ui.Num(E.SlotCap(St, me, CityId)));
-        KV("Longest runway", Ui.Num(E.Runway(St, CityId)) + " ft");
+        KV("Longest runway", Ui.Num(E.Runway(St, CityId)) + " ft" + (ap.WorksDone >= 0 ? $" · +{Ui.Num(ap.WorksFeet)} ft from {Ui.MonthYear(ap.WorksDone)}" : ""));
         var use = E.SlotUse(St).GetValueOrDefault(CityId) ?? new short[168];
         double cap = E.SlotCap(St, me, CityId);
         int fullHours = Enumerable.Range(0, 24).Count(h => Enumerable.Range(0, 7).Min(d => cap - use[d * 24 + h]) <= 0);
         KV("Full hours (busiest day)", fullHours == 0 ? "none" : fullHours.ToString());
         right.AddChild(kv);
+        if (ap.WorksDone < 0 && !E.Classic && E.CanServe(me, CityId, St.Turn).Ok)
+        {
+            var ext = Ui.Btn($"Extend runway +{Ui.Num(G.Data.RunwayWorksFeet)} ft · {Ui.Money(E.RunwayWorksCost(St, me, CityId))} · {Math.Round(G.Data.RunwayWorksTurns / 26.0 * 12)} months",
+                () => Confirm.Ask($"Extend {Ui.CityName(CityId)}'s runway by {Ui.Num(G.Data.RunwayWorksFeet)} ft for {Ui.Money(E.RunwayWorksCost(St, me, CityId))}?", "Extend runway",
+                    () => Act(E.StartRunwayWorks(St, me, CityId), "Runway works started.")), "Flat", 12);
+            ext.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
+            right.AddChild(ext);
+        }
         right.AddChild(Ui.Gap(4));
         right.AddChild(Ui.Caps("Airlines here"));
         var here = E.ActiveAirlines(St).Where(a => a.Offices.Contains(CityId) || a.Routes.Any(r => r.A == CityId || r.B == CityId))
